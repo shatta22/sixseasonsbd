@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Environment secrets (keep .env.example committed)
+.env
+.env.local
+.env.*.local
+
+# Production builds
+client/dist/
+dist/
+
+# Runtime SQLite database & uploads
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+server/uploads/**
+!server/uploads/.gitkeep
+
+# OS, logs & test print PDFs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+/*.pdf

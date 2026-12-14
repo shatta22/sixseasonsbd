@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: six-seasons-restaurant
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm --prefix server install && npm --prefix client install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    disk:
+      name: sixseasons-data
+      mountPath: /data
+      sizeGB: 2
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /data
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: PAYMENT_COD_ENABLED
+        value: "1"
+      - key: SSLCOMMERZ_ENABLED
+        value: "1"
+      - key: SSLCOMMERZ_IS_SANDBOX
+        value: "1"
+      - key: WHATSAPP_NUMBER
+        value: "+8801348285961"

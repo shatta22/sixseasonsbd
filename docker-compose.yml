@@ -1,0 +1,19 @@
+services:
+  six-seasons-web:
+    build: .
+    container_name: six-seasons-restaurant
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5050}:5050"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 5050
+      HOST: 0.0.0.0
+      DATA_DIR: /data
+    volumes:
+      - sixseasons_data:/data
+
+volumes:
+  sixseasons_data:

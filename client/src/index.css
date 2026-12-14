@@ -1,0 +1,411 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-bn: "Noto Sans Bengali", sans-serif;
+  --color-maroon-950: #160408;
+  --color-maroon-900: #26060c;
+  --color-maroon-800: #3d0b14;
+  --color-maroon-700: #5a1220;
+  --color-gold-300: #f2dc9b;
+  --color-gold-400: #e6c47b;
+  --color-gold-500: #c99a49;
+  --color-gold-600: #9f752e;
+  --color-ivory: #faf5eb;
+}
+
+@layer base {
+  :root {
+    --ss-bg-primary: #440b17;
+    --ss-bg-deep: #130206;
+    --ss-gold-primary: #e6c47b;
+    --ss-gold-secondary: #c99a49;
+    --ss-text-ivory: #faf5eb;
+  }
+
+  html {
+    background-color: var(--ss-bg-deep);
+    color: var(--ss-text-ivory);
+    font-family: var(--font-sans);
+    scroll-padding-top: 6rem;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--ss-bg-deep);
+    color: var(--ss-text-ivory);
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #140307;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(201, 154, 73, 0.35);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(230, 196, 123, 0.65);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@layer components {
+  /* Liquid Glass Panel (uses blur sparingly on overlays/navbars; never overrides positioning) */
+  .glass-panel {
+    background: linear-gradient(
+      145deg,
+      rgba(56, 11, 21, 0.84) 0%,
+      rgba(25, 5, 10, 0.92) 55%,
+      rgba(42, 8, 16, 0.88) 100%
+    );
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(242, 220, 155, 0.24);
+    box-shadow:
+      0 20px 50px rgba(0, 0, 0, 0.45),
+      inset 0 1px 1px rgba(255, 248, 230, 0.18),
+      inset 0 -1px 0 rgba(201, 154, 73, 0.14);
+  }
+
+  /* Lightweight GPU-friendly card surface for dense grids (60fps in Safari & mobile) */
+  .glass-card-fast {
+    background: linear-gradient(
+      155deg,
+      rgba(66, 13, 25, 0.82) 0%,
+      rgba(26, 5, 10, 0.92) 100%
+    );
+    border: 1px solid rgba(230, 196, 123, 0.22);
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.36),
+      inset 0 1px 1px rgba(255, 248, 230, 0.14);
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+  }
+
+  .glass-card-fast:hover {
+    border-color: rgba(230, 196, 123, 0.52);
+    box-shadow:
+      0 18px 38px rgba(0, 0, 0, 0.46),
+      0 0 20px rgba(230, 196, 123, 0.12),
+      inset 0 1px 1px rgba(255, 248, 230, 0.22);
+  }
+
+  .glass-panel-light {
+    background: linear-gradient(
+      135deg,
+      rgba(250, 245, 235, 0.11) 0%,
+      rgba(250, 245, 235, 0.04) 100%
+    );
+    border: 1px solid rgba(242, 220, 155, 0.22);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.18),
+      0 8px 20px rgba(0, 0, 0, 0.24);
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  }
+
+  .glass-panel-light:hover {
+    border-color: rgba(242, 220, 155, 0.5);
+    background: linear-gradient(
+      135deg,
+      rgba(250, 245, 235, 0.16) 0%,
+      rgba(250, 245, 235, 0.06) 100%
+    );
+  }
+
+  .gold-gradient-text {
+    background: linear-gradient(135deg, #fbf0ca 0%, var(--ss-gold-primary) 45%, var(--ss-gold-secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Liquid Glass Gold Primary Button */
+  .gold-btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background-color: #c99a49;
+    background-image: linear-gradient(
+      142deg,
+      var(--ss-gold-primary) 0%,
+      var(--ss-gold-secondary) 100%
+    );
+    color: #1a0408;
+    border: 1px solid rgba(255, 248, 224, 0.55);
+    box-shadow:
+      0 10px 26px rgba(201, 154, 73, 0.3),
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+      inset 0 -2px 4px rgba(102, 64, 12, 0.28);
+    transition: transform 160ms ease-out, box-shadow 200ms ease-out, filter 160ms ease-out;
+  }
+
+  .gold-btn > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .gold-btn::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      transparent 100%
+    );
+    transform: skewX(-20deg);
+    transition: left 420ms ease-out;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .gold-btn:hover::before {
+      left: 140%;
+    }
+
+    .gold-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow:
+        0 16px 36px rgba(230, 196, 123, 0.44),
+        0 0 22px rgba(242, 220, 155, 0.25),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.78);
+    }
+  }
+
+  .gold-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* Liquid Glass Translucent Button (zero backdrop-blur lag in Safari) */
+  .liquid-glass-btn {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background-color: rgba(74, 14, 27, 0.78);
+    background-image: linear-gradient(
+      135deg,
+      rgba(255, 248, 232, 0.16) 0%,
+      rgba(102, 18, 35, 0.58) 52%,
+      rgba(230, 196, 123, 0.15) 100%
+    );
+    border: 1px solid rgba(242, 220, 155, 0.34);
+    box-shadow:
+      0 8px 20px rgba(0, 0, 0, 0.28),
+      inset 0 1px 1px rgba(255, 255, 255, 0.34),
+      inset 0 -1px 2px rgba(201, 154, 73, 0.18);
+    transition: transform 160ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
+  }
+
+  .liquid-glass-btn > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .liquid-glass-btn::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: -130%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(
+      105deg,
+      transparent 0%,
+      rgba(255, 248, 224, 0.22) 50%,
+      transparent 100%
+    );
+    transform: skewX(-20deg);
+    transition: left 420ms ease-out;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .liquid-glass-btn:hover::before {
+      left: 145%;
+    }
+
+    .liquid-glass-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(242, 220, 155, 0.68);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.4),
+        0 0 18px rgba(230, 196, 123, 0.22),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+  }
+
+  .liquid-glass-btn:active {
+    transform: scale(0.97);
+  }
+
+  /* Gold Skeleton Loading Shimmer */
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background: rgba(56, 11, 21, 0.62);
+    border: 1px solid rgba(230, 196, 123, 0.16);
+  }
+
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(230, 196, 123, 0.16) 50%,
+      transparent 100%
+    );
+    animation: skeletonSweep 1.3s ease-in-out infinite;
+  }
+
+  /* Interactive 3D Flip Card Helpers */
+  .flip-card-stage {
+    perspective: 1200px;
+  }
+
+  .flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .flip-card-inner.is-flipped {
+    transform: rotateY(180deg);
+  }
+
+  .flip-card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .flip-card-back {
+    transform: rotateY(180deg);
+  }
+}
+
+@keyframes skeletonSweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Lightweight GPU Animations */
+@keyframes pulseAura {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes spin3dSlow {
+  0% {
+    transform: rotateY(0deg) rotateX(8deg);
+  }
+  50% {
+    transform: rotateY(180deg) rotateX(-8deg);
+  }
+  100% {
+    transform: rotateY(360deg) rotateX(8deg);
+  }
+}
+
+@keyframes plateRotateCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes plateRotateCCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.plate-wheel-spin {
+  animation: plateRotateCW 34s linear infinite;
+}
+
+.plate-dish-counterspin {
+  animation: plateRotateCCW 34s linear infinite;
+}
+
+.plate-wheel-spin.is-paused,
+.plate-dish-counterspin.is-paused {
+  animation-play-state: paused;
+}
+
+.plate-orbit-slot {
+  --plate-radius: 108px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(var(--dish-deg, 0deg)) translateY(calc(-1 * var(--plate-radius)));
+}
+
+@media (min-width: 640px) {
+  .plate-orbit-slot {
+    --plate-radius: 146px;
+  }
+}
+
+.crest-3d-spin {
+  transform-style: preserve-3d;
+  animation: spin3dSlow 18s linear infinite;
+}
+
+.perspective-stage {
+  perspective: 1100px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-aura-pulse,
+  .crest-3d-spin,
+  .plate-wheel-spin,
+  .plate-dish-counterspin {
+    animation: none;
+  }
+}

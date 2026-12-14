@@ -1,0 +1,19 @@
+{
+  "name": "six-seasons-restaurant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack website for Six Seasons Restaurant, Dhanmondi, Dhaka",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n API,WEB -c magenta,yellow \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix server test",
+    "start": "npm --prefix server start"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}

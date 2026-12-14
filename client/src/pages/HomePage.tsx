@@ -1,0 +1,442 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowRight,
+  CalendarCheck,
+  ChefHat,
+  Coffee,
+  Play,
+  ShieldCheck,
+  Star,
+  UtensilsCrossed,
+  X,
+  Plus,
+} from 'lucide-react';
+import { api } from '../api';
+import type { MenuItem, ReviewItem } from '../types';
+import { useCart } from '../context/CartContext';
+import { useConfig } from '../context/ConfigContext';
+import { SocialLinksBar } from '../components/SocialLinksBar';
+import { HeroEmberCanvas } from '../components/HeroEmberCanvas';
+import { HeroCulinaryStage3D } from '../components/HeroCulinaryStage3D';
+import { ScrollPortalSection } from '../components/ScrollPortalSection';
+import { RotatingPlateShowcase } from '../components/RotatingPlateShowcase';
+import { FlipCard3D } from '../components/FlipCard3D';
+import { useLang } from '../context/LanguageContext';
+import { Tilt3DCard } from '../components/Tilt3DCard';
+import { DishPhotoSlot } from '../components/DishPhotoSlot';
+import { MenuTagBadges } from '../components/MenuTagBadges';
+import { DISH_SHOWCASE_DATA, type ShowcaseDishSpec } from '../components/CulinaryIllustrations';
+
+export function HomePage() {
+  const { config } = useConfig();
+  const { t } = useLang();
+  const [featured, setFeatured] = useState<MenuItem[]>([]);
+  const [featuredLoading, setFeaturedLoading] = useState(true);
+  const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [videoOpen, setVideoOpen] = useState(false);
+  const [heroTheme, setHeroTheme] = useState<ShowcaseDishSpec['theme']>(DISH_SHOWCASE_DATA[0].theme);
+  const { addItem } = useCart();
+
+  useEffect(() => {
+    setFeaturedLoading(true);
+    api
+      .getMenu({ featured: true })
+      .then((d) => setFeatured(d.items.slice(0, 6)))
+      .catch(() => {})
+      .finally(() => setFeaturedLoading(false));
+    api.getReviews().then((d) => setReviews(d.reviews.slice(0, 3))).catch(() => {});
+  }, []);
+
+  const highlights = [
+    {
+      icon: UtensilsCrossed,
+      title: 'Multi-Cuisine Mastery',
+      desc: 'Authentic Chinese sizzling platters, Thai curries, Korean ramen, Continental steaks & charcoal kababs.',
+    },
+    {
+      icon: Coffee,
+      title: 'Juice, Dessert & Coffee Corner',
+      desc: 'Specialty espresso, Dirty Matcha, fresh seasonal juices, Velvet NY Cheesecake & Ice Cream Parlor.',
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Family & Kids Friendly',
+      desc: '100% non-smoking family environment with a dedicated kids play zone and zero service charge.',
+    },
+    {
+      icon: ChefHat,
+      title: 'Catering & Corporate Events',
+      desc: 'Full outside catering, corporate lunches, and tailored opening-day style buffet spreads.',
+    },
+  ];
+
+  return (
+    <div className="relative overflow-hidden">
+      {/* Hero Section */}
+      <section className="relative min-h-[86vh] sm:min-h-[92vh] flex items-center pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6">
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url('${config.media.heroBgImage}')` }}
+        />
+        <div
+          className="absolute inset-0 transition-[background] duration-1000 ease-out"
+          style={{
+            background: `radial-gradient(circle at 72% 45%, ${heroTheme.inner}d9 0%, ${heroTheme.mid}ea 48%, ${heroTheme.outer}f5 100%)`,
+          }}
+        />
+        <HeroEmberCanvas />
+
+        <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6">
+            <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#E6C47B] font-semibold">
+              {config.restaurant.heroBadge}
+            </p>
+
+            <h1 className="font-serif text-[2.35rem] sm:text-6xl lg:text-7xl font-bold leading-[1.06] tracking-tight text-[#FAF5EB]">
+              {config.restaurant.heroTitle}{' '}
+              <span className="gold-gradient-text font-semibold">
+                {config.restaurant.heroHighlight}
+              </span>{' '}
+              {config.restaurant.heroSuffix}
+            </h1>
+
+            <p className="text-sm sm:text-lg text-[#FAF5EB]/82 max-w-2xl leading-relaxed">
+              {config.restaurant.heroDescription}
+            </p>
+
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5 pt-1">
+              <Link
+                to="/order"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold gold-btn"
+              >
+                <span>{t('Order Online', 'অনলাইনে অর্ডার')}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/menu"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold liquid-glass-btn text-[#FAF5EB]"
+              >
+                <span>{t('Explore Menu', 'সম্পূর্ণ মেনু')}</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setVideoOpen(true)}
+                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 rounded-2xl text-sm font-medium text-[#E6C47B] liquid-glass-btn"
+              >
+                <Play className="w-4 h-4 fill-[#E6C47B]" />
+                <span>{t('Watch Venue Tour', 'রেস্টুরেন্ট ট্যুর দেখুন')}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 3D Interactive Culinary Dish Stage */}
+          <div className="lg:col-span-5 perspective-stage">
+            <HeroCulinaryStage3D onThemeChange={setHeroTheme} />
+          </div>
+        </div>
+      </section>
+
+      {/* Scroll-Emerging Portal: Continuously Rotating 6-Dish Platter Showcase */}
+      <ScrollPortalSection>
+        <RotatingPlateShowcase />
+      </ScrollPortalSection>
+
+      {/* Experience Pillars */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+          <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+            Why Dine With Us
+          </p>
+          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#FAF5EB] mt-2">
+            Crafted for Families, Food Lovers &amp; Celebrations
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
+          {highlights.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="border-t border-[#E6C47B]/20 pt-5 flex items-start gap-4 group"
+              >
+                <div className="w-11 h-11 rounded-2xl bg-[#E6C47B]/12 border border-[#E6C47B]/28 flex items-center justify-center text-[#E6C47B] shrink-0 transition-transform duration-150 ease-out group-hover:scale-105">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#FAF5EB] mb-1">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#FAF5EB]/72 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Signature Dishes */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
+          <div>
+            <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+              Chef Recommendations
+            </p>
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#FAF5EB] mt-1">
+              Signature Dishes &amp; Combos
+            </h2>
+          </div>
+          <Link
+            to="/menu"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#E6C47B] hover:underline self-start sm:self-auto"
+          >
+            <span>See all 190 dishes</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          {featuredLoading
+            ? Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="skeleton-shimmer rounded-3xl p-6 h-80" />
+              ))
+            : featured.map((item) => (
+            <Tilt3DCard key={item.id} intensity={5} className="rounded-3xl">
+              <div className="group glass-card-fast rounded-3xl p-5 sm:p-6 h-full flex flex-col justify-between gap-4">
+                <div className="space-y-3">
+                  <DishPhotoSlot
+                    imageUrl={item.image_url}
+                    alt={item.name}
+                    category={item.category}
+                    className="h-36"
+                  />
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#E6C47B]/12 text-[#E6C47B] border border-[#E6C47B]/25">
+                      {item.category}
+                    </span>
+                    <span className="text-xs text-[#FAF5EB]/50">
+                      #{String(item.item_number).padStart(2, '0')}
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#FAF5EB]">
+                    {item.name}
+                  </h3>
+                  <MenuTagBadges
+                    isHalal={item.is_halal}
+                    spiceLevel={item.spice_level}
+                    servingSize={item.serving_size}
+                  />
+                  <p className="text-xs sm:text-sm text-[#FAF5EB]/70 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+
+                <div className="pt-3.5 border-t border-[#E6C47B]/15 flex items-center justify-between">
+                  <div>
+                    <span className="text-lg sm:text-xl font-bold text-[#E6C47B]">
+                      Tk. {item.price_primary.toLocaleString()}
+                    </span>
+                    <span className="text-xs text-[#FAF5EB]/60 ml-1.5">
+                      ({item.label_primary})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => addItem(item, 'primary')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold gold-btn"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add</span>
+                  </button>
+                </div>
+              </div>
+            </Tilt3DCard>
+          ))}
+        </div>
+      </section>
+
+      {/* Interactive 3D Brand & VIP Dining Pass Showcase */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div className="glass-panel rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-5 space-y-4">
+            <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+              {t('Flagship Brand & VIP Dining Pass', 'অফিশিয়াল ব্র্যান্ড ও ভিআইপি ডাইনিং পাস')}
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF5EB]">
+              {t('Experience Six Seasons Hospitality', 'সিক্স সিজনস-এর আতিথেয়তা উপভোগ করুন')}
+            </h2>
+            <p className="text-sm text-[#FAF5EB]/75 leading-relaxed">
+              {t(
+                'Flip our interactive 3D card to inspect official Dhanmondi dining privileges, zero service charge policy, and exclusive welcome promo code SIXSEASONS10.',
+                'আমাদের ৩ডি কার্ডটি ঘুরিয়ে দেখুন ধানমন্ডি শাখার বিশেষ ডাইনিং সুবিধা, ০% সার্ভিস চার্জ এবং ওয়েলকাম প্রোমো কোড SIXSEASONS10।'
+              )}
+            </p>
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <Link
+                to="/reservations"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold gold-btn"
+              >
+                <CalendarCheck className="w-4 h-4" />
+                <span>{t('Book Family Table', 'টেবিল বুক করুন')}</span>
+              </Link>
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold liquid-glass-btn text-[#FAF5EB]"
+              >
+                <span>{t('Venue & Map', 'লোকেশন ও ম্যাপ')}</span>
+              </Link>
+            </div>
+          </div>
+          <div className="lg:col-span-7">
+            <FlipCard3D />
+          </div>
+        </div>
+      </section>
+
+      {/* Opening Day Glimpse */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div className="glass-panel rounded-3xl p-5 sm:p-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
+            <div>
+              <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+                Inside Level-5, Concord Lily Heights
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF5EB] mt-1">
+                Opening Day &amp; Venue Atmosphere
+              </h2>
+            </div>
+            <Link
+              to="/gallery"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold liquid-glass-btn self-start"
+            >
+              <span>Explore Full Gallery</span>
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {[
+              { src: '/media/gallery/099A9250.jpg', label: 'Main Dining Hall' },
+              { src: '/media/gallery/099A9251.jpg', label: 'Dessert & Coffee Corner' },
+              { src: '/media/gallery/099A9476.jpg', label: 'Opening Day Service' },
+              { src: '/media/gallery/099A9631.jpg', label: 'Chefs & Leadership' },
+            ].map((photo) => (
+              <Link
+                key={photo.src}
+                to="/gallery"
+                className="group relative rounded-2xl overflow-hidden aspect-[4/3] border border-[#E6C47B]/20"
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.label}
+                  loading="lazy"
+                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-3">
+                  <span className="text-xs sm:text-sm font-medium text-[#FAF5EB]">
+                    {photo.label}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Guest Reviews + Social Boxes */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10 sm:space-y-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+              Guest Voices
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF5EB] mt-1">
+              Recent Reviews From Dhanmondi Diners
+            </h2>
+          </div>
+          <Link
+            to="/contact#review-box"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold gold-btn self-start sm:self-auto"
+          >
+            <span>Leave Your Review</span>
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          {reviews.map((rev) => (
+            <Tilt3DCard key={rev.id} intensity={4} className="rounded-3xl">
+              <div className="glass-card-fast rounded-3xl p-5 sm:p-6 space-y-4 h-full">
+                <div className="flex items-center justify-between">
+                  <div className="flex gap-1 text-[#E6C47B]">
+                    {Array.from({ length: rev.rating }).map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-[#E6C47B]" />
+                    ))}
+                  </div>
+                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#FAF5EB]/5 text-[#FAF5EB]/70 border border-[#E6C47B]/20">
+                    {rev.visit_type}
+                  </span>
+                </div>
+                <p className="text-sm text-[#FAF5EB]/85 leading-relaxed italic">
+                  &ldquo;{rev.comment}&rdquo;
+                </p>
+                {rev.admin_reply && (
+                  <div className="rounded-xl p-2.5 bg-[#E6C47B]/10 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]/80">
+                    <span className="font-semibold text-[#E6C47B]">Six Seasons Reply: </span>
+                    {rev.admin_reply}
+                  </div>
+                )}
+                <p className="text-sm font-semibold text-[#E6C47B]">— {rev.customer_name}</p>
+              </div>
+            </Tilt3DCard>
+          ))}
+        </div>
+
+        <SocialLinksBar />
+      </section>
+
+      {/* Walkthrough Video Modal */}
+      <AnimatePresence>
+        {videoOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+            onClick={() => setVideoOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.94 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0.94 }}
+              onClick={(e) => e.stopPropagation()}
+              className="glass-panel rounded-3xl p-4 sm:p-6 max-w-4xl w-full space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#E6C47B]">
+                  Six Seasons Restaurant — Venue Walkthrough
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setVideoOpen(false)}
+                  aria-label="Close modal"
+                  className="p-2 rounded-xl liquid-glass-btn"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <video
+                src={config.media.walkthroughVideoUrl}
+                controls
+                autoPlay
+                className="w-full max-h-[72vh] rounded-2xl bg-black"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
