@@ -165,6 +165,10 @@ export function AdminPage() {
   const [newStaffRole, setNewStaffRole] = useState<'kitchen' | 'cashier' | 'owner'>('kitchen');
   const [staffMsg, setStaffMsg] = useState('');
   const [staffErr, setStaffErr] = useState('');
+  const [curPw, setCurPw] = useState('');
+  const [nextPw, setNextPw] = useState('');
+  const [pwMsg, setPwMsg] = useState('');
+  const [pwErr, setPwErr] = useState('');
 
   const [newOrderAlert, setNewOrderAlert] = useState(false);
   const prevOrderCountRef = useRef<number | null>(null);
@@ -1364,7 +1368,52 @@ export function AdminPage() {
             </button>
           </form>
 
-          <div className="lg:col-span-7 space-y-3">
+          <div className="lg:col-span-7 space-y-4">
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setPwErr('');
+                setPwMsg('');
+                try {
+                  await api.adminChangePassword(sessionToken, curPw, nextPw);
+                  setCurPw('');
+                  setNextPw('');
+                  setPwMsg('Password updated! Use the new password on your next sign-in.');
+                } catch (err) {
+                  setPwErr(err instanceof Error ? err.message : 'Unable to update password.');
+                }
+              }}
+              className="glass-panel rounded-3xl p-6 space-y-3"
+            >
+              <h3 className="font-serif text-xl font-bold text-[#E6C47B]">
+                Change My Password ({staffUser?.username})
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  required
+                  type="password"
+                  value={curPw}
+                  onChange={(e) => setCurPw(e.target.value)}
+                  placeholder="Current password"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+                />
+                <input
+                  required
+                  type="password"
+                  minLength={8}
+                  value={nextPw}
+                  onChange={(e) => setNextPw(e.target.value)}
+                  placeholder="New password (min 8 chars)"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+                />
+              </div>
+              {pwErr && <p className="text-xs text-red-300">{pwErr}</p>}
+              {pwMsg && <p className="text-xs text-emerald-300">{pwMsg}</p>}
+              <button type="submit" className="px-5 py-2.5 rounded-xl text-xs font-semibold gold-btn">
+                <span>Update Password</span>
+              </button>
+            </form>
+
             {data?.staff?.map((u) => (
               <div
                 key={u.id}

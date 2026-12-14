@@ -254,6 +254,26 @@ router.get('/me', (req, res) => {
   return res.json({ ok: true, user: req.staffUser });
 });
 
+router.post('/change-password', (req, res) => {
+  const db = getDb();
+  const { currentPassword, newPassword } = req.body || {};
+  const user = db
+    .prepare('SELECT id, password_hash FROM staff_users WHERE id = ?')
+    .get(req.staffUser.id);
+  if (!user || !verifyPassword(String(currentPassword || ''), user.password_hash)) {
+    return res.status(401).json({ error: 'Current password is incorrect.' });
+  }
+  try {
+    const newHash = hashPassword(newPassword);
+    db.prepare('UPDATE staff_users SET password_hash = ? WHERE id = ?').run(newHash, user.id);
+    return res.json({ ok: true });
+  } catch (err) {
+    return res.status(400).json({
+      error: err instanceof Error ? err.message : 'New password must be at least 8 characters.',
+    });
+  }
+});
+
 router.get('/dashboard', (req, res) => {
   const db = getDb();
   const role = req.staffUser.role;

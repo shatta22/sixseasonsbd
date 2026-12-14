@@ -168,6 +168,12 @@ export const api = {
       method: 'DELETE',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     }),
+  adminChangePassword: (token: string, currentPassword: string, newPassword: string) =>
+    request<{ ok: boolean }>('/admin/change-password', {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: JSON.stringify({ currentPassword, newPassword }),
+    }),
   adminUpdateOrderStatus: (
     token: string,
     id: number,

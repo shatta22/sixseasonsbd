@@ -437,9 +437,18 @@ function seedDefaults(db) {
     ).run('SIXSEASONS10', 'percent', 10, 800, '2027-12-31', new Date().toISOString());
   }
 
-  const staffCount = db.prepare('SELECT COUNT(*) AS count FROM staff_users').get().count;
-  if (staffCount === 0) {
-    const envPw = process.env.ADMIN_PASSWORD?.trim();
+  const envPw = process.env.ADMIN_PASSWORD?.trim();
+  const envDigest = envPw
+    ? crypto.createHash('sha256').update(envPw).digest('hex')
+    : '';
+  const storedDigestRow = db
+    .prepare("SELECT value FROM settings WHERE key = 'env_admin_pw_digest'")
+    .get();
+  const ownerRow = db
+    .prepare("SELECT id FROM staff_users WHERE LOWER(username) = 'owner'")
+    .get();
+
+  if (!ownerRow) {
     const initialPassword =
       envPw && envPw.length >= 8 ? envPw : crypto.randomBytes(14).toString('base64url');
     if (!envPw) {
@@ -450,6 +459,20 @@ function seedDefaults(db) {
     db.prepare(
       'INSERT INTO staff_users (username, password_hash, role, is_active, created_at) VALUES (?, ?, ?, 1, ?)'
     ).run('owner', hashPassword(initialPassword), 'owner', new Date().toISOString());
+    if (envDigest) {
+      db.prepare(
+        "INSERT OR REPLACE INTO settings (key, value) VALUES ('env_admin_pw_digest', ?)"
+      ).run(envDigest);
+    }
+  } else if (envPw && envPw.length >= 8 && storedDigestRow?.value !== envDigest) {
+    // Sync owner password when ADMIN_PASSWORD env var is updated on Render / host
+    db.prepare('UPDATE staff_users SET password_hash = ? WHERE id = ?').run(
+      hashPassword(envPw),
+      ownerRow.id
+    );
+    db.prepare(
+      "INSERT OR REPLACE INTO settings (key, value) VALUES ('env_admin_pw_digest', ?)"
+    ).run(envDigest);
   }
 }
 
