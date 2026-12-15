@@ -20,6 +20,22 @@ import {
 } from '../auth/auth.js';
 import { cleanMultilineText, cleanText, isSafeAssetUrl } from '../utils/sanitize.js';
 
+function logAudit(db, req, action, target = '', details = '') {
+  try {
+    db.prepare(
+      'INSERT INTO audit_log (actor, action, target, details, created_at) VALUES (?, ?, ?, ?, ?)'
+    ).run(
+      String(req?.staffUser?.username || 'system'),
+      String(action),
+      String(target).slice(0, 120),
+      String(details).slice(0, 300),
+      new Date().toISOString()
+    );
+  } catch {
+    // Audit logging must never break the parent operation.
+  }
+}
+
 const { uploadsRoot } = resolveStoragePaths();
 const UPLOAD_MENU_DIR = path.join(uploadsRoot, 'menu-pages');
 const UPLOAD_SITE_DIR = path.join(uploadsRoot, 'site');
@@ -103,6 +119,51 @@ const uploadGallery = multer({
   },
 });
 
+
+// Optional image optimization: resize + WebP on upload (no-op if sharp
+// is unavailable, so deploys without the native dep still work).
+let sharpLib = null;
+try {
+  sharpLib = (await import('sharp')).default;
+} catch {
+  sharpLib = null;
+}
+
+function optimizeUploadedImage(maxWidth) {
+  return async (req, _res, next) => {
+    try {
+      const file = req.file;
+      if (!sharpLib || !file) return next();
+      const mime = String(file.mimetype || '').toLowerCase();
+      if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(mime)) {
+        return next();
+      }
+      const inputPath = file.path;
+      const meta = await sharpLib(inputPath).metadata();
+      if (meta.pages && meta.pages > 1) return next(); // animated: leave alone
+      const dir = path.dirname(inputPath);
+      const base = path.basename(inputPath).replace(/\.[^.]+$/, '');
+      const tmpPath = path.join(dir, `${base}.opt.webp`);
+      await sharpLib(inputPath)
+        .rotate()
+        .resize({ width: maxWidth, withoutEnlargement: true })
+        .webp({ quality: 80 })
+        .toFile(tmpPath);
+      const finalName = `${base}.webp`;
+      const finalPath = path.join(dir, finalName);
+      fs.rmSync(inputPath, { force: true });
+      fs.renameSync(tmpPath, finalPath);
+      file.filename = finalName;
+      file.path = finalPath;
+      file.mimetype = 'image/webp';
+      file.size = fs.statSync(finalPath).size;
+      return next();
+    } catch {
+      return next();
+    }
+  };
+}
+
 const URL_SETTING_KEYS = new Set([
   'foodpanda_api_base_url',
   'foodpanda_store_url',
@@ -158,6 +219,11 @@ const ALLOWED_SETTING_KEYS = [
   'service_charge_rate',
   'policies',
   'hero_badge',
+  'announcement_text',
+  'announcement_url',
+  'announcement_start',
+  'announcement_end',
+  'delivery_zones',
   'hero_title',
   'hero_highlight',
   'hero_suffix',
@@ -236,6 +302,7 @@ router.post('/login', (req, res) => {
 
   const token = signSessionToken(user);
   setSessionCookie(res, token, req);
+  logAudit(db, { staffUser: user }, 'auth.login', user.username, user.role);
   return res.json({
     ok: true,
     token,
@@ -399,6 +466,15 @@ router.patch('/orders/:id', (req, res) => {
     );
   }
 
+  logAudit(
+    db,
+    req,
+    'order.update',
+    String(id),
+    [status ? `status=${status}` : '', paymentStatus ? `payment=${paymentStatus}` : '']
+      .filter(Boolean)
+      .join(' ')
+  );
   return res.json({ ok: true });
 });
 
@@ -414,7 +490,13 @@ router.patch('/reservations/:id', requireRole('owner', 'cashier'), (req, res) =>
 
 router.patch('/reviews/:id', requireRole('owner', 'cashier'), (req, res) => {
   const db = getDb();
-  const { isApproved, isFeatured, adminReply } = req.body || {};
+  const { isApproved, isFeatured, adminReply, isFlagged } = req.body || {};
+  if (typeof isFlagged === 'boolean') {
+    db.prepare('UPDATE reviews SET is_flagged = ? WHERE id = ?').run(
+      isFlagged ? 1 : 0,
+      Number(req.params.id)
+    );
+  }
   if (typeof isApproved === 'boolean') {
     db.prepare('UPDATE reviews SET is_approved = ? WHERE id = ?').run(
       isApproved ? 1 : 0,
@@ -529,6 +611,7 @@ router.put('/settings', requireRole('owner'), (req, res) => {
       upsert.run(key, val);
     }
   }
+  logAudit(db, req, 'settings.update', 'settings', Object.keys(incoming).join(','));
   const updated = getSettingsMap(db);
   return res.json({
     ok: true,
@@ -753,7 +836,7 @@ router.get('/reports', requireRole('owner', 'cashier'), (req, res) => {
 });
 
 // Upload any site logo, hero image, card image, or walkthrough video
-router.post('/upload-asset', requireRole('owner'), uploadSiteAsset.single('file'), (req, res) => {
+router.post('/upload-asset', requireRole('owner'), uploadSiteAsset.single('file'), optimizeUploadedImage(1920), (req, res) => {
   const db = getDb();
   if (!req.file) {
     return res.status(400).json({ error: 'Please choose an image or video file to upload.' });
@@ -769,7 +852,7 @@ router.post('/upload-asset', requireRole('owner'), uploadSiteAsset.single('file'
 });
 
 // Gallery Management
-router.post('/gallery', requireRole('owner'), uploadGallery.single('image'), (req, res) => {
+router.post('/gallery', requireRole('owner'), uploadGallery.single('image'), optimizeUploadedImage(1600), (req, res) => {
   const db = getDb();
   if (!req.file) {
     return res.status(400).json({ error: 'Please select a gallery image file.' });
@@ -815,7 +898,7 @@ router.delete('/gallery/:id', requireRole('owner'), (req, res) => {
 });
 
 // Menu Pages (print scans)
-router.post('/menu-pages', requireRole('owner'), uploadMenu.single('image'), (req, res) => {
+router.post('/menu-pages', requireRole('owner'), uploadMenu.single('image'), optimizeUploadedImage(1600), (req, res) => {
   const db = getDb();
   if (!req.file) {
     return res.status(400).json({ error: 'Please select a menu image file to upload.' });
@@ -907,7 +990,7 @@ router.post('/menu-items', requireRole('owner'), (req, res) => {
   return res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), item });
 });
 
-router.post('/menu-items/:id/image', requireRole('owner'), uploadSiteAsset.single('image'), (req, res) => {
+router.post('/menu-items/:id/image', requireRole('owner'), uploadSiteAsset.single('image'), optimizeUploadedImage(960), (req, res) => {
   const db = getDb();
   const id = Number(req.params.id);
   const existing = db.prepare('SELECT id FROM menu_items WHERE id = ?').get(id);

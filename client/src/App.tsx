@@ -12,6 +12,8 @@ import { CartDrawer } from './components/CartDrawer';
 import { CartFeedbackToast } from './components/CartFeedbackToast';
 import { MobileStickyBar } from './components/MobileStickyBar';
 import { WhatsAppFloatButton } from './components/WhatsAppFloatButton';
+import { FlyToCart } from './components/FlyToCart';
+import { AnnouncementBar } from './components/AnnouncementBar';
 import { HomePage } from './pages/HomePage';
 import { MenuPage } from './pages/MenuPage';
 import { OrderPage } from './pages/OrderPage';
@@ -22,6 +24,10 @@ import { AboutPage } from './pages/AboutPage';
 import { FaqsPage } from './pages/FaqsPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
+import { KitchenPage } from './pages/KitchenPage';
+import { BackgroundFx, PerfGate } from './fx/EffectsCanvas';
+import { GsapFx } from './fx/GsapFx';
+import { initSmoothScroll, scrollToElement, scrollToTopNow } from './utils/scroll';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -29,25 +35,30 @@ function ScrollToTop() {
     if (hash) {
       const el = document.querySelector(hash);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        scrollToElement(el);
         return;
       }
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    scrollToTopNow();
   }, [pathname, hash]);
   return null;
 }
 
 const STAFF_PORTAL_PATH = import.meta.env.VITE_STAFF_PORTAL_PATH || '/staff-portal';
 
+function SmoothScrollMount() {
+  useEffect(() => initSmoothScroll(), []);
+  return null;
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
   return (
     <motion.div
       key={location.pathname}
-      initial={{ opacity: 0.92, y: 6 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
     >
       <Routes location={location}>
         <Route path="/" element={<HomePage />} />
@@ -61,6 +72,7 @@ function AnimatedRoutes() {
         <Route path="/faqs" element={<FaqsPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path={STAFF_PORTAL_PATH} element={<AdminPage />} />
+        <Route path="/kitchen" element={<KitchenPage />} />
       </Routes>
     </motion.div>
   );
@@ -74,13 +86,25 @@ export default function App() {
           <ConfigProvider>
             <CartProvider>
               <ScrollToTop />
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#E6C47B] focus:text-[#160408] focus:text-sm focus:font-semibold"
+              >
+                Skip to main content
+              </a>
               <AmbientBackdrop />
+              <PerfGate />
+              <SmoothScrollMount />
+              <GsapFx />
+              <FlyToCart />
+              <AnnouncementBar />
+              <BackgroundFx />
               <IntroSplash />
               <div className="min-h-screen flex flex-col text-[#FAF5EB] pb-24 md:pb-0">
                 <Navbar />
                 <CartDrawer />
                 <CartFeedbackToast />
-                <main className="flex-1">
+                <main id="main-content" className="flex-1">
                   <AnimatedRoutes />
                 </main>
                 <Footer />

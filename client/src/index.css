@@ -56,6 +56,17 @@
   ::-webkit-scrollbar-thumb:hover {
     background: rgba(230, 196, 123, 0.65);
   }
+
+  :focus-visible {
+    outline: 2px solid rgba(230, 196, 123, 0.75);
+    outline-offset: 2px;
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: none;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -67,34 +78,42 @@
 }
 
 @layer components {
-  /* Liquid Glass Panel (uses blur sparingly on overlays/navbars; never overrides positioning) */
+  /*
+    Glass system — maroon & gold.
+    .glass-panel: large surfaces only (navbar, drawers, hero panels) — real
+    backdrop-blur + saturate so the ambient aurora refracts through.
+    .glass-card-fast / .glass-panel-light: dense grids & small chips — no
+    backdrop-blur (keeps 60fps on Safari/mobile), translucency + a layered
+    top sheen + inset specular edge carry the glass look instead.
+  */
   .glass-panel {
-    background: linear-gradient(
-      145deg,
-      rgba(56, 11, 21, 0.84) 0%,
-      rgba(25, 5, 10, 0.92) 55%,
-      rgba(42, 8, 16, 0.88) 100%
-    );
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(242, 220, 155, 0.24);
+    background:
+      linear-gradient(180deg, rgba(255, 244, 214, 0.09) 0%, transparent 42%),
+      linear-gradient(
+        145deg,
+        rgba(84, 20, 34, 0.84) 0%,
+        rgba(32, 7, 13, 0.92) 52%,
+        rgba(54, 12, 21, 0.88) 100%
+      );
+    border: 1px solid rgba(242, 220, 155, 0.26);
     box-shadow:
-      0 20px 50px rgba(0, 0, 0, 0.45),
-      inset 0 1px 1px rgba(255, 248, 230, 0.18),
-      inset 0 -1px 0 rgba(201, 154, 73, 0.14);
+      0 24px 60px rgba(0, 0, 0, 0.45),
+      inset 0 1px 1px rgba(255, 248, 230, 0.22),
+      inset 0 -1px 0 rgba(201, 154, 73, 0.16);
   }
 
-  /* Lightweight GPU-friendly card surface for dense grids (60fps in Safari & mobile) */
   .glass-card-fast {
-    background: linear-gradient(
-      155deg,
-      rgba(66, 13, 25, 0.82) 0%,
-      rgba(26, 5, 10, 0.92) 100%
-    );
+    background:
+      linear-gradient(180deg, rgba(255, 244, 214, 0.07) 0%, transparent 38%),
+      linear-gradient(
+        155deg,
+        rgba(78, 17, 30, 0.78) 0%,
+        rgba(30, 6, 12, 0.9) 100%
+      );
     border: 1px solid rgba(230, 196, 123, 0.22);
     box-shadow:
       0 12px 30px rgba(0, 0, 0, 0.36),
-      inset 0 1px 1px rgba(255, 248, 230, 0.14);
+      inset 0 1px 1px rgba(255, 248, 230, 0.16);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
   }
 
@@ -103,29 +122,33 @@
     box-shadow:
       0 18px 38px rgba(0, 0, 0, 0.46),
       0 0 20px rgba(230, 196, 123, 0.12),
-      inset 0 1px 1px rgba(255, 248, 230, 0.22);
+      inset 0 1px 1px rgba(255, 248, 230, 0.24);
   }
 
   .glass-panel-light {
-    background: linear-gradient(
-      135deg,
-      rgba(250, 245, 235, 0.11) 0%,
-      rgba(250, 245, 235, 0.04) 100%
-    );
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, transparent 46%),
+      linear-gradient(
+        135deg,
+        rgba(250, 245, 235, 0.12) 0%,
+        rgba(250, 245, 235, 0.045) 100%
+      );
     border: 1px solid rgba(242, 220, 155, 0.22);
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.18),
+      inset 0 1px 1px rgba(255, 255, 255, 0.2),
       0 8px 20px rgba(0, 0, 0, 0.24);
     transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
   }
 
   .glass-panel-light:hover {
     border-color: rgba(242, 220, 155, 0.5);
-    background: linear-gradient(
-      135deg,
-      rgba(250, 245, 235, 0.16) 0%,
-      rgba(250, 245, 235, 0.06) 100%
-    );
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 46%),
+      linear-gradient(
+        135deg,
+        rgba(250, 245, 235, 0.17) 0%,
+        rgba(250, 245, 235, 0.065) 100%
+      );
   }
 
   .gold-gradient-text {
@@ -407,5 +430,525 @@
   .plate-wheel-spin,
   .plate-dish-counterspin {
     animation: none;
+  }
+}
+
+
+/* ============ Smooth FX-era polish (compositor-only transforms) ============ */
+
+/* Gentle hero float — transform-only, pauses/reduced-motion safe */
+@keyframes heroFloat {
+  from { transform: translateY(0); }
+  to { transform: translateY(-10px); }
+}
+
+.hero-float {
+  animation: heroFloat 7s ease-in-out infinite alternate;
+}
+
+/* Menu grid entrance when filters change (keyed remount replays it) */
+@keyframes ssGridIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.ss-grid-in {
+  animation: ssGridIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Pointer-tracked sheen inside the glass navbar */
+.nav-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 240, 200, 0.16),
+    transparent 65%
+  );
+}
+
+.glass-panel:hover > .nav-sheen {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-float,
+  .ss-grid-in {
+    animation: none;
+  }
+}
+
+/* Cinematic hero push-in + champagne light sweep (transform/opacity only).
+   Works with whatever photo is set as Hero Background in Admin. */
+@keyframes heroPushIn {
+  from { transform: scale(1.05) translateX(0.6%); }
+  to { transform: scale(1.16) translateX(-0.6%); }
+}
+
+.hero-pushin {
+  animation: heroPushIn 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes heroSheen {
+  from { transform: translateX(-140%) skewX(-12deg); opacity: 0; }
+  25% { opacity: 1; }
+  75% { opacity: 1; }
+  to { transform: translateX(240%) skewX(-12deg); opacity: 0; }
+}
+
+.hero-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(255, 238, 196, 0.10) 50%,
+    transparent 58%
+  );
+  background-size: 60% 100%;
+  animation: heroSheen 11s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-pushin,
+  .hero-sheen {
+    animation: none;
+  }
+}
+
+/* Hero expanding reveal — pending states.
+   Applied in markup; the GSAP timeline removes .hero-pending in the same
+   task as its first writes (no paint in between = no flash). If GSAP
+   never loads, a watchdog strips the class and content is fully visible. */
+.hero-pending [data-hero-media] {
+  clip-path: inset(11% 6% 11% 6% round 36px);
+}
+.hero-pending [data-hero-tint] {
+  opacity: 0;
+}
+.hero-pending [data-hero-stagger],
+.hero-pending [data-hero-stage],
+.hero-pending [data-hero-cue] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-pending [data-hero-media] {
+    clip-path: none;
+  }
+  .hero-pending [data-hero-tint],
+  .hero-pending [data-hero-stagger],
+  .hero-pending [data-hero-stage],
+  .hero-pending [data-hero-cue] {
+    opacity: 1;
+  }
+}
+
+/* Real backdrop blur is a luxury: capable desktops only (see PerfGate).
+   Everywhere else the layered translucency carries the glass look at
+   zero repaint cost — the aurora backdrop behind is near-solid anyway. */
+html.perf-capable .glass-panel {
+  backdrop-filter: blur(12px) saturate(1.35) brightness(1.04);
+  -webkit-backdrop-filter: blur(12px) saturate(1.35) brightness(1.04);
+}
+
+/* Low-perf devices: no perpetual hero animations chewing the compositor */
+html.perf-low .hero-pushin,
+html.perf-low .hero-sheen,
+html.perf-low .hero-float {
+  animation: none;
+}
+
+/* ============ Phase A textures (static, zero animation cost) ============ */
+
+/* Film grain — static SVG turbulence tile over the ambient backdrop */
+.film-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+
+/* Subtle 8-point star lattice tile for section backgrounds */
+.pattern-tile {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='rgba(230,196,123,0.07)' stroke-width='1'%3E%3Crect x='24' y='24' width='48' height='48'/%3E%3Crect x='24' y='24' width='48' height='48' transform='rotate(45 48 48)'/%3E%3Ccircle cx='48' cy='48' r='7'/%3E%3Ccircle cx='0' cy='0' r='10'/%3E%3Ccircle cx='96' cy='0' r='10'/%3E%3Ccircle cx='0' cy='96' r='10'/%3E%3Ccircle cx='96' cy='96' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 96px 96px;
+}
+
+/* Cuisine marquee */
+@keyframes marqueeX {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  animation: marqueeX 38s linear infinite;
+  will-change: transform;
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+
+/* Gold shimmer text (animation only while .shimmer-on, IO-gated) */
+.gold-shimmer {
+  background-image: linear-gradient(
+    110deg,
+    #c99a49 25%,
+    #f7e7bb 42%,
+    #e6c47b 55%,
+    #9f752e 78%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.gold-shimmer.shimmer-on {
+  animation: goldShimmer 4.5s linear infinite;
+}
+
+@keyframes goldShimmer {
+  to { background-position: 200% center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .gold-shimmer.shimmer-on {
+    animation: none;
+  }
+}
+
+html.perf-low .gold-shimmer.shimmer-on {
+  animation: none;
+}
+
+/* Hero scroll cue bob (transform-only; hidden on low-perf) */
+@keyframes cueBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+.scroll-cue svg {
+  animation: cueBob 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue svg {
+    animation: none;
+  }
+}
+
+html.perf-low .scroll-cue {
+  display: none;
+}
+
+/* ============ Visual batch (approved) ============ */
+
+/* Balanced heading wrapping (no orphan last words) */
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+/* Gold ornament divider: hairline — diamond — hairline */
+.ornament-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 1.1rem;
+}
+
+.ornament-divider.left {
+  justify-content: flex-start;
+}
+
+.ornament-divider::before,
+.ornament-divider::after {
+  content: "";
+  height: 1px;
+  width: 56px;
+  background: linear-gradient(90deg, transparent, rgba(230, 196, 123, 0.65));
+}
+
+.ornament-divider::after {
+  background: linear-gradient(90deg, rgba(230, 196, 123, 0.65), transparent);
+}
+
+.ornament-divider > span {
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background: linear-gradient(135deg, #f2dc9b, #c99a49);
+  box-shadow: 0 0 10px rgba(230, 196, 123, 0.55);
+  flex: none;
+}
+
+/* Giant outlined footer watermark */
+.footer-watermark {
+  margin-top: 2.5rem;
+  text-align: center;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(2.6rem, 10vw, 8.5rem);
+  line-height: 0.95;
+  letter-spacing: 0.08em;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(230, 196, 123, 0.14);
+  user-select: none;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Dish photo shine sweep on card hover */
+.dish-shine {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dish-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 248, 225, 0.28) 50%,
+    transparent 65%
+  );
+  transform: translateX(-130%);
+  transition: transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .dish-shine::after {
+  transform: translateX(130%);
+}
+
+/* Satisfying press feedback on the two button systems */
+.gold-btn:active,
+.liquid-glass-btn:active {
+  transform: scale(0.97);
+}
+
+.gold-btn,
+.liquid-glass-btn {
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dish-shine::after {
+    transition: none;
+    transform: none;
+    opacity: 0;
+  }
+}
+
+/* ============ Animation principles layer ============ */
+
+/* 01 Squash & Stretch — press states */
+.gold-btn:active {
+  transform: scale(1.06, 0.92);
+}
+.liquid-glass-btn:active {
+  transform: scale(0.97, 1.04);
+}
+
+/* 10 Exaggerated feedback — pop (badge, toast icon) + big pop (success cards) */
+@keyframes ssPop {
+  0% { transform: scale(0.55); }
+  55% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+.ss-pop {
+  animation: ssPop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes ssPopLg {
+  0% { transform: scale(0.82) rotate(-1.5deg); opacity: 0; }
+  60% { transform: scale(1.04) rotate(0.6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.ss-pop-lg {
+  animation: ssPopLg 560ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+/* 07 Moving in arcs — fly-to-cart dot */
+.fly-dot {
+  position: fixed;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #f7e5b4, #c99a49 60%, #8a5f1c);
+  box-shadow: 0 0 16px rgba(230, 196, 123, 0.85);
+  pointer-events: none;
+  z-index: 9990;
+}
+
+/* Splash logo stroke draw */
+.splash-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: splashDraw 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+@keyframes splashDraw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Splash logo ident — sequenced brand reveal.
+   Stroke draws, fill blooms, letters stagger, gold rule draws out,
+   glow settles. transform/opacity/fill-opacity only (compositor-fast),
+   starts at first paint (no JS dependency), total ~1.15s. */
+.splash-draw.splash-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    splashDraw 0.95s cubic-bezier(0.65, 0, 0.35, 1) 0.08s both,
+    splashMarkFill 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
+}
+@keyframes splashMarkFill {
+  from { fill-opacity: 0; transform: scale(0.72); }
+  to { fill-opacity: 1; transform: scale(1); }
+}
+
+.splash-six {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splashRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+.splash-brand {
+  animation: splashFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.74s both;
+}
+.splash-rest {
+  animation: splashFade 0.45s ease-out 0.88s both;
+}
+@keyframes splashRise {
+  from { opacity: 0; transform: translateY(5px) scale(0.88); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes splashFadeUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes splashFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Soft gold halo behind the mark — blooms once, then settles */
+.splash-glow {
+  position: absolute;
+  inset: -38%;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(230, 196, 123, 0.32) 0%,
+    rgba(201, 154, 73, 0.12) 45%,
+    transparent 68%
+  );
+  animation: splashGlow 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+@keyframes splashGlow {
+  from { opacity: 0; transform: scale(0.72); }
+  45% { opacity: 0.9; }
+  to { opacity: 0.55; transform: scale(1.1); }
+}
+
+/* Custom-logo image settle */
+.splash-img-in {
+  animation: splashImgIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+@keyframes splashImgIn {
+  from { opacity: 0; transform: scale(0.86); filter: blur(6px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+/* Gold rule under the mark — draws out from center */
+.splash-rule {
+  width: 104px;
+  height: 1px;
+  margin-inline: auto;
+  background: linear-gradient(90deg, transparent, rgba(230, 196, 123, 0.85), transparent);
+  transform-origin: center;
+  animation: splashRule 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.8s both;
+}
+@keyframes splashRule {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+/* Brand name — per-character rise (delay via --d) */
+.splash-char {
+  display: inline-block;
+  animation: splashChar 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes splashChar {
+  from { opacity: 0; transform: translateY(0.5em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.splash-sub {
+  animation: splashFade 0.6s ease-out 1s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-draw.splash-mark,
+  .splash-six,
+  .splash-brand,
+  .splash-rest,
+  .splash-glow,
+  .splash-img-in,
+  .splash-rule,
+  .splash-char,
+  .splash-sub {
+    animation: none;
+  }
+  /* Base .splash-draw hides the stroke via dashoffset — restore it */
+  .splash-draw {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Portion price tick when switching 1:2 / 1:3 */
+@keyframes priceTick {
+  from { opacity: 0; transform: translateY(7px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.price-tick {
+  display: inline-block;
+  animation: priceTick 280ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+/* Announcement bar offsets the fixed navbar */
+html.has-announcement header {
+  top: 2.5rem !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ss-pop,
+  .ss-pop-lg,
+  .price-tick,
+  .splash-draw {
+    animation: none;
+  }
+  .gold-btn:active,
+  .liquid-glass-btn:active {
+    transform: none;
   }
 }

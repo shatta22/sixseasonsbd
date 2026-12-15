@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { animate, motion, useMotionValue } from 'framer-motion';
 import {
   Bike,
   CheckCircle2,
@@ -140,6 +140,17 @@ export function OrderTrackerCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderCode]);
 
+  // Animated SVG progress stroke (0→1 across the 4 stages)
+  const trackProgress = useMotionValue(0);
+  const stageIdxForTrack = order ? getStageIndex(order.status) : 0;
+  useEffect(() => {
+    const controls = animate(trackProgress, stageIdxForTrack / 3, {
+      duration: 0.9,
+      ease: [0.22, 1, 0.36, 1],
+    });
+    return () => controls.stop();
+  }, [stageIdxForTrack, trackProgress]);
+
   if (loading) {
     return (
       <div className="glass-panel rounded-3xl p-8 text-center text-sm text-[#FAF5EB]/70">
@@ -235,6 +246,50 @@ export function OrderTrackerCard({
           </div>
         </div>
       ) : (
+        <>
+        {/* Animated progress path (desktop/tablet): stroke draws to the
+            active stage whenever the polled status changes. */}
+        <div className="hidden sm:block" aria-hidden="true">
+          <svg
+            viewBox="0 0 100 12"
+            preserveAspectRatio="none"
+            className="w-full h-3"
+          >
+            <defs>
+              <linearGradient id="ssTrackGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#E6C47B" />
+                <stop offset="100%" stopColor="#C99A49" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M12.5 6 H87.5"
+              stroke="rgba(230,196,123,0.18)"
+              strokeWidth="2"
+              fill="none"
+              vectorEffect="non-scaling-stroke"
+            />
+            <motion.path
+              d="M12.5 6 H87.5"
+              stroke="url(#ssTrackGrad)"
+              strokeWidth="2"
+              fill="none"
+              vectorEffect="non-scaling-stroke"
+              strokeLinecap="round"
+              style={{ pathLength: trackProgress }}
+            />
+            {STAGES.map((_, i) => (
+              <circle
+                key={i}
+                cx={12.5 + i * 25}
+                cy="6"
+                r="2.6"
+                vectorEffect="non-scaling-stroke"
+                fill={i <= activeIdx ? '#E6C47B' : 'rgba(230,196,123,0.25)'}
+              />
+            ))}
+          </svg>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           {STAGES.map((stage, idx) => {
             const Icon = stage.icon;
@@ -271,6 +326,7 @@ export function OrderTrackerCard({
             );
           })}
         </div>
+        </>
       )}
 
       {/* Order Breakdown */}

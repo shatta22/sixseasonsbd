@@ -196,6 +196,34 @@ router.get('/config', (_req, res) => {
     },
     integrations: getIntegrationReadiness(settings),
     payments: getPaymentConfig(settings),
+    deliveryZones: (() => {
+      try {
+        const parsed = JSON.parse(settings.delivery_zones || '[]');
+        return Array.isArray(parsed)
+          ? parsed
+              .filter((z) => z && typeof z.name === 'string')
+              .map((z) => ({
+                name: z.name,
+                fee: Math.max(0, Number(z.fee) || 0),
+                keywords: Array.isArray(z.keywords) ? z.keywords.map(String) : [],
+              }))
+          : [];
+      } catch {
+        return [];
+      }
+    })(),
+    announcement: (() => {
+      const text = (settings.announcement_text || '').trim();
+      const today = new Date().toISOString().slice(0, 10);
+      const start = (settings.announcement_start || '').trim();
+      const end = (settings.announcement_end || '').trim();
+      const inWindow = (!start || start <= today) && (!end || today <= end);
+      return {
+        text,
+        url: (settings.announcement_url || '').trim(),
+        active: Boolean(text) && inWindow,
+      };
+    })(),
   });
 });
 
@@ -282,6 +310,8 @@ router.post('/orders', async (req, res) => {
       deliveryAddress = '',
       notes = '',
       couponCode = '',
+      tableNumber = '',
+      deliveryZone = '',
       paymentMethod = 'cod',
       transactionId = '',
       items = [],
@@ -367,7 +397,35 @@ router.post('/orders', async (req, res) => {
     const discountedSubtotal = Math.max(0, subtotal - discountAmount);
     const serviceCharge = Math.round(discountedSubtotal * serviceChargeRate);
     const vatAmount = Math.round(discountedSubtotal * vatRate);
-    const totalAmount = discountedSubtotal + serviceCharge + vatAmount;
+    // Delivery zone fee (server-side, settings-driven)
+    let deliveryFee = 0;
+    let deliveryZoneName = '';
+    if (orderType === 'delivery') {
+      let zones = [];
+      try {
+        const parsed = JSON.parse(settings.delivery_zones || '[]');
+        zones = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        zones = [];
+      }
+      const wanted = String(deliveryZone || '').trim().toLowerCase();
+      const addrLower = safeDeliveryAddress.toLowerCase();
+      const zone =
+        zones.find((z) => String(z.name || '').toLowerCase() === wanted) ||
+        zones.find(
+          (z) =>
+            Array.isArray(z.keywords) &&
+            z.keywords.some((k) => addrLower.includes(String(k).toLowerCase()))
+        ) ||
+        zones.find((z) => !Array.isArray(z.keywords) || z.keywords.length === 0);
+      if (zone) {
+        deliveryFee = Math.max(0, Math.round(Number(zone.fee) || 0));
+        deliveryZoneName = String(zone.name || '');
+      }
+    }
+    const safeTableNumber =
+      orderType === 'dine_in' ? cleanText(tableNumber, 20) : '';
+    const totalAmount = discountedSubtotal + serviceCharge + vatAmount + deliveryFee;
     const orderCode = generateCode('SS');
     const createdAt = new Date().toISOString();
 
@@ -435,10 +493,11 @@ router.post('/orders', async (req, res) => {
         order_type, channel, delivery_address, notes, items_json,
         coupon_code, discount_amount,
         subtotal, service_charge, vat_amount, total_amount,
+        table_number, delivery_fee, delivery_zone,
         status, payment_method, payment_status, transaction_id,
         payment_payload_json, payment_response_json,
         partner_status, partner_payload_json, partner_response_json, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       orderCode,
       safeCustomerName,
@@ -455,6 +514,9 @@ router.post('/orders', async (req, res) => {
       serviceCharge,
       vatAmount,
       totalAmount,
+      safeTableNumber,
+      deliveryFee,
+      deliveryZoneName,
       'pending',
       paymentMethod,
       paymentStatus,
@@ -482,6 +544,9 @@ router.post('/orders', async (req, res) => {
         serviceCharge,
         vatAmount,
         totalAmount,
+        tableNumber: safeTableNumber,
+        deliveryFee,
+        deliveryZone: deliveryZoneName,
         status: 'pending',
         paymentMethod,
         paymentStatus,
@@ -630,7 +695,7 @@ router.get('/orders/:orderCode', (req, res) => {
   }
   const row = db
     .prepare(
-      'SELECT order_code, customer_name, order_type, channel, notes, items_json, coupon_code, discount_amount, subtotal, service_charge, vat_amount, total_amount, status, payment_method, payment_status, transaction_id, partner_status, created_at FROM orders WHERE order_code = ?'
+      'SELECT order_code, customer_name, order_type, channel, notes, items_json, coupon_code, discount_amount, subtotal, service_charge, delivery_fee, delivery_zone, table_number, vat_amount, total_amount, status, payment_method, payment_status, transaction_id, partner_status, created_at FROM orders WHERE order_code = ?'
     )
     .get(code);
 

@@ -14,6 +14,12 @@ export function Tilt3DCard({
 }: Tilt3DCardProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
+  // matchMedia evaluated once per card, not on every mousemove.
+  const finePointerRef = useRef(
+    typeof window !== 'undefined' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  );
+  const glareCellRef = useRef('');
   const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
 
   const springConfig = { stiffness: 220, damping: 24, mass: 0.6 };
@@ -21,11 +27,7 @@ export function Tilt3DCard({
   const rotateY = useSpring(0, springConfig);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (
-      shouldReduceMotion ||
-      !ref.current ||
-      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    ) {
+    if (shouldReduceMotion || !ref.current || !finePointerRef.current) {
       return;
     }
     const rect = ref.current.getBoundingClientRect();
@@ -33,7 +35,13 @@ export function Tilt3DCard({
     const py = (e.clientY - rect.top) / rect.height;
     rotateY.set((px - 0.5) * intensity * 2);
     rotateX.set((0.5 - py) * intensity * 2);
-    setGlare({ x: px * 100, y: py * 100, opacity: 0.14 });
+    // Glare is React state (re-render) — quantize to a coarse grid so
+    // moving the mouse only re-renders when the highlight really shifts.
+    const cell = `${Math.round(px * 14)}:${Math.round(py * 14)}`;
+    if (cell !== glareCellRef.current) {
+      glareCellRef.current = cell;
+      setGlare({ x: px * 100, y: py * 100, opacity: 0.14 });
+    }
   };
 
   const handleMouseLeave = () => {

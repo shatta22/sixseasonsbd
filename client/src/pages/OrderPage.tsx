@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Bike,
   Check,
   CheckCircle2,
+  Copy,
   CreditCard,
+  Gift,
   KeyRound,
   MessageCircle,
   Minus,
@@ -47,7 +50,17 @@ export function OrderPage() {
   const { config } = useConfig();
 
   const [channel, setChannel] = useState<'direct' | 'foodpanda' | 'pathao'>('direct');
-  const [orderType, setOrderType] = useState<'delivery' | 'pickup' | 'dine_in'>('delivery');
+  const [searchParams] = useSearchParams();
+  const tableFromUrl = searchParams.get('table') || '';
+  const [orderType, setOrderType] = useState<'delivery' | 'pickup' | 'dine_in'>(
+    tableFromUrl ? 'dine_in' : 'delivery'
+  );
+  const [tableNumber, setTableNumber] = useState(tableFromUrl);
+  const [deliveryZoneName, setDeliveryZoneName] = useState('');
+  const [copiedPay, setCopiedPay] = useState(false);
+  const [loyaltyStamps, setLoyaltyStamps] = useState(0);
+
+
   const [paymentMethod, setPaymentMethod] = useState<
     'cod' | 'sslcommerz' | 'bkash_manual' | 'nagad_manual'
   >('cod');
@@ -57,6 +70,20 @@ export function OrderPage() {
   const [customerEmail, setCustomerEmail] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [notes, setNotes] = useState('');
+  const zones = config.deliveryZones || [];
+  const matchedZone = useMemo(() => {
+    if (zones.length === 0) return undefined;
+    const wanted = deliveryZoneName.trim().toLowerCase();
+    const byName = zones.find((z) => z.name.toLowerCase() === wanted);
+    if (byName) return byName;
+    const addr = deliveryAddress.toLowerCase();
+    return (
+      zones.find((z) => z.keywords.some((k) => addr.includes(k.toLowerCase()))) ||
+      zones.find((z) => z.keywords.length === 0)
+    );
+  }, [zones, deliveryZoneName, deliveryAddress]);
+  const deliveryFee = orderType === 'delivery' ? matchedZone?.fee || 0 : 0;
+  const displayTotal = totalAmount + deliveryFee;
   const [couponInput, setCouponInput] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -84,6 +111,8 @@ export function OrderPage() {
           orderType === 'delivery' ? deliveryAddress : 'Pickup at Level-5, Concord Lily Heights',
         notes,
         couponCode: appliedCoupon?.code || '',
+        tableNumber: orderType === 'dine_in' ? tableNumber : '',
+        deliveryZone: orderType === 'delivery' ? matchedZone?.name || '' : '',
         paymentMethod,
         transactionId:
           paymentMethod === 'bkash_manual' || paymentMethod === 'nagad_manual'
@@ -97,6 +126,19 @@ export function OrderPage() {
         })),
       });
       clearCart();
+      // Loyalty stamp (phone-keyed, local): every confirmed order earns one.
+      try {
+        const digits = customerPhone.replace(/[^0-9]/g, '');
+        if (digits.length >= 6) {
+          const key = `ss_loyalty_${digits}`;
+          const prev = Number(localStorage.getItem(key) || '0');
+          const next = prev + 1;
+          localStorage.setItem(key, String(next));
+          setLoyaltyStamps(next);
+        }
+      } catch {
+        // ignore storage errors
+      }
       if (
         res.order.gatewayUrl &&
         /^https:\/\/([a-z0-9-]+\.)*sslcommerz\.com\//i.test(res.order.gatewayUrl)
@@ -288,7 +330,7 @@ export function OrderPage() {
           animate={{ opacity: 1, scale: 1 }}
           className="space-y-6 max-w-4xl mx-auto"
         >
-          <div className="glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-4">
+          <div className="ss-pop-lg glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-4">
             <CheckCircle2 className="w-14 h-14 text-emerald-400 mx-auto" />
             <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B]">
               Order Confirmed
@@ -303,6 +345,31 @@ export function OrderPage() {
               <div className="glass-panel-light rounded-2xl p-4 text-xs text-[#FAF5EB]/80 flex items-center gap-2.5 text-left max-w-xl mx-auto">
                 <KeyRound className="w-4 h-4 text-[#E6C47B] shrink-0" />
                 <span>{confirmation.partnerMessage}</span>
+              </div>
+            )}
+            {loyaltyStamps > 0 && (
+              <div className="glass-panel-light rounded-2xl p-4 max-w-xl mx-auto space-y-2">
+                <p className="inline-flex items-center gap-2 text-sm font-semibold text-[#E6C47B]">
+                  <Gift className="w-4 h-4" aria-hidden="true" />
+                  Loyalty stamps
+                </p>
+                <div className="flex justify-center gap-2" aria-hidden="true">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <span
+                      key={i}
+                      className={`w-3.5 h-3.5 rotate-45 rounded-[3px] border ${
+                        i < (loyaltyStamps % 5 === 0 ? 5 : loyaltyStamps % 5)
+                          ? 'bg-[#E6C47B] border-[#F2DC9B]'
+                          : 'border-[#E6C47B]/40 bg-transparent'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <p className="text-xs text-[#FAF5EB]/75">
+                  {loyaltyStamps % 5 === 0
+                    ? 'You unlocked a FREE dessert — just show this screen at the counter!'
+                    : `${loyaltyStamps % 5} of 5 stamps — collect 5 for a free dessert.`}
+                </p>
               </div>
             )}
             {confirmation.paymentMessage && (
@@ -400,6 +467,26 @@ export function OrderPage() {
                 ))}
               </div>
 
+              {orderType === 'dine_in' && (
+                <div>
+                  <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">
+                    Table Number
+                  </label>
+                  <input
+                    type="text"
+                    value={tableNumber}
+                    onChange={(e) => setTableNumber(e.target.value)}
+                    placeholder="e.g. T3 (from your table QR)"
+                    className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                  />
+                  {tableFromUrl && (
+                    <p className="text-[11px] text-emerald-300 mt-1.5">
+                      Table {tableFromUrl} detected from QR scan.
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">Full Name *</label>
@@ -449,6 +536,25 @@ export function OrderPage() {
                     placeholder="House, Road, Flat/Floor, Landmark in Dhanmondi / Dhaka..."
                     className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
                   />
+                  {zones.length > 0 && (
+                    <div className="mt-3">
+                      <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">
+                        Delivery Zone {matchedZone && `(detected: ${matchedZone.name})`}
+                      </label>
+                      <select
+                        value={deliveryZoneName}
+                        onChange={(e) => setDeliveryZoneName(e.target.value)}
+                        className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                      >
+                        <option value="">Auto-detect from address</option>
+                        {zones.map((z) => (
+                          <option key={z.name} value={z.name}>
+                            {z.name} — {z.fee > 0 ? `Tk. ${z.fee}` : 'Free'}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -512,6 +618,49 @@ export function OrderPage() {
 
               {(paymentMethod === 'bkash_manual' || paymentMethod === 'nagad_manual') && (
                 <div className="glass-panel-light rounded-2xl p-4 space-y-2">
+                  {(() => {
+                    const payNumber =
+                      paymentMethod === 'bkash_manual'
+                        ? config.payments?.bkashManualNumber
+                        : config.payments?.nagadManualNumber;
+                    if (!payNumber) return null;
+                    return (
+                      <div className="flex flex-wrap items-center gap-2 pb-1">
+                        <span className="text-xs text-[#FAF5EB]/75">
+                          Send to{' '}
+                          <span className="font-mono font-bold text-[#E6C47B]">{payNumber}</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(payNumber);
+                              setCopiedPay(true);
+                              window.setTimeout(() => setCopiedPay(false), 1800);
+                            } catch {
+                              // clipboard unavailable — number is visible to copy manually
+                            }
+                          }}
+                          className="inline-flex items-center gap-1 min-h-11 px-3 rounded-lg text-[11px] font-semibold liquid-glass-btn text-[#E6C47B]"
+                        >
+                          {copiedPay ? (
+                            <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                          )}
+                          {copiedPay ? 'Copied' : 'Copy number'}
+                        </button>
+                        {paymentMethod === 'bkash_manual' && (
+                          <a
+                            href="tel:*247%23"
+                            className="inline-flex items-center min-h-11 px-3 rounded-lg text-[11px] font-semibold liquid-glass-btn text-[#E6C47B]"
+                          >
+                            Open *247#
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })()}
                   <label className="block text-xs text-[#E6C47B] font-medium">
                     Transaction ID (TrxID) for Verification
                   </label>
@@ -539,8 +688,8 @@ export function OrderPage() {
                 {submitting
                   ? 'Processing Order...'
                   : paymentMethod === 'sslcommerz' && config.payments?.sslcommerz?.configured
-                    ? `Pay via SSLCommerz · Tk. ${totalAmount.toLocaleString()}`
-                    : `Confirm Order · Tk. ${totalAmount.toLocaleString()}`}
+                    ? `Pay via SSLCommerz · Tk. ${displayTotal.toLocaleString()}`
+                    : `Confirm Order · Tk. ${displayTotal.toLocaleString()}`}
               </button>
 
               {items.length > 0 && (
@@ -710,9 +859,15 @@ export function OrderPage() {
                     <span>VAT (5%)</span>
                     <span>Tk. {vatAmount.toLocaleString()}</span>
                   </div>
+                  {orderType === 'delivery' && (
+                    <div className="flex justify-between text-[#FAF5EB]/75">
+                      <span>Delivery Fee{matchedZone ? ` (${matchedZone.name})` : ''}</span>
+                      <span>{deliveryFee > 0 ? `Tk. ${deliveryFee.toLocaleString()}` : 'Free'}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-lg font-bold text-[#E6C47B] pt-2 border-t border-[#E6C47B]/20">
                     <span>Grand Total</span>
-                    <span>Tk. {totalAmount.toLocaleString()}</span>
+                    <span key={displayTotal} className="price-tick">Tk. {displayTotal.toLocaleString()}</span>
                   </div>
                 </div>
               </>

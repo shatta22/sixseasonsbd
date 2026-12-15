@@ -188,6 +188,13 @@ export function AdminSiteCustomizerTab({
           Homepage &amp; About Text
         </h2>
         {field('Hero Top Pill Badge', 'hero_badge')}
+        {field('Announcement Bar Text (empty = hidden)', 'announcement_text')}
+        {field('Delivery Zones JSON [{name,fee,keywords}] (fees 0 = free)', 'delivery_zones', '', true)}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {field('Announcement Link URL', 'announcement_url')}
+          {field('Announcement Start (YYYY-MM-DD)', 'announcement_start')}
+          {field('Announcement End (YYYY-MM-DD)', 'announcement_end')}
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {field('Hero Title Part 1', 'hero_title')}
           {field('Hero Gold Highlight', 'hero_highlight')}
@@ -289,6 +296,35 @@ export function AdminMediaManagerTab({
     await onReload();
     setBusyKey('');
     setStatusMsg('Restored default Six Seasons hexagon favicon.');
+  };
+
+  const [bulkFiles, setBulkFiles] = useState<File[]>([]);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState('');
+
+  const handleBulkGallery = async () => {
+    if (bulkFiles.length === 0) return;
+    setBulkBusy(true);
+    try {
+      let i = 0;
+      for (const file of bulkFiles) {
+        i += 1;
+        setBulkProgress(`Uploading ${i} of ${bulkFiles.length}: ${file.name}…`);
+        const fd = new FormData();
+        fd.append('title', file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '));
+        fd.append('category', gCat);
+        fd.append('caption', '');
+        fd.append('image', file);
+        await api.adminCreateGalleryItem(password, fd);
+      }
+      setBulkFiles([]);
+      setBulkProgress(`Uploaded ${bulkFiles.length} photos.`);
+      await onReload();
+    } catch (err) {
+      setBulkProgress(err instanceof Error ? err.message : 'Bulk upload failed part-way.');
+    } finally {
+      setBulkBusy(false);
+    }
   };
 
   const handleAddGallery = async (e: React.FormEvent) => {
@@ -458,6 +494,32 @@ export function AdminMediaManagerTab({
             {busyKey === 'new_gallery' ? 'Uploading...' : '+ Add Photo'}
           </button>
         </form>
+
+        <div className="glass-panel-light rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-[#FAF5EB]">Bulk upload photos</p>
+            <p className="text-[11px] text-[#FAF5EB]/60">
+              Uploads sequentially into the “{gCat}” category above, titles taken from file names.
+              {bulkProgress ? <span className="block text-[#E6C47B] mt-1">{bulkProgress}</span> : null}
+            </p>
+          </div>
+          <input
+            type="file"
+            multiple
+            accept="image/*"
+            aria-label="Select multiple gallery photos"
+            onChange={(e) => setBulkFiles(Array.from(e.target.files || []))}
+            className="text-xs text-[#FAF5EB]/80"
+          />
+          <button
+            type="button"
+            disabled={bulkBusy || bulkFiles.length === 0}
+            onClick={() => void handleBulkGallery()}
+            className="min-h-11 px-4 py-2.5 rounded-xl text-xs font-semibold gold-btn disabled:opacity-50 shrink-0"
+          >
+            {bulkBusy ? 'Uploading…' : `Upload ${bulkFiles.length || ''} photos`.trim()}
+          </button>
+        </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {galleryItems.map((g) => (

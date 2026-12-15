@@ -1,15 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Play, X, Camera } from 'lucide-react';
 import { api } from '../api';
 import type { GalleryItem } from '../types';
 import { useConfig } from '../context/ConfigContext';
+import { useModalA11y } from '../utils/modalA11y';
 
 export function GalleryPage() {
   const { config } = useConfig();
   const [items, setItems] = useState<GalleryItem[]>([]);
   const [activeCat, setActiveCat] = useState('All');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
+  const touchStartX = useRef<number | null>(null);
+  useModalA11y(lightboxRef, lightboxIdx !== null, () => setLightboxIdx(null));
+
 
   useEffect(() => {
     api.getGallery().then((d) => setItems(d.items)).catch(() => {});
@@ -25,6 +30,23 @@ export function GalleryPage() {
     if (activeCat === 'All') return items;
     return items.filter((i) => i.category === activeCat);
   }, [items, activeCat]);
+
+  // Arrow-key navigation while the lightbox is open
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        setLightboxIdx((i) => (i === null ? 0 : (i + 1) % filtered.length));
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxIdx((i) =>
+          i === null ? 0 : (i - 1 + filtered.length) % filtered.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightboxIdx, filtered.length]);
+
 
   return (
     <div className="pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-10">
@@ -78,7 +100,8 @@ export function GalleryPage() {
             key={cat}
             type="button"
             onClick={() => setActiveCat(cat)}
-            className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition ${
+            aria-pressed={activeCat === cat}
+            className={`inline-flex items-center min-h-11 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition ${
               activeCat === cat
                 ? 'gold-btn font-semibold'
                 : 'liquid-glass-btn text-[#FAF5EB]/85'
@@ -90,7 +113,7 @@ export function GalleryPage() {
       </div>
 
       {/* Optimized 3D-Lifted Gallery Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div className="gsap-stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {filtered.map((item, idx) => (
           <button
             key={item.id}
@@ -104,9 +127,10 @@ export function GalleryPage() {
                 src={item.image_url}
                 alt={item.title}
                 loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
               />
-              <span className="absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#160408]/85 border border-[#E6C47B]/30 text-[#E6C47B] backdrop-blur-md">
+              <span className="absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#160408]/85 border border-[#E6C47B]/30 text-[#E6C47B]">
                 {item.category}
               </span>
             </div>
@@ -122,11 +146,30 @@ export function GalleryPage() {
       <AnimatePresence>
         {lightboxIdx !== null && filtered[lightboxIdx] && (
           <motion.div
+            ref={lightboxRef}
+            role="dialog"
+            aria-modal="true"
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null) return;
+              const dx = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+              touchStartX.current = null;
+              if (Math.abs(dx) < 48) return;
+              setLightboxIdx((i) =>
+                i === null
+                  ? 0
+                  : dx < 0
+                    ? (i + 1) % filtered.length
+                    : (i - 1 + filtered.length) % filtered.length
+              );
+            }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setLightboxIdx(null)}
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ scale: 0.94 }}
@@ -148,7 +191,7 @@ export function GalleryPage() {
                   type="button"
                   onClick={() => setLightboxIdx(null)}
                   aria-label="Close modal"
-                  className="p-2 rounded-xl bg-[#FAF5EB]/10 hover:bg-[#FAF5EB]/20"
+                  className="inline-flex items-center justify-center min-w-11 min-h-11 p-2 rounded-xl bg-[#FAF5EB]/10 hover:bg-[#FAF5EB]/20"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -159,7 +202,12 @@ export function GalleryPage() {
                 className="w-full max-h-[68vh] object-contain rounded-2xl bg-black"
               />
               <div className="flex items-center justify-between gap-4">
-                <p className="text-sm text-[#FAF5EB]/75">{filtered[lightboxIdx].caption}</p>
+                <p className="text-sm text-[#FAF5EB]/75">
+                  {filtered[lightboxIdx].caption}{' '}
+                  <span className="text-[#E6C47B]/80 font-semibold whitespace-nowrap">
+                    {lightboxIdx + 1} / {filtered.length}
+                  </span>
+                </p>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
@@ -168,7 +216,7 @@ export function GalleryPage() {
                         i === null ? 0 : (i - 1 + filtered.length) % filtered.length
                       )
                     }
-                    className="p-2.5 rounded-xl glass-panel-light"
+                    className="inline-flex items-center justify-center min-w-11 min-h-11 p-2.5 rounded-xl glass-panel-light"
                     aria-label="Previous image"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -178,7 +226,7 @@ export function GalleryPage() {
                     onClick={() =>
                       setLightboxIdx((i) => (i === null ? 0 : (i + 1) % filtered.length))
                     }
-                    className="p-2.5 rounded-xl gold-btn"
+                    className="inline-flex items-center justify-center min-w-11 min-h-11 p-2.5 rounded-xl gold-btn"
                     aria-label="Next image"
                   >
                     <ChevronRight className="w-4 h-4" />

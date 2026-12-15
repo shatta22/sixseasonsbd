@@ -77,16 +77,31 @@ export function HeroCulinaryStage3D({
     }, 760);
   };
 
+  const finePointerRef = useRef(
+    typeof window !== 'undefined' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  );
+  const rectCacheRef = useRef<{ rect: DOMRect; at: number } | null>(null);
+  const repelAtRef = useRef(0);
+  const repelPointRef = useRef({ x: -999, y: -999 });
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (
-      shouldReduceMotion ||
-      !stageRef.current ||
-      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    ) {
+    if (shouldReduceMotion || !stageRef.current || !finePointerRef.current) {
       return;
     }
 
-    const rect = stageRef.current.getBoundingClientRect();
+    // getBoundingClientRect forces layout read — cache it for 250ms
+    // (scroll shifts are caught by the TTL; tilt is forgiving).
+    const nowMs = performance.now();
+    const cached = rectCacheRef.current;
+    const rect =
+      cached && nowMs - cached.at < 250
+        ? cached.rect
+        : (() => {
+            const r = stageRef.current.getBoundingClientRect();
+            rectCacheRef.current = { rect: r, at: nowMs };
+            return r;
+          })();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
 
@@ -95,7 +110,16 @@ export function HeroCulinaryStage3D({
     garnishOffsetX.set(nx * 28);
     garnishOffsetY.set(ny * 24);
 
-    // Repel floating garnish illustrations away from the cursor
+    // Repel garnishes — throttled: setState at most ~12x/sec and only
+    // after real pointer travel (was re-rendering the whole stage per move).
+    if (
+      nowMs - repelAtRef.current < 80 ||
+      Math.hypot(e.clientX - repelPointRef.current.x, e.clientY - repelPointRef.current.y) < 6
+    ) {
+      return;
+    }
+    repelAtRef.current = nowMs;
+    repelPointRef.current = { x: e.clientX, y: e.clientY };
     const nextRepel = GARNISH_LAYOUT.map((g) => {
       const gx = g.left ? (parseFloat(g.left) / 100) * rect.width : rect.width * (1 - parseFloat(g.right || '10') / 100);
       const gy = g.top ? (parseFloat(g.top) / 100) * rect.height : rect.height * (1 - parseFloat(g.bottom || '10') / 100);

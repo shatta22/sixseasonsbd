@@ -26,3 +26,8 @@ Thumbs.db
 *.log
 npm-debug.log*
 /*.pdf
+
+# TypeScript build info
+client/tsconfig.tsbuildinfo
+.kilo/
+.agents/

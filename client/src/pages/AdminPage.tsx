@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   BellRing,
   CheckCircle2,
+  ChefHat,
+  Flag,
   CreditCard,
   Download,
   KeyRound,
@@ -29,6 +32,18 @@ import {
   AdminSiteCustomizerTab,
 } from '../components/AdminCustomizerTabs';
 import { AdminSalesReportTab } from '../components/AdminSalesReportTab';
+import {
+  AuditPanel,
+  BulkPricePanel,
+  MissingPhotosPanel,
+  TableQrPanel,
+} from '../components/AdminOpsPanels';
+
+const REPLY_TEMPLATES = [
+  'Thank you so much for dining with us! We are delighted you enjoyed it — hope to welcome you again soon at Six Seasons.',
+  'Shukriya for your kind words! Our chefs work hard every day to keep the sizzle at this level. See you again soon.',
+  'We are sorry we missed the mark this time. Please share details at +880 1348-285961 so we can make it right on your next visit.',
+];
 import { printCustomerReceipt80mm, printKitchenKOT } from '../utils/printReceipt';
 
 interface AdminOrder {
@@ -158,6 +173,8 @@ export function AdminPage() {
     | 'integrations'
     | 'menuPages'
     | 'staff'
+    | 'qr'
+    | 'audit'
   >('orders');
 
   const [newStaffUser, setNewStaffUser] = useState('');
@@ -459,6 +476,8 @@ export function AdminPage() {
           { id: 'messages', label: `Inquiries (${data?.messages.length || 0})`, badge: '', roles: ['owner'] },
           { id: 'integrations', label: 'Payments, Foodpanda & Socials', badge: '', roles: ['owner'] },
           { id: 'menuPages', label: `Menu Pictures (${data?.menuPages.length || 0})`, badge: '', roles: ['owner'] },
+          { id: 'qr', label: 'Table QR Codes', badge: '', roles: ['owner'] },
+          { id: 'audit', label: 'Audit & Backup', badge: '', roles: ['owner'] },
           { id: 'staff', label: `Staff & RBAC (${data?.staff?.length || 0})`, badge: '', roles: ['owner'] },
         ]
           .filter((t) => t.roles.includes(staffUser?.role || 'owner'))
@@ -486,6 +505,15 @@ export function AdminPage() {
       {/* 1. LIVE ORDERS TAB */}
       {activeTab === 'orders' && (
         <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <Link
+              to="/kitchen"
+              className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl text-xs font-semibold gold-btn"
+            >
+              <ChefHat className="w-3.5 h-3.5" aria-hidden="true" />
+              Open Kitchen Display
+            </Link>
+          </div>
           {data?.orders.length === 0 ? (
             <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#FAF5EB]/65">
               No online orders placed yet. New orders trigger a live sound &amp; badge here.
@@ -668,10 +696,17 @@ export function AdminPage() {
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#FAF5EB]/5 border border-[#E6C47B]/20 text-[#FAF5EB]/70">
                       {rev.visit_type}
                     </span>
+                    {rev.is_flagged === 1 && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200">
+                        <Flag className="w-3 h-3" aria-hidden="true" />
+                        Flagged
+                      </span>
+                    )}
                   </div>
                   <p className="text-sm text-[#FAF5EB]/85 italic">&ldquo;{rev.comment}&rdquo;</p>
                 </div>
 
+                <div className="flex flex-col gap-2 shrink-0 self-start">
                 <button
                   type="button"
                   onClick={async () => {
@@ -688,9 +723,42 @@ export function AdminPage() {
                 >
                   {rev.is_approved === 1 ? 'Visible on Homepage' : 'Hidden from Public'}
                 </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await api.adminUpdateReview(password, rev.id, {
+                      isFlagged: rev.is_flagged !== 1,
+                    });
+                    await loadDashboard(password);
+                  }}
+                  aria-pressed={rev.is_flagged === 1}
+                  className={`inline-flex items-center justify-center gap-1.5 px-4 min-h-11 rounded-xl text-xs font-semibold border ${
+                    rev.is_flagged === 1
+                      ? 'bg-amber-500/20 border-amber-400/45 text-amber-200'
+                      : 'bg-[#FAF5EB]/5 border-[#E6C47B]/25 text-[#FAF5EB]/75 hover:border-amber-400/50'
+                  }`}
+                >
+                  <Flag className="w-3.5 h-3.5" aria-hidden="true" />
+                  {rev.is_flagged === 1 ? 'Flagged — tap to clear' : 'Flag for follow-up'}
+                </button>
+                </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-2 pt-3 border-t border-[#E6C47B]/15">
+              <div className="flex flex-wrap gap-1.5 pt-3">
+                {REPLY_TEMPLATES.map((tpl, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() =>
+                      setReplyDrafts((d) => ({ ...d, [rev.id]: tpl }))
+                    }
+                    className="min-h-11 px-3 rounded-xl text-[11px] font-semibold liquid-glass-btn text-[#E6C47B]"
+                  >
+                    Template {i + 1}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
                 <div className="relative flex-1">
                   <MessageSquareReply className="w-4 h-4 text-[#E6C47B] absolute left-3.5 top-3" />
                   <input
@@ -920,14 +988,34 @@ export function AdminPage() {
 
       {/* MENU EDITOR TAB */}
       {activeTab === 'menuItems' && (
-        <AdminMenuEditorTab
-          password={password}
-          menuItems={data?.menuItems || []}
-          onReload={async () => {
-            await loadDashboard(password);
-          }}
-        />
+        <div className="space-y-5">
+          <MissingPhotosPanel
+            password={password}
+            items={data?.menuItems || []}
+            onReload={async () => {
+              await loadDashboard(password);
+            }}
+          />
+          <BulkPricePanel
+            password={password}
+            items={data?.menuItems || []}
+            onReload={async () => {
+              await loadDashboard(password);
+            }}
+          />
+          <AdminMenuEditorTab
+            password={password}
+            menuItems={data?.menuItems || []}
+            onReload={async () => {
+              await loadDashboard(password);
+            }}
+          />
+        </div>
       )}
+
+      {activeTab === 'qr' && <TableQrPanel />}
+
+      {activeTab === 'audit' && <AuditPanel password={password} />}
 
       {/* RESERVATIONS TAB */}
       {activeTab === 'reservations' && (

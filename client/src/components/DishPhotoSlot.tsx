@@ -18,8 +18,11 @@ export function DishPhotoSlot({
           src={imageUrl}
           alt={alt}
           loading="lazy"
+          decoding="async"
+          fetchPriority="low"
           className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
         />
+        <span className="dish-shine" aria-hidden="true" />
       </div>
     );
   }
@@ -38,7 +41,7 @@ export function DishPhotoSlot({
       <p className="text-[11px] uppercase tracking-[0.18em] text-[#E6C47B]/80 font-semibold">
         {category || 'Six Seasons'}
       </p>
-      <p className="text-[10px] text-[#FAF5EB]/50 mt-0.5 inline-flex items-center gap-1">
+      <p className="text-[10px] text-[#FAF5EB]/70 mt-0.5 inline-flex items-center gap-1">
         <Camera className="w-3 h-3" />
         <span>Photo slot ready (add in Admin)</span>
       </p>

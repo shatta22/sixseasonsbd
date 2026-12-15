@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -12,22 +12,112 @@ import {
   UtensilsCrossed,
   X,
   Plus,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Instagram,
 } from 'lucide-react';
 import { api } from '../api';
-import type { MenuItem, ReviewItem } from '../types';
+import type { GalleryItem, MenuItem, ReviewItem } from '../types';
 import { useCart } from '../context/CartContext';
 import { useConfig } from '../context/ConfigContext';
-import { SocialLinksBar } from '../components/SocialLinksBar';
 import { HeroEmberCanvas } from '../components/HeroEmberCanvas';
 import { HeroCulinaryStage3D } from '../components/HeroCulinaryStage3D';
 import { ScrollPortalSection } from '../components/ScrollPortalSection';
 import { RotatingPlateShowcase } from '../components/RotatingPlateShowcase';
-import { FlipCard3D } from '../components/FlipCard3D';
 import { useLang } from '../context/LanguageContext';
 import { Tilt3DCard } from '../components/Tilt3DCard';
 import { DishPhotoSlot } from '../components/DishPhotoSlot';
 import { MenuTagBadges } from '../components/MenuTagBadges';
 import { DISH_SHOWCASE_DATA, type ShowcaseDishSpec } from '../components/CulinaryIllustrations';
+import { ProductFlip3D } from '../components/ProductFlip3D';
+import { CylinderCarousel } from '../components/CylinderCarousel';
+import { Reveal, ShimmerText } from '../components/Reveal';
+import { CuisineMarquee } from '../components/CuisineMarquee';
+import { SteamWisps } from '../components/SteamWisps';
+import { useModalA11y } from '../utils/modalA11y';
+import { isPerfCapable } from '../fx/EffectsCanvas';
+
+const Hero3DParticles = lazy(() => import('../components/Hero3DParticles'));
+const MotionReviewCard = lazy(() => import('../components/MotionReviewCard').then((m) => ({ default: m.MotionReviewCard })));
+
+function showcaseToMenuItem(dish: ShowcaseDishSpec, index: number): MenuItem {
+  return {
+    id: -1000 - index,
+    item_number: 0,
+    name: dish.title,
+    category: dish.cuisine,
+    subcategory: dish.cuisine,
+    description: dish.tagline,
+    price_primary: dish.price,
+    label_primary: dish.serving,
+    price_secondary: null,
+    label_secondary: null,
+    unit_note: '',
+    image_url: '',
+    is_halal: 1,
+    spice_level: 'No Spice',
+    serving_size: dish.serving,
+    is_featured: 1,
+    is_available: 1,
+  };
+}
+
+function CylinderCarouselSection() {
+  const { t } = useLang();
+  const { addItem } = useCart();
+  const [selected, setSelected] = useState(0);
+  const dish = DISH_SHOWCASE_DATA[selected % DISH_SHOWCASE_DATA.length];
+
+  return (
+    <section id="signature-dishes" className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+        <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+          {t('01 · 3D Cylinder Carousel', '০১ · ৩ডি সিলিন্ডার ক্যারোউজ')}
+        </p>
+        <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#FAF5EB] mt-2">
+          {t('Drag the Ring. Taste the Season.', 'রিং টেনে খুঁজুন')}
+        </h2>
+        <p className="text-sm sm:text-base text-[#FAF5EB]/70 mt-2">
+          {t(
+            'Grab the platter and spin it — the dish in front stops with a smooth snap.',
+            'প্লেটটি ধরে ঘোরান — সামনের খাবারটি মসৃণভাবে থামবে।'
+          )}
+        </p>
+      </div>
+
+      <div className="glass-panel rounded-3xl p-4 sm:p-8 overflow-hidden relative">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(230,196,123,0.18),transparent_60%)] pointer-events-none" />
+        <CylinderCarousel
+          items={DISH_SHOWCASE_DATA}
+          selectedIndex={selected}
+          onIndexChange={setSelected}
+        />
+
+        <div className="relative mt-2 flex flex-col lg:flex-row items-center gap-5 lg:gap-8">
+          <div className="flex-1 text-center lg:text-left space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#E6C47B] font-semibold">
+              {dish.cuisine} · {dish.serving}
+            </p>
+            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF5EB]">
+              {t(dish.title, dish.bnTitle)}
+            </h3>
+            <p className="text-sm text-[#FAF5EB]/75 leading-relaxed">{dish.tagline}</p>
+            <p className="text-lg font-bold text-[#E6C47B]">Tk. {dish.price.toLocaleString()}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => addItem(showcaseToMenuItem(dish, selected), 'primary')}
+            className="inline-flex items-center gap-2 px-5 min-h-11 rounded-2xl text-sm font-semibold gold-btn shrink-0"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            {t('Add to Order', 'অর্ডারে যোগ করুন')}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function HomePage() {
   const { config } = useConfig();
@@ -35,9 +125,181 @@ export function HomePage() {
   const [featured, setFeatured] = useState<MenuItem[]>([]);
   const [featuredLoading, setFeaturedLoading] = useState(true);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [igItems, setIgItems] = useState<GalleryItem[]>([]);
   const [videoOpen, setVideoOpen] = useState(false);
+  const videoModalRef = useRef<HTMLDivElement | null>(null);
+  useModalA11y(videoModalRef, videoOpen, () => setVideoOpen(false));
+  const [perfCapable] = useState(isPerfCapable);
+  const [mobileViewport, setMobileViewport] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = () => setMobileViewport(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // GSAP hero entrance — expanding media reveal synced with the splash
+  // hand-off, then staggered copy/CTAs/chips and the 3D stage settle in.
+  // Pending states live in CSS (.hero-pending) so there's no flash before
+  // the GSAP chunk arrives; a watchdog strips them if GSAP never loads.
+  // transform/clip-path/opacity only — compositor-fast on mobile too.
+  useEffect(() => {
+    const section = document.querySelector<HTMLElement>('[data-hero-section]');
+    if (!section) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      section.classList.remove('hero-pending');
+      return;
+    }
+
+    let cancelled = false;
+    let revealed = false;
+    let killTimeline: (() => void) | undefined;
+    let fallbackTimer = 0;
+    let watchdogTimer = 0;
+    let onSplashDone: (() => void) | undefined;
+
+    const stripPending = () => {
+      revealed = true;
+      section.classList.remove('hero-pending');
+    };
+
+    const start = () => {
+      if (cancelled) return;
+      window.clearTimeout(fallbackTimer);
+      import('gsap')
+        .then(({ gsap }) => {
+          if (cancelled || revealed) return;
+          const media = section.querySelector('[data-hero-media]');
+          const tint = section.querySelector('[data-hero-tint]');
+          const items = section.querySelectorAll('[data-hero-stagger]');
+          const stage = section.querySelector('[data-hero-stage]');
+          const cue = section.querySelector('[data-hero-cue]');
+          // Drop pending in the same task as the timeline's first writes —
+          // no paint happens in between, so no flash of final-state hero.
+          stripPending();
+          const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+          killTimeline = () => tl.kill();
+          if (media) {
+            tl.fromTo(
+              media,
+              { clipPath: 'inset(11% 6% 11% 6% round 36px)' },
+              {
+                clipPath: 'inset(0% 0% 0% 0% round 0px)',
+                duration: 1.6,
+                ease: 'power4.inOut',
+                clearProps: 'clipPath',
+              },
+              0
+            );
+          }
+          if (tint) {
+            tl.fromTo(
+              tint,
+              { opacity: 0 },
+              { opacity: 1, duration: 1.2, clearProps: 'opacity' },
+              0.15
+            );
+          }
+          if (items.length > 0) {
+            tl.fromTo(
+              items,
+              { y: 30, opacity: 0 },
+              {
+                y: 0,
+                opacity: 1,
+                duration: 0.9,
+                stagger: 0.09,
+                clearProps: 'transform,opacity',
+              },
+              0.45
+            );
+          }
+          if (stage) {
+            tl.fromTo(
+              stage,
+              { y: 36, scale: 0.94, opacity: 0 },
+              {
+                y: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 1.15,
+                clearProps: 'transform,opacity',
+              },
+              0.6
+            );
+          }
+          if (cue) {
+            tl.fromTo(
+              cue,
+              { y: 10, opacity: 0, xPercent: -50 },
+              {
+                y: 0,
+                opacity: 1,
+                xPercent: -50,
+                duration: 0.7,
+                clearProps: 'transform,opacity',
+              },
+              1.25
+            );
+          }
+        })
+        .catch(() => stripPending());
+    };
+
+    // Splash visible right now? Wait for its hand-off event; otherwise
+    // (repeat visit in this session) reveal immediately.
+    const splashPresent = document.querySelector('.splash-overlay') !== null;
+    if (!splashPresent) {
+      start();
+    } else {
+      onSplashDone = () => start();
+      window.addEventListener('ss:splash-done', onSplashDone, { once: true });
+      fallbackTimer = window.setTimeout(() => {
+        if (onSplashDone) window.removeEventListener('ss:splash-done', onSplashDone);
+        start();
+      }, 1900);
+    }
+    // Last resort: hero content must appear even if the GSAP chunk stalls.
+    watchdogTimer = window.setTimeout(() => {
+      if (!revealed) stripPending();
+    }, 3000);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(fallbackTimer);
+      window.clearTimeout(watchdogTimer);
+      if (onSplashDone) window.removeEventListener('ss:splash-done', onSplashDone);
+      killTimeline?.();
+    };
+  }, []);
   const [heroTheme, setHeroTheme] = useState<ShowcaseDishSpec['theme']>(DISH_SHOWCASE_DATA[0].theme);
   const { addItem } = useCart();
+
+  // Hero depth parallax: pointer-tracked CSS vars, rAF-throttled,
+  // fine-pointer + desktop only (perf-low/mobile unaffected).
+  const heroRef = useRef<HTMLElement | null>(null);
+  const heroParallaxRaf = useRef(0);
+  const heroPointRef = useRef<{ x: number; y: number } | null>(null);
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (
+      window.matchMedia('(pointer: coarse)').matches ||
+      window.innerWidth < 1024
+    ) {
+      return;
+    }
+    heroPointRef.current = { x: e.clientX, y: e.clientY };
+    if (heroParallaxRaf.current) return;
+    heroParallaxRaf.current = window.requestAnimationFrame(() => {
+      heroParallaxRaf.current = 0;
+      const el = heroRef.current;
+      const pt = heroPointRef.current;
+      if (!el || !pt) return;
+      el.style.setProperty('--hpx', (((pt.x / window.innerWidth) - 0.5) * 2).toFixed(3));
+      el.style.setProperty('--hpy', (((pt.y / window.innerHeight) - 0.5) * 2).toFixed(3));
+    });
+  };
 
   useEffect(() => {
     setFeaturedLoading(true);
@@ -47,7 +309,29 @@ export function HomePage() {
       .catch(() => {})
       .finally(() => setFeaturedLoading(false));
     api.getReviews().then((d) => setReviews(d.reviews.slice(0, 3))).catch(() => {});
+    api
+      .getGallery()
+      .then((d) => setIgItems(d.items.slice(0, 10)))
+      .catch(() => {});
   }, []);
+
+  // Mobile reviews carousel (desktop keeps the static 3-card row)
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const [reviewPaused, setReviewPaused] = useState(false);
+  const reviewResumeRef = useRef(0);
+  const pauseReviews = () => {
+    setReviewPaused(true);
+    window.clearTimeout(reviewResumeRef.current);
+    reviewResumeRef.current = window.setTimeout(() => setReviewPaused(false), 8000);
+  };
+  useEffect(() => {
+    if (reviewPaused || reviews.length < 2) return;
+    const timer = window.setInterval(
+      () => setReviewIndex((i) => (i + 1) % reviews.length),
+      5000
+    );
+    return () => window.clearInterval(timer);
+  }, [reviewPaused, reviews.length]);
 
   const highlights = [
     {
@@ -72,41 +356,88 @@ export function HomePage() {
     },
   ];
 
+  const renderReviewCard = (rev: ReviewItem) => (
+    <div className="glass-card-fast rounded-3xl p-5 sm:p-6 space-y-4 h-full">
+      <div className="flex items-center justify-between">
+        <div className="flex gap-1 text-[#E6C47B]">
+          {Array.from({ length: rev.rating }).map((_, i) => (
+            <Star key={i} className="w-4 h-4 fill-[#E6C47B]" aria-hidden="true" />
+          ))}
+        </div>
+        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#FAF5EB]/5 text-[#FAF5EB]/70 border border-[#E6C47B]/20">
+          {rev.visit_type}
+        </span>
+      </div>
+      <p className="text-sm text-[#FAF5EB]/85 leading-relaxed italic">
+        &ldquo;{rev.comment}&rdquo;
+      </p>
+      {rev.admin_reply && (
+        <div className="rounded-xl p-2.5 bg-[#E6C47B]/10 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]/80">
+          <span className="font-semibold text-[#E6C47B]">Six Seasons Reply: </span>
+          {rev.admin_reply}
+        </div>
+      )}
+      <p className="text-sm font-semibold text-[#E6C47B]">— {rev.customer_name}</p>
+    </div>
+  );
+
   return (
     <div className="relative overflow-hidden">
       {/* Hero Section */}
-      <section className="relative min-h-[86vh] sm:min-h-[92vh] flex items-center pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6">
+      <section
+        ref={heroRef}
+        data-hero-section
+        onPointerMove={handleHeroPointerMove}
+        className="hero-pending relative min-h-[86vh] sm:min-h-[92vh] flex items-center pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6"
+      >
         <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${config.media.heroBgImage}')` }}
-        />
+          data-hero-media
+          className="absolute inset-0"
+          style={{
+            transform:
+              'translate3d(calc(var(--hpx, 0) * -10px), calc(var(--hpy, 0) * -8px), 0) scale(1.07)',
+          }}
+          aria-hidden="true"
+        >
+          <div
+            className="hero-pushin absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: `url('${config.media.heroBgImage}')` }}
+          />
+          <div className="hero-sheen" />
+        </div>
         <div
+          data-hero-tint
           className="absolute inset-0 transition-[background] duration-1000 ease-out"
           style={{
             background: `radial-gradient(circle at 72% 45%, ${heroTheme.inner}d9 0%, ${heroTheme.mid}ea 48%, ${heroTheme.outer}f5 100%)`,
           }}
         />
         <HeroEmberCanvas />
+        {perfCapable && (
+          <Suspense fallback={null}>
+            <Hero3DParticles className="z-[2]" />
+          </Suspense>
+        )}
 
         <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-7 space-y-5 sm:space-y-6">
-            <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#E6C47B] font-semibold">
+            <p data-hero-stagger className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#E6C47B] font-semibold">
               {config.restaurant.heroBadge}
             </p>
 
-            <h1 className="font-serif text-[2.35rem] sm:text-6xl lg:text-7xl font-bold leading-[1.06] tracking-tight text-[#FAF5EB]">
+            <h1 data-hero-stagger className="font-serif text-[2.35rem] sm:text-6xl lg:text-7xl font-bold leading-[1.06] tracking-tight text-[#FAF5EB]">
               {config.restaurant.heroTitle}{' '}
-              <span className="gold-gradient-text font-semibold">
+              <ShimmerText className="font-semibold">
                 {config.restaurant.heroHighlight}
-              </span>{' '}
+              </ShimmerText>{' '}
               {config.restaurant.heroSuffix}
             </h1>
 
-            <p className="text-sm sm:text-lg text-[#FAF5EB]/82 max-w-2xl leading-relaxed">
+            <p data-hero-stagger className="text-sm sm:text-lg text-[#FAF5EB]/82 max-w-2xl leading-relaxed">
               {config.restaurant.heroDescription}
             </p>
 
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5 pt-1">
+            <div data-hero-stagger className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5 pt-1">
               <Link
                 to="/order"
                 className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold gold-btn"
@@ -129,32 +460,73 @@ export function HomePage() {
                 <span>{t('Watch Venue Tour', 'রেস্টুরেন্ট ট্যুর দেখুন')}</span>
               </button>
             </div>
+
+            <div data-hero-stagger className="flex flex-wrap gap-2 pt-1">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-panel-light text-[11px] sm:text-xs font-semibold text-[#FAF5EB]/85">
+                <UtensilsCrossed className="w-3.5 h-3.5 text-[#E6C47B]" aria-hidden="true" />
+                {t('190+ dishes curated by our chefs', 'শেফদের ১৯০+ খাবার')}
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-panel-light text-[11px] sm:text-xs font-semibold text-[#FAF5EB]/85">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#E6C47B]" aria-hidden="true" />
+                {config.restaurant.policies[0] ?? t('0% Service Charge', '০% সার্ভিস চার্জ')}
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-panel-light text-[11px] sm:text-xs font-semibold text-[#FAF5EB]/85">
+                <Star className="w-3.5 h-3.5 text-[#E6C47B] fill-[#E6C47B]" aria-hidden="true" />
+                {config.restaurant.hours}
+              </span>
+            </div>
           </div>
 
           {/* 3D Interactive Culinary Dish Stage */}
-          <div className="lg:col-span-5 perspective-stage">
-            <HeroCulinaryStage3D onThemeChange={setHeroTheme} />
+        <div className="lg:col-span-5 perspective-stage hero-float">
+          <div data-hero-stage>
+            <div
+              className="relative"
+              style={{
+                transform:
+                  'translate3d(calc(var(--hpx, 0) * 7px), calc(var(--hpy, 0) * 5px), 0)',
+              }}
+            >
+              <HeroCulinaryStage3D onThemeChange={setHeroTheme} />
+              <SteamWisps className="z-20" />
+            </div>
           </div>
         </div>
+        </div>
+
+        <a
+          href="#signature-dishes"
+          data-hero-cue
+          aria-label="Scroll to signature dishes"
+          className="scroll-cue absolute bottom-5 left-1/2 -translate-x-1/2 z-10 hidden sm:flex w-11 h-11 items-center justify-center rounded-full liquid-glass-btn text-[#E6C47B]"
+        >
+          <ChevronDown className="w-5 h-5" aria-hidden="true" />
+        </a>
       </section>
+
+      <CuisineMarquee />
 
       {/* Scroll-Emerging Portal: Continuously Rotating 6-Dish Platter Showcase */}
       <ScrollPortalSection>
         <RotatingPlateShowcase />
       </ScrollPortalSection>
 
+      {/* Cylinder Carousel: freely draggable 3D dish ring */}
+      <CylinderCarouselSection />
+
       {/* Experience Pillars */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+      <section className="pattern-tile max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+        <Reveal className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
           <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
-            Why Dine With Us
+            02 · Why Dine With Us
           </p>
           <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#FAF5EB] mt-2">
             Crafted for Families, Food Lovers &amp; Celebrations
           </h2>
-        </div>
+          <div className="ornament-divider" aria-hidden="true"><span /></div>
+        </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
+        <div className="gsap-stagger grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
           {highlights.map((item) => {
             const Icon = item.icon;
             return (
@@ -181,10 +553,10 @@ export function HomePage() {
 
       {/* Signature Dishes */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
+        <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
             <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
-              Chef Recommendations
+              03 · Chef Recommendations
             </p>
             <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#FAF5EB] mt-1">
               Signature Dishes &amp; Combos
@@ -197,9 +569,9 @@ export function HomePage() {
             <span>See all 190 dishes</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
-        </div>
+        </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <div className="gsap-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
           {featuredLoading
             ? Array.from({ length: 6 }).map((_, idx) => (
                 <div key={idx} className="skeleton-shimmer rounded-3xl p-6 h-80" />
@@ -259,20 +631,20 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Interactive 3D Brand & VIP Dining Pass Showcase */}
+      {/* Signature dish 3D flip showcase */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div className="glass-panel rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5 space-y-4">
             <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
-              {t('Flagship Brand & VIP Dining Pass', 'অফিশিয়াল ব্র্যান্ড ও ভিআইপি ডাইনিং পাস')}
+              {t('04 · Signature Dish Showcase', '০৪ · সিগনেচার খাবার শোকেস')}
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF5EB]">
-              {t('Experience Six Seasons Hospitality', 'সিক্স সিজনস-এর আতিথেয়তা উপভোগ করুন')}
+              {t('Flip the Dish. Taste the Story.', 'খাবারটি ঘোরান')}
             </h2>
             <p className="text-sm text-[#FAF5EB]/75 leading-relaxed">
               {t(
-                'Flip our interactive 3D card to inspect official Dhanmondi dining privileges, zero service charge policy, and exclusive welcome promo code SIXSEASONS10.',
-                'আমাদের ৩ডি কার্ডটি ঘুরিয়ে দেখুন ধানমন্ডি শাখার বিশেষ ডাইনিং সুবিধা, ০% সার্ভিস চার্জ এবং ওয়েলকাম প্রোমো কোড SIXSEASONS10।'
+                'Tap the card to flip our imperial beef sizzler — glossy garlic-pepper glaze, charred chilies and that cast-iron sizzle, served with zero service charge.',
+                'কার্ডে ট্যাপ করে ঘুরিয়ে দেখুন ইম্পেরিয়াল বিফ সিজলার — ঝালমশলার গ্লেজ আর ধোঁয়া ওঠা কাস্ট-আয়রন সিজল, সার্ভিস চার্জ ছাড়াই।'
               )}
             </p>
             <div className="flex flex-wrap gap-2.5 pt-1">
@@ -280,7 +652,7 @@ export function HomePage() {
                 to="/reservations"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold gold-btn"
               >
-                <CalendarCheck className="w-4 h-4" />
+                <CalendarCheck className="w-4 h-4" aria-hidden="true" />
                 <span>{t('Book Family Table', 'টেবিল বুক করুন')}</span>
               </Link>
               <Link
@@ -291,19 +663,24 @@ export function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="lg:col-span-7">
-            <FlipCard3D />
+          <div className="lg:col-span-7 flex justify-center lg:justify-end">
+            <div className="w-full max-w-md">
+              <ProductFlip3D
+                dish={DISH_SHOWCASE_DATA[0]}
+                onAdd={() => addItem(showcaseToMenuItem(DISH_SHOWCASE_DATA[0], 0), 'primary')}
+              />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Opening Day Glimpse */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div className="glass-panel rounded-3xl p-5 sm:p-10">
+        <Reveal className="glass-panel rounded-3xl p-5 sm:p-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
             <div>
               <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
-                Inside Level-5, Concord Lily Heights
+                05 · Inside Level-5, Concord Lily Heights
               </p>
               <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF5EB] mt-1">
                 Opening Day &amp; Venue Atmosphere
@@ -333,7 +710,8 @@ export function HomePage() {
                   src={photo.src}
                   alt={photo.label}
                   loading="lazy"
-                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                  decoding="async"
+                  className="gsap-parallax-img w-full h-full object-cover scale-[1.15]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-3">
                   <span className="text-xs sm:text-sm font-medium text-[#FAF5EB]">
@@ -343,19 +721,20 @@ export function HomePage() {
               </Link>
             ))}
           </div>
-        </div>
+        </Reveal>
       </section>
 
-      {/* Guest Reviews + Social Boxes */}
+      {/* Guest Reviews */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10 sm:space-y-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
-              Guest Voices
+              06 · Guest Voices
             </p>
             <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF5EB] mt-1">
               Recent Reviews From Dhanmondi Diners
             </h2>
+            <div className="ornament-divider left" aria-hidden="true"><span /></div>
           </div>
           <Link
             to="/contact#review-box"
@@ -365,46 +744,162 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        {/* Desktop: static 3-up row */}
+        {!mobileViewport && (
+        <div className="hidden md:grid grid-cols-3 gap-5">
           {reviews.map((rev) => (
             <Tilt3DCard key={rev.id} intensity={4} className="rounded-3xl">
-              <div className="glass-card-fast rounded-3xl p-5 sm:p-6 space-y-4 h-full">
-                <div className="flex items-center justify-between">
-                  <div className="flex gap-1 text-[#E6C47B]">
-                    {Array.from({ length: rev.rating }).map((_, i) => (
-                      <Star key={i} className="w-4 h-4 fill-[#E6C47B]" />
-                    ))}
-                  </div>
-                  <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#FAF5EB]/5 text-[#FAF5EB]/70 border border-[#E6C47B]/20">
-                    {rev.visit_type}
-                  </span>
-                </div>
-                <p className="text-sm text-[#FAF5EB]/85 leading-relaxed italic">
-                  &ldquo;{rev.comment}&rdquo;
-                </p>
-                {rev.admin_reply && (
-                  <div className="rounded-xl p-2.5 bg-[#E6C47B]/10 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]/80">
-                    <span className="font-semibold text-[#E6C47B]">Six Seasons Reply: </span>
-                    {rev.admin_reply}
-                  </div>
-                )}
-                <p className="text-sm font-semibold text-[#E6C47B]">— {rev.customer_name}</p>
-              </div>
+              {renderReviewCard(rev)}
             </Tilt3DCard>
           ))}
         </div>
+        )}
 
-        <SocialLinksBar />
+        {/* Mobile: auto-rotating single card (pauses on interaction) */}
+        {mobileViewport && reviews.length > 0 && (
+          <div
+            className="md:hidden"
+            role="region"
+            aria-label="Guest reviews"
+            onPointerEnter={() => setReviewPaused(true)}
+            onPointerLeave={() => setReviewPaused(false)}
+            onFocus={() => setReviewPaused(true)}
+            onBlur={() => setReviewPaused(false)}
+            onTouchStart={pauseReviews}
+          >
+            <Suspense
+              fallback={renderReviewCard(reviews[reviewIndex % reviews.length])}
+            >
+              <MotionReviewCard
+                cardKey={reviews[reviewIndex % reviews.length].id}
+              >
+                {renderReviewCard(reviews[reviewIndex % reviews.length])}
+              </MotionReviewCard>
+            </Suspense>
+            <div className="flex items-center justify-between mt-4">
+              <button
+                type="button"
+                aria-label="Previous review"
+                onClick={() => {
+                  pauseReviews();
+                  setReviewIndex(
+                    (i) => (i - 1 + reviews.length) % reviews.length
+                  );
+                }}
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full liquid-glass-btn text-[#E6C47B]"
+              >
+                <ChevronLeft className="w-5 h-5" aria-hidden="true" />
+              </button>
+              <div className="flex items-center gap-2">
+                {reviews.map((rev, i) => (
+                  <button
+                    key={rev.id}
+                    type="button"
+                    aria-label={`Show review ${i + 1} by ${rev.customer_name}`}
+                    aria-current={i === reviewIndex}
+                    onClick={() => {
+                      pauseReviews();
+                      setReviewIndex(i);
+                    }}
+                    className={`h-11 inline-flex items-center justify-center px-1`}
+                  >
+                    <span
+                      className={`block rounded-full transition-all ${
+                        i === reviewIndex
+                          ? 'w-6 h-2.5 bg-[#E6C47B]'
+                          : 'w-2.5 h-2.5 bg-[#FAF5EB]/30'
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                aria-label="Next review"
+                onClick={() => {
+                  pauseReviews();
+                  setReviewIndex((i) => (i + 1) % reviews.length);
+                }}
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full liquid-glass-btn text-[#E6C47B]"
+              >
+                <ChevronRight className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+
       </section>
+
+      {/* Instagram wall (latest gallery photos) */}
+      {igItems.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20" aria-label="From Instagram">
+          <div className="flex items-end justify-between gap-4 mb-5">
+            <div>
+              <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold flex items-center gap-1.5">
+                <Instagram className="w-3.5 h-3.5" aria-hidden="true" />
+                07 · From Instagram
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF5EB] mt-1">
+                Fresh From Our Kitchen
+              </h2>
+            </div>
+            {config.socials.instagramUrl ? (
+              <a
+                href={config.socials.instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl text-xs font-semibold liquid-glass-btn text-[#E6C47B] shrink-0"
+              >
+                <Instagram className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Follow us</span>
+              </a>
+            ) : (
+              <Link
+                to="/gallery"
+                className="inline-flex items-center min-h-11 px-4 rounded-xl text-xs font-semibold liquid-glass-btn text-[#E6C47B] shrink-0"
+              >
+                View gallery
+              </Link>
+            )}
+          </div>
+          <div className="flex gap-3 overflow-x-auto pb-2 snap-x no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
+            {igItems.map((item) => (
+              <Link
+                key={item.id}
+                to="/gallery"
+                className="group relative shrink-0 w-44 h-44 sm:w-56 sm:h-56 rounded-2xl overflow-hidden border border-[#E6C47B]/20 snap-start"
+                aria-label={`${item.title} — view in gallery`}
+              >
+                <img
+                  src={item.image_url}
+                  alt={item.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent flex items-end p-3">
+                  <span className="text-xs font-medium text-[#FAF5EB] line-clamp-1">
+                    {item.title}
+                  </span>
+                </span>
+                <span className="dish-shine" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Walkthrough Video Modal */}
       <AnimatePresence>
         {videoOpen && (
           <motion.div
+            ref={videoModalRef}
+            role="dialog"
+            aria-modal="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4"
             onClick={() => setVideoOpen(false)}
           >
             <motion.div

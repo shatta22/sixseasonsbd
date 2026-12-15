@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { UtensilsCrossed, Pause, Play } from 'lucide-react';
 import { DISH_SHOWCASE_DATA, DishIllustrationSvg } from './CulinaryIllustrations';
@@ -8,11 +8,27 @@ export function RotatingPlateShowcase() {
   const { t } = useLang();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(true);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
+  // Stop the (compositor) spin entirely when the section is offscreen —
+  // rotating shadowed elements still cost paint on low-end GPUs.
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => setInView(entries[0]?.isIntersecting ?? true),
+      { threshold: 0.05 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const spinPaused = paused || !inView;
   const selected = DISH_SHOWCASE_DATA[selectedIndex];
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <section ref={sectionRef} className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
       <div className="glass-panel rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center overflow-hidden">
         {/* Continuously Rotating 6-Dish Porcelain & Gold Platter */}
         <div className="lg:col-span-6 flex flex-col items-center justify-center">
@@ -39,9 +55,7 @@ export function RotatingPlateShowcase() {
 
             {/* Revolving 6-Dish Wheel */}
             <div
-              className={`absolute inset-0 plate-wheel-spin ${paused ? 'is-paused' : ''}`}
-              onMouseEnter={() => setPaused(true)}
-              onMouseLeave={() => setPaused(false)}
+              className={`absolute inset-0 plate-wheel-spin ${spinPaused ? 'is-paused' : ''}`}
             >
               {DISH_SHOWCASE_DATA.map((dish, idx) => {
                 const angle = idx * 60;
@@ -56,7 +70,7 @@ export function RotatingPlateShowcase() {
                       type="button"
                       onClick={() => setSelectedIndex(idx)}
                       aria-label={`Inspect ${dish.title}`}
-                      className={`plate-dish-counterspin ${paused ? 'is-paused' : ''} w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1.5 border transition-transform duration-150 ease-out active:scale-95 ${
+                      className={`plate-dish-counterspin ${spinPaused ? 'is-paused' : ''} w-20 h-20 sm:w-24 sm:h-24 rounded-full p-1.5 border transition-transform duration-150 ease-out active:scale-95 ${
                         active
                           ? 'bg-[#E6C47B]/25 border-[#E6C47B] scale-110 shadow-[0_0_26px_rgba(230,196,123,0.45)]'
                           : 'bg-[#190408]/90 border-[#E6C47B]/30 hover:border-[#E6C47B]'

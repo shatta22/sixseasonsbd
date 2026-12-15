@@ -50,6 +50,7 @@ export interface ReviewItem {
   replied_at?: string;
   is_featured: number;
   is_approved?: number;
+  is_flagged?: number;
   created_at: string;
 }
 
@@ -154,6 +155,12 @@ export interface PublicConfig {
       storeUrl: string;
     };
   };
+  announcement?: {
+    text: string;
+    url: string;
+    active: boolean;
+  };
+  deliveryZones?: Array<{ name: string; fee: number; keywords: string[] }>;
   payments: {
     codEnabled: boolean;
     sslcommerz: {
@@ -189,6 +196,9 @@ export interface OrderConfirmation {
   serviceCharge: number;
   vatAmount: number;
   totalAmount: number;
+  tableNumber?: string;
+  deliveryFee?: number;
+  deliveryZone?: string;
   status: string;
   paymentMethod: string;
   paymentStatus: string;

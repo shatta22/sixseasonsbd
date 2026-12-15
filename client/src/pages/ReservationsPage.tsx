@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { CalendarCheck, CheckCircle2, Clock, Sparkles, Users } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, Clock, Download, Gift, MessageCircle, Minus, Plus, Sparkles, Users } from 'lucide-react';
 import { api } from '../api';
+import { useConfig } from '../context/ConfigContext';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 const TIME_SLOTS = [
   '11:00', '11:30', '12:00', '12:30', '13:00', '13:30', '14:00', '14:30',
@@ -10,6 +12,7 @@ const TIME_SLOTS = [
 ];
 
 export function ReservationsPage() {
+  const { config } = useConfig();
   const today = new Date().toISOString().split('T')[0];
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
@@ -29,6 +32,7 @@ export function ReservationsPage() {
     reservationTime: string;
     guests: number;
     seatingPreference: string;
+    occasion?: string;
   } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -113,7 +117,9 @@ export function ReservationsPage() {
               animate={{ opacity: 1, scale: 1 }}
               className="glass-panel rounded-3xl p-8 sm:p-10 text-center space-y-4"
             >
-              <CheckCircle2 className="w-16 h-16 text-emerald-400 mx-auto" />
+              <span className="ss-pop inline-block">
+                <CheckCircle2 className="w-16 h-16 text-emerald-400 mx-auto" />
+              </span>
               <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B]">
                 Reservation Confirmed
               </p>
@@ -127,13 +133,67 @@ export function ReservationsPage() {
                 {confirmed.guests} Guests · {confirmed.reservationDate} at {confirmed.reservationTime} ·{' '}
                 {confirmed.seatingPreference}
               </p>
-              <button
-                type="button"
-                onClick={() => setConfirmed(null)}
-                className="px-6 py-3 rounded-xl text-sm font-semibold gold-btn"
-              >
-                Book Another Table
-              </button>
+              {confirmed.occasion && /birthday|anniversary/i.test(confirmed.occasion) && (
+                <p className="inline-flex items-center gap-2 text-sm text-[#E6C47B] bg-[#E6C47B]/10 border border-[#E6C47B]/30 rounded-xl px-4 py-2.5">
+                  <Gift className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  A celebration dessert is on the house — just mention your booking code!
+                </p>
+              )}
+              <div className="flex flex-wrap justify-center gap-2.5 pt-1">
+                <a
+                  href={buildWhatsAppUrl(
+                    config.socials.whatsappNumber,
+                    `Hello Six Seasons! I just booked a table.\nBooking: ${confirmed.bookingCode}\nDate: ${confirmed.reservationDate} at ${confirmed.reservationTime}\nGuests: ${confirmed.guests}\nName: ${confirmed.customerName}`
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 px-5 min-h-11 rounded-xl text-sm font-semibold bg-emerald-600/90 hover:bg-emerald-500 text-white border border-emerald-300/40"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  Confirm on WhatsApp
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const start = new Date(`${confirmed.reservationDate}T${confirmed.reservationTime}:00`);
+                    const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+                    const fmt = (d: Date) =>
+                      `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}00`;
+                    const ics = [
+                      'BEGIN:VCALENDAR',
+                      'VERSION:2.0',
+                      'PRODID:-//Six Seasons//Reservations//EN',
+                      'BEGIN:VEVENT',
+                      `UID:${confirmed.bookingCode}@sixseasons`,
+                      `DTSTART:${fmt(start)}`,
+                      `DTEND:${fmt(end)}`,
+                      `SUMMARY:Six Seasons Restaurant — Table for ${confirmed.guests}`,
+                      `DESCRIPTION:Booking ${confirmed.bookingCode} · ${confirmed.seatingPreference}${confirmed.occasion ? ` · ${confirmed.occasion}` : ''}`,
+                      'LOCATION:Six Seasons Restaurant, Level-5 Concord Lily Heights, Dhanmondi',
+                      'END:VEVENT',
+                      'END:VCALENDAR',
+                    ].join('\r\n');
+                    const blob = new Blob([ics], { type: 'text/calendar' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `six-seasons-${confirmed.bookingCode}.ics`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="inline-flex items-center gap-2 px-5 min-h-11 rounded-xl text-sm font-semibold liquid-glass-btn text-[#FAF5EB]"
+                >
+                  <Download className="w-4 h-4" aria-hidden="true" />
+                  Add to Calendar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmed(null)}
+                  className="inline-flex items-center px-5 min-h-11 rounded-xl text-sm font-semibold gold-btn"
+                >
+                  Book Another Table
+                </button>
+              </div>
             </motion.div>
           ) : (
             <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 sm:p-8 space-y-5">
@@ -199,15 +259,34 @@ export function ReservationsPage() {
                 </div>
                 <div>
                   <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">Guests *</label>
-                  <input
-                    required
-                    type="number"
-                    min={1}
-                    max={120}
-                    value={guests}
-                    onChange={(e) => setGuests(Number(e.target.value))}
-                    className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
-                  />
+                  <div className="flex items-stretch gap-2">
+                    <button
+                      type="button"
+                      aria-label="One fewer guest"
+                      onClick={() => setGuests((g) => Math.max(1, g - 1))}
+                      className="inline-flex items-center justify-center min-w-11 min-h-11 px-3 rounded-xl liquid-glass-btn text-[#FAF5EB]"
+                    >
+                      <Minus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <input
+                      required
+                      type="number"
+                      min={1}
+                      max={120}
+                      value={guests}
+                      onChange={(e) => setGuests(Number(e.target.value))}
+                      aria-label="Number of guests"
+                      className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-center text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                    />
+                    <button
+                      type="button"
+                      aria-label="One more guest"
+                      onClick={() => setGuests((g) => Math.min(120, g + 1))}
+                      className="inline-flex items-center justify-center min-w-11 min-h-11 px-3 rounded-xl liquid-glass-btn text-[#FAF5EB]"
+                    >
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </div>
 

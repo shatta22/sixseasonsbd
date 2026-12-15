@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Minus, Plus, ShoppingBag, Tag, Trash2, X, ArrowRight, Check, MessageCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useConfig } from '../context/ConfigContext';
 import { buildCartWhatsAppMessage, buildWhatsAppUrl } from '../utils/whatsapp';
+import { useModalA11y } from '../utils/modalA11y';
 
 export function CartDrawer() {
   const {
@@ -26,6 +27,8 @@ export function CartDrawer() {
   } = useCart();
   const { config } = useConfig();
   const [couponInput, setCouponInput] = useState('');
+  const drawerRef = useRef<HTMLElement | null>(null);
+  useModalA11y(drawerRef, isDrawerOpen, () => setDrawerOpen(false));
   const navigate = useNavigate();
 
   const waOrderUrl = buildWhatsAppUrl(
@@ -57,9 +60,13 @@ export function CartDrawer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setDrawerOpen(false)}
-            className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm"
+            className="fixed inset-0 z-50 bg-black/65"
           />
           <motion.aside
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Shopping cart"
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}

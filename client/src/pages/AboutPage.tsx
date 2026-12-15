@@ -1,7 +1,5 @@
 import { MapPin, Clock, Phone, Mail, ShieldCheck, ExternalLink, Utensils, Users, Coffee } from 'lucide-react';
 import { useConfig } from '../context/ConfigContext';
-import { SocialLinksBar } from '../components/SocialLinksBar';
-import { FlipCard3D } from '../components/FlipCard3D';
 
 export function AboutPage() {
   const { config } = useConfig();
@@ -34,7 +32,7 @@ export function AboutPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
             <div className="glass-panel-light rounded-2xl p-4">
               <Utensils className="w-5 h-5 text-[#E6C47B] mb-2" />
-              <p className="text-sm font-semibold text-[#FAF5EB]">190+ Dishes</p>
+              <p className="text-sm font-semibold text-[#FAF5EB]"><span data-gsap-count="190">190</span>+ Dishes</p>
               <p className="text-xs text-[#FAF5EB]/65">Curated by our Executive Chef</p>
             </div>
             <div className="glass-panel-light rounded-2xl p-4">
@@ -51,12 +49,11 @@ export function AboutPage() {
         </div>
 
         <div className="lg:col-span-6 space-y-4">
-          <FlipCard3D />
-          <div className="glass-panel rounded-3xl p-3">
+          <div className="glass-panel rounded-3xl p-3 overflow-hidden">
             <img
               src={config.media.aboutTeamUrl}
               alt={`${config.restaurant.name} Culinary & Leadership Team`}
-              className="w-full h-56 object-cover rounded-2xl"
+              className="gsap-parallax-img w-full h-56 object-cover rounded-2xl scale-[1.15]"
             />
           </div>
         </div>
@@ -125,13 +122,6 @@ export function AboutPage() {
         </div>
       </div>
 
-      {/* Social Link Boxes */}
-      <div className="space-y-4">
-        <h2 className="font-serif text-3xl font-bold text-[#FAF5EB]">
-          Connect With Six Seasons Online
-        </h2>
-        <SocialLinksBar />
-      </div>
     </div>
   );
 }

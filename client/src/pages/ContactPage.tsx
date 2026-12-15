@@ -3,7 +3,6 @@ import { CheckCircle2, Mail, MessageSquareHeart, Phone, Send, Star } from 'lucid
 import { api } from '../api';
 import type { ReviewItem } from '../types';
 import { useConfig } from '../context/ConfigContext';
-import { SocialLinksBar } from '../components/SocialLinksBar';
 
 export function ContactPage() {
   const { config } = useConfig();
@@ -390,8 +389,6 @@ export function ContactPage() {
         </div>
       </div>
 
-      {/* Social Boxes */}
-      <SocialLinksBar />
     </div>
   );
 }

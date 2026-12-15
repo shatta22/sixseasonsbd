@@ -170,6 +170,15 @@ export function getDb() {
       is_active INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS audit_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      actor TEXT NOT NULL DEFAULT '',
+      action TEXT NOT NULL,
+      target TEXT DEFAULT '',
+      details TEXT DEFAULT '',
+      created_at TEXT NOT NULL
+    );
   `);
 
   ensureColumn(db, 'orders', 'coupon_code', "TEXT DEFAULT ''");
@@ -181,6 +190,10 @@ export function getDb() {
   ensureColumn(db, 'orders', 'payment_response_json', "TEXT DEFAULT '{}'");
   ensureColumn(db, 'reviews', 'admin_reply', "TEXT DEFAULT ''");
   ensureColumn(db, 'reviews', 'replied_at', "TEXT DEFAULT ''");
+  ensureColumn(db, 'reviews', 'is_flagged', 'INTEGER NOT NULL DEFAULT 0');
+  ensureColumn(db, 'orders', 'table_number', "TEXT DEFAULT ''");
+  ensureColumn(db, 'orders', 'delivery_fee', 'REAL NOT NULL DEFAULT 0');
+  ensureColumn(db, 'orders', 'delivery_zone', "TEXT DEFAULT ''");
   ensureColumn(db, 'menu_items', 'image_url', "TEXT DEFAULT ''");
   ensureColumn(db, 'menu_items', 'is_halal', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn(db, 'menu_items', 'spice_level', "TEXT NOT NULL DEFAULT 'Mild'");
@@ -320,6 +333,15 @@ function seedDefaults(db) {
     vat_rate: '5',
     service_charge_rate: '0',
     policies: 'No Service Charge, 5% VAT Applicable, 100% Non-Smoking Family Dining',
+    announcement_text: '',
+    delivery_zones: JSON.stringify([
+      { name: 'Dhanmondi', fee: 0, keywords: ['dhanmondi', 'old-27', 'road-16'] },
+      { name: 'Gulshan / Banani', fee: 0, keywords: ['gulshan', 'banani', 'baridhara'] },
+      { name: 'Rest of Dhaka', fee: 0, keywords: [] },
+    ]),
+    announcement_url: '',
+    announcement_start: '',
+    announcement_end: '',
 
     // Hero & About Copy
     hero_badge: 'Dhanmondi Old-27 · Level-5 · 11 AM – 11 PM · No Service Charge',
@@ -362,6 +384,10 @@ function seedDefaults(db) {
   for (const [k, v] of Object.entries(defaultSettings)) {
     insertSetting.run(k, v);
   }
+
+  db.prepare(
+    "UPDATE settings SET value = '/media/gallery/099A9280.jpg' WHERE key IN ('hero_bg_image', 'og_image_url') AND value = '/media/brand/hero-sizzler.jpg'"
+  ).run();
 
   const menuCount = db.prepare('SELECT COUNT(*) AS count FROM menu_items').get().count;
   if (menuCount === 0) {

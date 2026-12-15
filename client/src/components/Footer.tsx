@@ -11,7 +11,7 @@ export function Footer() {
   const { restaurant } = config;
 
   return (
-    <footer className="relative mt-20 border-t border-[#E6C47B]/20 bg-[#120306]/85 backdrop-blur-md">
+    <footer className="relative mt-20 border-t border-[#E6C47B]/20 bg-[#120306]/85">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-28 md:pb-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div className="space-y-4">
@@ -97,6 +97,10 @@ export function Footer() {
 
         <div className="mt-10 pt-8 border-t border-[#E6C47B]/15">
           <SocialLinksBar compact />
+        </div>
+
+        <div className="footer-watermark" aria-hidden="true">
+          SIX SEASONS
         </div>
 
         <div className="mt-8 pt-6 border-t border-[#E6C47B]/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#FAF5EB]/55">

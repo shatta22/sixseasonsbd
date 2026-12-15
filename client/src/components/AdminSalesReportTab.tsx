@@ -29,6 +29,22 @@ export function AdminSalesReportTab({ password }: { password: string }) {
     };
   }, [password, range]);
 
+  // Daily sales buckets (for the bar chart) derived from the orders list
+  const daily = (() => {
+    if (!report) return [];
+    const map = new Map<string, number>();
+    for (const o of report.orders) {
+      const day = (o.created_at || '').slice(0, 10);
+      if (day) map.set(day, (map.get(day) || 0) + Number(o.total_amount || 0));
+    }
+    return [...map.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .slice(-14)
+      .map(([day, total]) => ({ day, total }));
+  })();
+  const dailyMax = Math.max(1, ...daily.map((d) => d.total));
+  const topMax = Math.max(1, ...((report?.topDishes || []).map((d) => d.revenue)));
+
   const handleExportCsv = () => {
     if (!report) return;
     const header = [
@@ -182,6 +198,34 @@ export function AdminSalesReportTab({ password }: { password: string }) {
               </div>
             </div>
 
+            {/* Daily sales chart (last 14 days in range) */}
+            <div className="glass-panel rounded-3xl p-6 space-y-4">
+              <h3 className="font-serif text-2xl font-bold text-[#E6C47B] border-b border-[#E6C47B]/20 pb-2.5">
+                Daily Sales
+              </h3>
+              {daily.length === 0 ? (
+                <p className="text-xs text-[#FAF5EB]/55">No orders in this date range.</p>
+              ) : (
+                <div className="flex items-end gap-1.5 h-36" role="img" aria-label="Daily sales bar chart">
+                  {daily.map((d) => (
+                    <div key={d.day} className="flex-1 flex flex-col items-center gap-1.5 min-w-0">
+                      <span className="text-[9px] text-[#E6C47B]/80 whitespace-nowrap">
+                        {d.total >= 1000 ? `${(d.total / 1000).toFixed(1)}k` : d.total}
+                      </span>
+                      <div
+                        className="w-full rounded-t-md bg-gradient-to-t from-[#8a5f1c] via-[#C99A49] to-[#F2DC9B] transition-all duration-500"
+                        style={{ height: `${Math.max(4, (d.total / dailyMax) * 100)}%` }}
+                        title={`${d.day}: Tk. ${d.total.toLocaleString()}`}
+                      />
+                      <span className="text-[9px] text-[#FAF5EB]/50 whitespace-nowrap">
+                        {d.day.slice(5)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Payment & Channel Reconciliation */}
               <div className="glass-panel rounded-3xl p-6 space-y-5">
@@ -262,6 +306,12 @@ export function AdminSalesReportTab({ password }: { password: string }) {
                         </div>
                         <div className="shrink-0 text-right">
                           <span className="font-bold text-[#E6C47B]">{d.qty} sold</span>
+                          <span className="block w-24 h-1.5 mt-1.5 rounded-full bg-[#FAF5EB]/10 overflow-hidden">
+                            <span
+                              className="block h-full rounded-full bg-gradient-to-r from-[#C99A49] to-[#F2DC9B]"
+                              style={{ width: `${Math.max(4, (d.revenue / topMax) * 100)}%` }}
+                            />
+                          </span>
                           <span className="text-[#FAF5EB]/65 ml-2">
                             (Tk. {d.revenue.toLocaleString()})
                           </span>

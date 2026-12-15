@@ -1,8 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, ShoppingBag, X, CalendarCheck, Languages } from 'lucide-react';
+import {
+  ALargeSmall,
+  CalendarCheck,
+  Languages,
+  Menu,
+  ShoppingBag,
+  X,
+} from 'lucide-react';
 import { SixSeasonsLogo } from './SixSeasonsLogo';
+import { PwaInstallButton } from './PwaInstallButton';
 import { useCart } from '../context/CartContext';
 import { useLang } from '../context/LanguageContext';
 
@@ -19,12 +27,52 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const FONT_SCALES = ['', '112.5%', '87.5%'] as const;
+  const [fontScaleIdx, setFontScaleIdx] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem('ss_font_scale') || '0');
+      return saved >= 0 && saved <= 2 ? saved : 0;
+    } catch {
+      return 0;
+    }
+  });
+  useEffect(() => {
+    document.documentElement.style.fontSize = FONT_SCALES[fontScaleIdx];
+    try {
+      localStorage.setItem('ss_font_scale', String(fontScaleIdx));
+    } catch {
+      // ignore
+    }
+    return () => {
+      document.documentElement.style.fontSize = '';
+    };
+  }, [fontScaleIdx]);
+  const sheenRafRef = useRef(0);
+  const sheenEventRef = useRef<{ x: number; y: number; el: HTMLElement } | null>(null);
   const { itemCount, setDrawerOpen, cartPulseTick } = useCart();
   const { lang, toggleLang, t } = useLang();
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 px-3 sm:px-6 pt-2.5 sm:pt-3">
-      <div className="max-w-7xl w-full mx-auto glass-panel rounded-2xl px-3.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
+      <div
+        onPointerMove={(e) => {
+          // Coalesce to one style write per frame (pointermove can fire
+          // far faster than the display on high-Hz mice).
+          sheenEventRef.current = { x: e.clientX, y: e.clientY, el: e.currentTarget };
+          if (!sheenRafRef.current) {
+            sheenRafRef.current = window.requestAnimationFrame(() => {
+              sheenRafRef.current = 0;
+              const pending = sheenEventRef.current;
+              if (!pending) return;
+              const r = pending.el.getBoundingClientRect();
+              pending.el.style.setProperty('--mx', `${(((pending.x - r.left) / r.width) * 100).toFixed(1)}%`);
+              pending.el.style.setProperty('--my', `${(((pending.y - r.top) / r.height) * 100).toFixed(1)}%`);
+            });
+          }
+        }}
+        className="relative overflow-hidden max-w-7xl w-full mx-auto glass-panel rounded-2xl px-3.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 min-w-0"
+      >
+        <span className="nav-sheen" aria-hidden="true" />
         <Link to="/" className="min-w-0 shrink" onClick={() => setMobileOpen(false)}>
           <SixSeasonsLogo />
         </Link>
@@ -35,7 +83,7 @@ export function Navbar() {
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `relative isolate px-2.5 py-1.5 text-[13px] font-medium rounded-xl whitespace-nowrap transition-colors ${
+                `relative isolate inline-flex items-center min-h-11 px-2.5 py-1.5 text-[13px] font-medium rounded-xl whitespace-nowrap transition-colors ${
                   isActive
                     ? 'text-[#160408] font-semibold'
                     : 'text-[#FAF5EB]/90 hover:text-[#E6C47B]'
@@ -59,15 +107,35 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button
+                    <button
+            type="button"
+            onClick={() => setFontScaleIdx((i) => (i + 1) % 3)}
+            aria-label={
+              fontScaleIdx === 0
+                ? 'Increase text size'
+                : fontScaleIdx === 1
+                  ? 'Decrease text size'
+                  : 'Reset text size'
+            }
+            className="inline-flex items-center justify-center min-w-11 min-h-11 gap-1 px-2.5 py-1.5 rounded-xl liquid-glass-btn text-[#E6C47B] whitespace-nowrap"
+          >
+            <ALargeSmall className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="text-[11px] font-bold">
+              {fontScaleIdx === 1 ? 'A+' : fontScaleIdx === 2 ? 'A−' : 'A'}
+            </span>
+          </button>
+
+<button
             type="button"
             onClick={toggleLang}
             aria-label="Switch language between English and Bengali"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl liquid-glass-btn text-[11px] sm:text-xs font-semibold text-[#E6C47B] whitespace-nowrap"
+            className="inline-flex items-center min-h-11 gap-1 px-3 py-1.5 rounded-xl liquid-glass-btn text-[11px] sm:text-xs font-semibold text-[#E6C47B] whitespace-nowrap"
           >
             <Languages className="w-3.5 h-3.5 shrink-0" />
             <span>{lang === 'en' ? 'বাং' : 'EN'}</span>
           </button>
+
+          <PwaInstallButton />
 
           <motion.button
             key={cartPulseTick}
@@ -77,12 +145,13 @@ export function Navbar() {
             initial={cartPulseTick > 0 ? { scale: 1.09 } : false}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 520, damping: 22 }}
-            className="relative inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl liquid-glass-btn text-xs sm:text-sm font-medium text-[#FAF5EB] whitespace-nowrap"
+            id="ss-cart-btn"
+            className="relative inline-flex items-center min-h-11 gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl liquid-glass-btn text-xs sm:text-sm font-medium text-[#FAF5EB] whitespace-nowrap"
           >
             <ShoppingBag className="w-4 h-4 text-[#E6C47B]" />
             <span className="hidden sm:inline">{t('Cart', 'কার্ট')}</span>
             {itemCount > 0 && (
-              <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-[11px] font-bold rounded-full bg-[#E6C47B] text-[#160408]">
+              <span key={itemCount} className="ss-pop inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-[11px] font-bold rounded-full bg-[#E6C47B] text-[#160408]">
                 {itemCount}
               </span>
             )}
@@ -101,7 +170,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="xl:hidden p-2 rounded-xl liquid-glass-btn text-[#FAF5EB] shrink-0"
+            className="xl:hidden inline-flex items-center justify-center min-w-11 min-h-11 p-2 rounded-xl liquid-glass-btn text-[#FAF5EB] shrink-0"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

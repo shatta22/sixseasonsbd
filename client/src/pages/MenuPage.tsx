@@ -1,18 +1,57 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  Beef,
   BookOpen,
+  CakeSlice,
   ChevronLeft,
   ChevronRight,
+  Citrus,
+  Coffee,
+  Croissant,
+  CupSoda,
+  Drumstick,
+  Fish,
   Flame,
+  Heart,
+  History,
+  LayoutGrid,
   MessageCircle,
+  Pizza,
   Plus,
+  Sandwich,
   Search,
+  Soup,
   Sparkles,
+  UtensilsCrossed,
+  Wheat,
   X,
+  type LucideIcon,
 } from 'lucide-react';
+
+function categoryIcon(cat: string): LucideIcon {
+  const c = cat.toLowerCase();
+  if (c === 'all') return LayoutGrid;
+  if (c.includes('sizzl')) return Flame;
+  if (c.includes('kabab') || c.includes('kebab')) return Drumstick;
+  if (c.includes('beef') || c.includes('steak')) return Beef;
+  if (c.includes('chicken')) return Drumstick;
+  if (c.includes('fish') || c.includes('seafood') || c.includes('prawn')) return Fish;
+  if (c.includes('pizza')) return Pizza;
+  if (c.includes('ramen') || c.includes('soup') || c.includes('tom yum')) return Soup;
+  if (c.includes('thai')) return Citrus;
+  if (c.includes('pasta') || c.includes('noodle')) return Wheat;
+  if (c.includes('dessert') || c.includes('cake') || c.includes('ice cream')) return CakeSlice;
+  if (c.includes('coffee')) return Coffee;
+  if (c.includes('juice') || c.includes('drink') || c.includes('mocktail') || c.includes('shake')) return CupSoda;
+  if (c.includes('sandwich') || c.includes('burger')) return Sandwich;
+  if (c.includes('bread') || c.includes('bakery')) return Croissant;
+  if (c.includes('chinese')) return UtensilsCrossed;
+  return UtensilsCrossed;
+}
 import { api } from '../api';
+import { useModalA11y } from '../utils/modalA11y';
 import type { MenuCategoryCount, MenuItem, MenuPage as MenuPageType } from '../types';
 import { useCart } from '../context/CartContext';
 import { useConfig } from '../context/ConfigContext';
@@ -23,6 +62,161 @@ import { buildDishWhatsAppMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 
 const INITIAL_BATCH = 30;
 const SPICE_FILTERS = ['All', 'No Spice', 'Mild', 'Medium', 'Spicy', 'Extra Spicy'];
+
+const MenuCard = memo(function MenuCard({
+  item,
+  portion,
+  addLabel,
+  isFavorite,
+  onPortionChange,
+  onQuickView,
+  onAdd,
+  onToggleFavorite,
+}: {
+  item: MenuItem;
+  portion: 'primary' | 'secondary';
+  addLabel: string;
+  isFavorite: boolean;
+  onPortionChange: (id: number, portion: 'primary' | 'secondary') => void;
+  onQuickView: (item: MenuItem) => void;
+  onAdd: (item: MenuItem, portion: 'primary' | 'secondary') => void;
+  onToggleFavorite: (id: number) => void;
+}) {
+  const hasSecondary = item.price_secondary != null;
+  const activePrice =
+    portion === 'secondary' && hasSecondary
+      ? Number(item.price_secondary)
+      : Number(item.price_primary);
+
+  return (
+    <div
+      style={{ contentVisibility: 'auto', containIntrinsicSize: '360px' }}
+      className="relative group glass-card-fast rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3.5"
+    >
+      <button
+        type="button"
+        onClick={() => onToggleFavorite(item.id)}
+        aria-pressed={isFavorite}
+        aria-label={
+          isFavorite ? `Remove ${item.name} from favorites` : `Save ${item.name} to favorites`
+        }
+        className={`absolute top-2.5 right-2.5 z-10 inline-flex items-center justify-center min-w-11 min-h-11 rounded-full border backdrop-blur-sm transition active:scale-90 ${
+          isFavorite
+            ? 'bg-red-500/25 border-red-400/50 text-red-300'
+            : 'bg-[#160408]/70 border-[#E6C47B]/30 text-[#FAF5EB]/75 hover:text-red-300'
+        }`}
+      >
+        <Heart className={`w-5 h-5 ${isFavorite ? 'fill-red-400 text-red-300' : ''}`} aria-hidden="true" />
+      </button>
+      <div className="space-y-3">
+        <button
+          type="button"
+          onClick={() => onQuickView(item)}
+          className="block w-full text-left focus:outline-none"
+          aria-label={`Inspect ${item.name}`}
+        >
+          <DishPhotoSlot
+            imageUrl={item.image_url}
+            alt={item.name}
+            category={item.subcategory || item.category}
+            className="h-40 sm:h-44"
+          />
+        </button>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E6C47B]">
+              #{String(item.item_number).padStart(2, '0')} · {item.subcategory || item.category}
+            </span>
+            {item.is_featured === 1 && (
+              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-[#E6C47B]/15 text-[#E6C47B] border border-[#E6C47B]/30 shrink-0">
+                <Sparkles className="w-2.5 h-2.5" />
+                Chef&apos;s Pick
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onQuickView(item)}
+            className="text-left block w-full"
+          >
+            <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#FAF5EB] leading-snug hover:text-[#E6C47B] transition">
+              {item.name}
+            </h2>
+          </button>
+
+          <MenuTagBadges
+            isHalal={item.is_halal}
+            spiceLevel={item.spice_level}
+            servingSize={item.serving_size}
+          />
+
+          {item.description && (
+            <p className="text-xs sm:text-sm text-[#FAF5EB]/70 leading-relaxed line-clamp-2">
+              {item.description}
+            </p>
+          )}
+
+          {item.unit_note && (
+            <p className="text-[11px] text-[#E6C47B]/85">{item.unit_note}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-2.5 pt-3 border-t border-[#E6C47B]/15">
+        {hasSecondary && (
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => onPortionChange(item.id, 'primary')}
+              className={`px-2.5 py-2 rounded-xl text-xs font-medium border transition ${
+                portion === 'primary'
+                  ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#E6C47B]'
+                  : 'liquid-glass-btn text-[#FAF5EB]/75'
+              }`}
+            >
+              {item.label_primary}: Tk. {item.price_primary}
+            </button>
+            <button
+              type="button"
+              onClick={() => onPortionChange(item.id, 'secondary')}
+              className={`px-2.5 py-2 rounded-xl text-xs font-medium border transition ${
+                portion === 'secondary'
+                  ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#E6C47B]'
+                  : 'liquid-glass-btn text-[#FAF5EB]/75'
+              }`}
+            >
+              {item.label_secondary}: Tk. {item.price_secondary}
+            </button>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <span key={activePrice} className="price-tick text-lg font-bold text-[#E6C47B]">
+              Tk. {activePrice.toLocaleString()}
+            </span>
+            {!hasSecondary && (
+              <span className="text-xs text-[#FAF5EB]/55 ml-1.5">
+                ({item.label_primary})
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onAdd(item, portion)}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold gold-btn min-h-[40px]"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>{addLabel}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
 
 export function MenuPage() {
   const { config } = useConfig();
@@ -39,8 +233,85 @@ export function MenuPage() {
   const [bookOpen, setBookOpen] = useState(false);
   const [activePageIndex, setActivePageIndex] = useState(0);
   const [selectedPortions, setSelectedPortions] = useState<Record<number, 'primary' | 'secondary'>>({});
+  const [favorites, setFavorites] = useState<number[]>(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('ss_favorites') || '[]');
+      return Array.isArray(parsed) ? parsed.filter((n) => typeof n === 'number') : [];
+    } catch {
+      return [];
+    }
+  });
+  const [recentIds, setRecentIds] = useState<number[]>(() => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem('ss_recent') || '[]');
+      return Array.isArray(parsed) ? parsed.filter((n) => typeof n === 'number') : [];
+    } catch {
+      return [];
+    }
+  });
+  const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'name'>('featured');
+  const [chefOnly, setChefOnly] = useState(false);
+  const handleToggleFavorite = useCallback((id: number) => {
+    setFavorites((prev) => {
+      const next = prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id];
+      try {
+        localStorage.setItem('ss_favorites', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+  const favoritesSet = useMemo(() => new Set(favorites), [favorites]);
+  const recentSet = useMemo(() => new Set(recentIds), [recentIds]);
   const [quickViewItem, setQuickViewItem] = useState<MenuItem | null>(null);
   const { addItem } = useCart();
+  const handlePortionChange = useCallback(
+    (id: number, portion: 'primary' | 'secondary') =>
+      setSelectedPortions((p) => ({ ...p, [id]: portion })),
+    []
+  );
+  const handleQuickView = useCallback((item: MenuItem) => {
+    setQuickViewItem(item);
+    setRecentIds((prev) => {
+      const next = [item.id, ...prev.filter((id) => id !== item.id)].slice(0, 12);
+      try {
+        localStorage.setItem('ss_recent', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+  const handleAdd = useCallback(
+    (item: MenuItem, portion: 'primary' | 'secondary') => addItem(item, portion),
+    [addItem]
+  );
+  // Deferred filter values: chips/search stay instant while React
+  // schedules the (heavier) grid re-render in the background.
+  const quickViewRef = useRef<HTMLDivElement | null>(null);
+  const bookRef = useRef<HTMLDivElement | null>(null);
+  const searchRef = useRef<HTMLInputElement | null>(null);
+  useModalA11y(quickViewRef, quickViewItem !== null, () => setQuickViewItem(null));
+  useModalA11y(bookRef, bookOpen, () => setBookOpen(false));
+
+  // Press "/" anywhere (outside a field) to jump to dish search
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+      searchRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const deferredCategory = useDeferredValue(activeCategory);
+  const deferredSpice = useDeferredValue(activeSpice);
+  const deferredQuery = useDeferredValue(query);
 
   useEffect(() => {
     setLoading(true);
@@ -58,10 +329,17 @@ export function MenuPage() {
   }, [activeCategory, activeSpice, query]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return items.filter((item) => {
-      if (activeCategory !== 'All' && item.category !== activeCategory) return false;
-      if (activeSpice !== 'All' && item.spice_level !== activeSpice) return false;
+    const q = deferredQuery.trim().toLowerCase();
+    const filteredItems = items.filter((item) => {
+      if (deferredCategory === '__fav') {
+        if (!favoritesSet.has(item.id)) return false;
+      } else if (deferredCategory === '__recent') {
+        if (!recentSet.has(item.id)) return false;
+      } else if (deferredCategory !== 'All' && item.category !== deferredCategory) {
+        return false;
+      }
+      if (chefOnly && item.is_featured !== 1) return false;
+      if (deferredSpice !== 'All' && item.spice_level !== deferredSpice) return false;
       if (q) {
         return (
           item.name.toLowerCase().includes(q) ||
@@ -75,7 +353,12 @@ export function MenuPage() {
       }
       return true;
     });
-  }, [items, activeCategory, activeSpice, query]);
+    const sorted = [...filteredItems];
+    if (sortBy === 'price-asc') sorted.sort((a, b) => a.price_primary - b.price_primary);
+    else if (sortBy === 'price-desc') sorted.sort((a, b) => b.price_primary - a.price_primary);
+    else if (sortBy === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name));
+    return sorted;
+  }, [items, deferredCategory, deferredSpice, deferredQuery, favoritesSet, recentSet, chefOnly, sortBy]);
 
   const displayed = useMemo(
     () => filtered.slice(0, visibleLimit),
@@ -118,10 +401,11 @@ export function MenuPage() {
       </div>
 
       {/* Search + Swipeable Category Rail + Spice Filter */}
-      <div className="glass-panel rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 mb-6 sm:mb-8 space-y-3 sm:space-y-4">
+      <div className="glass-panel sticky top-[4.5rem] sm:top-20 z-30 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 mb-6 sm:mb-8 space-y-3 sm:space-y-4">
         <div className="relative">
           <Search className="w-4 h-4 text-[#E6C47B] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
+            ref={searchRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -134,26 +418,94 @@ export function MenuPage() {
           <button
             type="button"
             onClick={() => setActiveCategory('All')}
-            className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition ${
+            aria-pressed={activeCategory === 'All'}
+            className={`relative isolate inline-flex items-center min-h-11 px-4 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors ${
               activeCategory === 'All'
-                ? 'gold-btn font-semibold'
-                : 'liquid-glass-btn text-[#FAF5EB]/85'
+                ? 'text-[#160408] font-semibold'
+                : 'liquid-glass-btn text-[#FAF5EB]/85 font-medium'
             }`}
           >
-            All ({items.length})
+            {activeCategory === 'All' && (
+              <motion.span
+                layoutId="menu-cat-pill"
+                transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                className="absolute inset-0 z-0 rounded-xl bg-gradient-to-r from-[#F5E2AE] via-[#E6C47B] to-[#C99A49] shadow-[inset_0_1px_1px_rgba(255,255,255,0.65)]"
+              />
+            )}
+            <LayoutGrid className="relative z-10 w-4 h-4 mr-1.5 shrink-0" aria-hidden="true" />
+            <span className="relative z-10">All ({items.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveCategory('__fav')}
+            aria-pressed={activeCategory === '__fav'}
+            className={`relative isolate inline-flex items-center min-h-11 px-4 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors ${
+              activeCategory === '__fav'
+                ? 'text-[#160408] font-semibold'
+                : 'liquid-glass-btn text-[#FAF5EB]/85 font-medium'
+            }`}
+          >
+            {activeCategory === '__fav' && (
+              <motion.span
+                layoutId="menu-cat-pill"
+                transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                className="absolute inset-0 z-0 rounded-xl bg-gradient-to-r from-[#F5E2AE] via-[#E6C47B] to-[#C99A49] shadow-[inset_0_1px_1px_rgba(255,255,255,0.65)]"
+              />
+            )}
+            <Heart className={`relative z-10 w-4 h-4 mr-1.5 shrink-0 ${activeCategory === '__fav' ? 'fill-[#160408]' : 'text-red-300'}`} aria-hidden="true" />
+            <span className="relative z-10">Favorites ({favorites.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveCategory('__recent')}
+            aria-pressed={activeCategory === '__recent'}
+            className={`relative isolate inline-flex items-center min-h-11 px-4 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors ${
+              activeCategory === '__recent'
+                ? 'text-[#160408] font-semibold'
+                : 'liquid-glass-btn text-[#FAF5EB]/85 font-medium'
+            }`}
+          >
+            {activeCategory === '__recent' && (
+              <motion.span
+                layoutId="menu-cat-pill"
+                transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                className="absolute inset-0 z-0 rounded-xl bg-gradient-to-r from-[#F5E2AE] via-[#E6C47B] to-[#C99A49] shadow-[inset_0_1px_1px_rgba(255,255,255,0.65)]"
+              />
+            )}
+            <History className="relative z-10 w-4 h-4 mr-1.5 shrink-0" aria-hidden="true" />
+            <span className="relative z-10">Recent ({recentIds.length})</span>
           </button>
           {categories.map((cat) => (
             <button
               key={cat.category}
               type="button"
               onClick={() => setActiveCategory(cat.category)}
-              className={`px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition ${
+              aria-pressed={activeCategory === cat.category}
+              className={`relative isolate inline-flex items-center min-h-11 px-4 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors ${
                 activeCategory === cat.category
-                  ? 'gold-btn font-semibold'
-                  : 'liquid-glass-btn text-[#FAF5EB]/85'
+                  ? 'text-[#160408] font-semibold'
+                  : 'liquid-glass-btn text-[#FAF5EB]/85 font-medium'
               }`}
             >
-              {cat.category} ({cat.count})
+              {activeCategory === cat.category && (
+                <motion.span
+                  layoutId="menu-cat-pill"
+                  transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                  className="absolute inset-0 z-0 rounded-xl bg-gradient-to-r from-[#F5E2AE] via-[#E6C47B] to-[#C99A49] shadow-[inset_0_1px_1px_rgba(255,255,255,0.65)]"
+                />
+              )}
+              {(() => {
+                const CatIcon = categoryIcon(cat.category);
+                return (
+                  <CatIcon
+                    className="relative z-10 w-4 h-4 mr-1.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                );
+              })()}
+              <span className="relative z-10">
+                {cat.category} ({cat.count})
+              </span>
             </button>
           ))}
         </div>
@@ -169,7 +521,8 @@ export function MenuPage() {
               key={sp}
               type="button"
               onClick={() => setActiveSpice(sp)}
-              className={`px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap shrink-0 border transition ${
+              aria-pressed={activeSpice === sp}
+              className={`inline-flex items-center min-h-9 px-3.5 py-2 rounded-full text-[11px] font-medium whitespace-nowrap shrink-0 border transition ${
                 activeSpice === sp
                   ? 'bg-[#E6C47B] text-[#160408] border-[#E6C47B] font-semibold'
                   : 'bg-[#FAF5EB]/5 text-[#FAF5EB]/75 border-[#E6C47B]/20 hover:border-[#E6C47B]/50'
@@ -201,134 +554,61 @@ export function MenuPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {displayed.map((item) => {
-              const portion = selectedPortions[item.id] || 'primary';
-              const hasSecondary = item.price_secondary != null;
-              const activePrice =
-                portion === 'secondary' && hasSecondary
-                  ? Number(item.price_secondary)
-                  : Number(item.price_primary);
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="menu-sort">Sort dishes</label>
+            <select
+              id="menu-sort"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              className="min-h-11 px-3.5 py-2 rounded-xl bg-[#160408]/85 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+            >
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name">Name A–Z</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => setChefOnly((v) => !v)}
+              aria-pressed={chefOnly}
+              className={`inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition ${
+                chefOnly
+                  ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#E6C47B]'
+                  : 'liquid-glass-btn text-[#FAF5EB]/80'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              Chef&apos;s Pick only
+            </button>
+            {deferredCategory === '__fav' && favorites.length === 0 && (
+              <span className="text-xs text-[#FAF5EB]/65">
+                Tap the heart on any dish to save it here.
+              </span>
+            )}
+            {deferredCategory === '__recent' && recentIds.length === 0 && (
+              <span className="text-xs text-[#FAF5EB]/65">
+                Dishes you open will appear here.
+              </span>
+            )}
+          </div>
 
-              return (
-                <div
-                  key={item.id}
-                  style={{ contentVisibility: 'auto', containIntrinsicSize: '360px' }}
-                  className="group glass-card-fast rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3.5"
-                >
-                  <div className="space-y-3">
-                    <button
-                      type="button"
-                      onClick={() => setQuickViewItem(item)}
-                      className="block w-full text-left focus:outline-none"
-                      aria-label={`Inspect ${item.name}`}
-                    >
-                      <DishPhotoSlot
-                        imageUrl={item.image_url}
-                        alt={item.name}
-                        category={item.subcategory || item.category}
-                        className="h-40 sm:h-44"
-                      />
-                    </button>
-
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E6C47B]">
-                          #{String(item.item_number).padStart(2, '0')} · {item.subcategory || item.category}
-                        </span>
-                        {item.is_featured === 1 && (
-                          <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-[#E6C47B]/15 text-[#E6C47B] border border-[#E6C47B]/30 shrink-0">
-                            <Sparkles className="w-2.5 h-2.5" />
-                            Chef&apos;s Pick
-                          </span>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setQuickViewItem(item)}
-                        className="text-left block w-full"
-                      >
-                        <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#FAF5EB] leading-snug hover:text-[#E6C47B] transition">
-                          {item.name}
-                        </h2>
-                      </button>
-
-                      <MenuTagBadges
-                        isHalal={item.is_halal}
-                        spiceLevel={item.spice_level}
-                        servingSize={item.serving_size}
-                      />
-
-                      {item.description && (
-                        <p className="text-xs sm:text-sm text-[#FAF5EB]/70 leading-relaxed line-clamp-2">
-                          {item.description}
-                        </p>
-                      )}
-
-                      {item.unit_note && (
-                        <p className="text-[11px] text-[#E6C47B]/85">{item.unit_note}</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5 pt-3 border-t border-[#E6C47B]/15">
-                    {hasSecondary && (
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setSelectedPortions((p) => ({ ...p, [item.id]: 'primary' }))
-                          }
-                          className={`px-2.5 py-2 rounded-xl text-xs font-medium border transition ${
-                            portion === 'primary'
-                              ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#E6C47B]'
-                              : 'liquid-glass-btn text-[#FAF5EB]/75'
-                          }`}
-                        >
-                          {item.label_primary}: Tk. {item.price_primary}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setSelectedPortions((p) => ({ ...p, [item.id]: 'secondary' }))
-                          }
-                          className={`px-2.5 py-2 rounded-xl text-xs font-medium border transition ${
-                            portion === 'secondary'
-                              ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#E6C47B]'
-                              : 'liquid-glass-btn text-[#FAF5EB]/75'
-                          }`}
-                        >
-                          {item.label_secondary}: Tk. {item.price_secondary}
-                        </button>
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <span className="text-lg font-bold text-[#E6C47B]">
-                          Tk. {activePrice.toLocaleString()}
-                        </span>
-                        {!hasSecondary && (
-                          <span className="text-xs text-[#FAF5EB]/55 ml-1.5">
-                            ({item.label_primary})
-                          </span>
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => addItem(item, portion)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold gold-btn min-h-[40px]"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>{t('Add to Cart', 'কার্টে যোগ করুন')}</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div
+            key={`${deferredCategory}|${deferredSpice}|${deferredQuery}`}
+            className="ss-grid-in grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+          >
+            {displayed.map((item) => (
+              <MenuCard
+                key={item.id}
+                item={item}
+                portion={selectedPortions[item.id] || 'primary'}
+                addLabel={t('Add to Cart', 'কার্টে যোগ করুন')}
+                isFavorite={favoritesSet.has(item.id)}
+                onToggleFavorite={handleToggleFavorite}
+                onPortionChange={handlePortionChange}
+                onQuickView={handleQuickView}
+                onAdd={handleAdd}
+              />
+            ))}
           </div>
 
           {visibleLimit < filtered.length && (
@@ -349,11 +629,14 @@ export function MenuPage() {
       <AnimatePresence>
         {quickViewItem && (
           <motion.div
+            ref={quickViewRef}
+            role="dialog"
+            aria-modal="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setQuickViewItem(null)}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4"
+            className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-4"
           >
             <motion.div
               initial={{ scale: 0.94 }}
@@ -450,11 +733,14 @@ export function MenuPage() {
       <AnimatePresence>
         {bookOpen && pages.length > 0 && (
           <motion.div
+            ref={bookRef}
+            role="dialog"
+            aria-modal="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setBookOpen(false)}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4"
+            className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-3 sm:p-4"
           >
             <motion.div
               initial={{ scale: 0.95 }}

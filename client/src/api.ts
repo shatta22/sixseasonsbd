@@ -67,6 +67,8 @@ export const api = {
     deliveryAddress: string;
     notes?: string;
     couponCode?: string;
+    tableNumber?: string;
+    deliveryZone?: string;
     paymentMethod?: 'cod' | 'sslcommerz' | 'bkash_manual' | 'nagad_manual';
     transactionId?: string;
     items: {
@@ -193,7 +195,7 @@ export const api = {
   adminUpdateReview: (
     token: string,
     id: number,
-    patch: { isApproved?: boolean; isFeatured?: boolean; adminReply?: string }
+    patch: { isApproved?: boolean; isFeatured?: boolean; adminReply?: string; isFlagged?: boolean }
   ) =>
     request<{ ok: boolean }>(`/admin/reviews/${id}`, {
       method: 'PATCH',
@@ -227,6 +229,33 @@ export const api = {
       method: 'DELETE',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     }),
+  adminGetAudit: (token: string) =>
+    request<{
+      entries: Array<{
+        id: number;
+        actor: string;
+        action: string;
+        target: string;
+        details: string;
+        created_at: string;
+      }>;
+    }>('/admin/audit', {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }),
+  adminDownloadBackup: async (token: string) => {
+    const res = await fetch('/api/admin/backup', {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!res.ok) throw new Error('Backup failed.');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sixseasons-backup-${new Date().toISOString().slice(0, 10)}.db`;
+    a.click();
+    URL.revokeObjectURL(url);
+    return { ok: true };
+  },
   adminGetReport: (token: string, range: 'today' | '7d' | '30d' | 'all' = 'today') =>
     request<import('./types').AdminSalesReport>(
       `/admin/reports?range=${encodeURIComponent(range)}`,
