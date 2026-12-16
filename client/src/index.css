@@ -402,11 +402,9 @@
   animation-play-state: paused;
 }
 
-/* Perf-low devices: stop the remaining perpetual CSS animations
-   (skeleton sweep, rotating plate/counter-spins). */
-html.perf-low .skeleton-shimmer::after,
-html.perf-low .plate-wheel-spin,
-html.perf-low .plate-dish-counterspin {
+/* Perf-low devices: stop skeleton shimmer, while keeping the GPU-composited
+   rotating plate active when in view (paused via prefers-reduced-motion). */
+html.perf-low .skeleton-shimmer::after {
   animation: none;
 }
 

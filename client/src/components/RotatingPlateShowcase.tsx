@@ -45,10 +45,10 @@ export function RotatingPlateShowcase() {
 
             {/* Center Emblem */}
             <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#190408] border-2 border-[#E6C47B]/60 flex flex-col items-center justify-center text-center shadow-[0_0_28px_rgba(230,196,123,0.22)]">
-              <span className="font-serif text-2xl sm:text-3xl font-bold text-[#9A6B1F] leading-none">
+              <span className="font-serif text-2xl sm:text-3xl font-bold text-[#E6C47B] leading-none">
                 6
               </span>
-              <span className="text-[9px] uppercase tracking-[0.22em] text-[#2B050B]/80 mt-1">
+              <span className="text-[9px] uppercase tracking-[0.22em] text-[#FAF5EB]/85 mt-1">
                 Seasons
               </span>
             </div>
