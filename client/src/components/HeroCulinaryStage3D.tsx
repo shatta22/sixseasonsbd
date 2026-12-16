@@ -162,25 +162,25 @@ export function HeroCulinaryStage3D({
       ref={stageRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative glass-panel rounded-3xl p-5 sm:p-7 overflow-hidden select-none"
+      className="relative glass-panel rounded-full aspect-square w-full max-w-[380px] sm:max-w-[490px] mx-auto p-6 sm:p-10 overflow-hidden select-none flex flex-col items-center justify-between text-center ring-1 ring-[#E6C47B]/30"
     >
-      {/* Interactive Dish Header */}
-      <div className="relative z-20 flex items-center justify-between gap-3 border-b border-[#E6C47B]/20 pb-3.5">
-        <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[#E6C47B] font-semibold">
+      {/* Interactive Dish Header (tucked cleanly inside top curve) */}
+      <div className="relative z-20 flex flex-col items-center gap-1 border-b border-[#E6C47B]/20 pb-2 w-3/4">
+        <div className="flex items-center gap-2">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-[#E6C47B] font-semibold">
             {displayedDish.cuisine}
           </p>
-          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#FAF5EB]">
-            {t(displayedDish.title, displayedDish.bnTitle)}
-          </h2>
+          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E6C47B]/15 text-[#E6C47B] border border-[#E6C47B]/35 shrink-0">
+            Tk. {displayedDish.price.toLocaleString()}
+          </span>
         </div>
-        <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#E6C47B]/15 text-[#E6C47B] border border-[#E6C47B]/35 shrink-0">
-          Tk. {displayedDish.price.toLocaleString()}
-        </span>
+        <h2 className="font-serif text-lg sm:text-2xl font-bold text-[#FAF5EB] leading-tight">
+          {t(displayedDish.title, displayedDish.bnTitle)}
+        </h2>
       </div>
 
       {/* 3D Cursor-Reactive Platter + Repelling Garnishes */}
-      <div className="relative h-64 sm:h-72 my-3 flex items-center justify-center perspective-stage">
+      <div className="relative w-full h-36 sm:h-48 my-1 flex items-center justify-center perspective-stage">
         {/* Floating Garnishes with Parallax & Cursor Repulsion */}
         {GARNISH_LAYOUT.map((slot, i) => {
           const kind = displayedDish.garnishes[i % displayedDish.garnishes.length];
@@ -237,7 +237,7 @@ export function HeroCulinaryStage3D({
                   rotateY: tiltY,
                 }
           }
-          className="relative z-10 w-52 h-52 sm:w-60 sm:h-60"
+          className="relative z-10 w-36 h-36 sm:w-44 sm:h-44"
         >
           <div
             className="w-full h-full rounded-full transition-transform duration-500 ease-out"
@@ -253,12 +253,12 @@ export function HeroCulinaryStage3D({
         </motion.div>
       </div>
 
-      <p className="relative z-20 text-xs text-[#FAF5EB]/75 text-center max-w-md mx-auto mb-4 min-h-[2.2rem]">
+      <p className="relative z-20 text-[11px] sm:text-xs text-[#FAF5EB]/75 text-center max-w-[270px] sm:max-w-[330px] mx-auto line-clamp-2">
         {displayedDish.tagline}
       </p>
 
       {/* Interactive Dish / Flavor Switcher Cards — Round & Maroon */}
-      <div className="relative z-20 grid grid-cols-4 gap-2.5 mb-4">
+      <div className="relative z-20 grid grid-cols-4 gap-2 w-full max-w-[280px] sm:max-w-[330px]">
         {HERO_DISHES.map((dish, idx) => {
           const active = idx === activeIndex;
           return (
@@ -266,39 +266,39 @@ export function HeroCulinaryStage3D({
               key={dish.id}
               type="button"
               onClick={() => handleSelectDish(idx)}
-              className={`group rounded-full aspect-square p-2 border flex flex-col items-center justify-center text-center transition-[transform,border-color,background-color] duration-150 ease-out active:scale-[0.97] ${
+              className={`group rounded-full aspect-square p-1.5 border flex flex-col items-center justify-center text-center transition-[transform,border-color,background-color] duration-150 ease-out active:scale-[0.97] ${
                 active
                   ? 'bg-[#5a1220] border-[#E6C47B] shadow-[0_8px_22px_rgba(230,196,123,0.28)] scale-[1.03]'
                   : 'bg-[#320810]/95 border-[#E6C47B]/25 hover:border-[#E6C47B]/65 hover:bg-[#440b17]'
               }`}
             >
-              <div className="w-9 h-9 sm:w-10 sm:h-10 mx-auto mb-0.5 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 mx-auto transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-105">
                 <DishIllustrationSvg id={dish.id} />
               </div>
-              <p className="text-[10px] font-semibold text-[#FAF5EB] truncate max-w-full px-1">
+              <p className="text-[9px] font-semibold text-[#FAF5EB] truncate max-w-full px-1">
                 {dish.title.split(' ')[0]}
               </p>
-              <p className="text-[9px] font-medium text-[#E6C47B]">৳{dish.price}</p>
+              <p className="text-[8px] font-medium text-[#E6C47B]">৳{dish.price}</p>
             </button>
           );
         })}
       </div>
 
-      {/* Footer Actions */}
-      <div className="relative z-20 flex items-center justify-between gap-2 pt-3 border-t border-[#E6C47B]/15">
+      {/* Footer Actions (tucked cleanly inside bottom curve) */}
+      <div className="relative z-20 flex items-center justify-center gap-4 pt-1.5 border-t border-[#E6C47B]/15 w-3/5">
         <Link
           to={`/menu?q=${encodeURIComponent(displayedDish.menuSearch)}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E6C47B] hover:underline"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#E6C47B] hover:underline"
         >
-          <UtensilsCrossed className="w-3.5 h-3.5" />
-          <span>{t('Order This Dish', 'এই খাবারটি অর্ডার করুন')}</span>
+          <UtensilsCrossed className="w-3 h-3" />
+          <span>{t('Order', 'অর্ডার')}</span>
         </Link>
         <Link
           to="/reservations"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FAF5EB]/85 hover:text-[#E6C47B]"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FAF5EB]/85 hover:text-[#E6C47B]"
         >
-          <CalendarCheck className="w-3.5 h-3.5 text-[#E6C47B]" />
-          <span>{t('Reserve Table', 'টেবিল বুকিং')}</span>
+          <CalendarCheck className="w-3 h-3 text-[#E6C47B]" />
+          <span>{t('Reserve', 'বুকিং')}</span>
         </Link>
       </div>
     </div>
