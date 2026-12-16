@@ -35,19 +35,19 @@ export function SocialLinksBar({ compact = false }: { compact?: boolean }) {
               className="group glass-panel-light rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-[#E6C47B]/55 transition"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#E6C47B]/15 border border-[#E6C47B]/30 flex items-center justify-center text-[#E6C47B]">
+                <div className="w-10 h-10 rounded-xl bg-[#E6C47B]/15 border border-[#E6C47B]/30 flex items-center justify-center text-[#9A6B1F]">
                   <Icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-[#FAF5EB]">
+                  <p className="text-sm font-semibold text-[#2B050B]">
                     Six Seasons on {social.name}
                   </p>
-                  <p className="text-xs text-[#E6C47B]/85 truncate max-w-[200px]">
+                  <p className="text-xs text-[#9A6B1F]/85 truncate max-w-[200px]">
                     {social.url}
                   </p>
                 </div>
               </div>
-              <ExternalLink className="w-4 h-4 text-[#E6C47B] group-hover:translate-x-0.5 transition" />
+              <ExternalLink className="w-4 h-4 text-[#9A6B1F] group-hover:translate-x-0.5 transition" />
             </a>
           );
         }
@@ -59,20 +59,20 @@ export function SocialLinksBar({ compact = false }: { compact?: boolean }) {
             className="group glass-panel-light rounded-2xl p-4 flex items-center justify-between gap-3 border-dashed border-[#E6C47B]/30 hover:border-[#E6C47B]/60 transition"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FAF5EB]/5 border border-[#E6C47B]/25 flex items-center justify-center text-[#E6C47B]/80">
+              <div className="w-10 h-10 rounded-xl bg-[#FAF5EB]/5 border border-[#E6C47B]/25 flex items-center justify-center text-[#9A6B1F]/80">
                 <Icon className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#FAF5EB] flex items-center gap-2">
+                <p className="text-sm font-semibold text-[#2B050B] flex items-center gap-2">
                   {social.name} Page
-                  <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#E6C47B]/15 text-[#E6C47B]">
+                  <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#E6C47B]/15 text-[#9A6B1F]">
                     Slot Ready
                   </span>
                 </p>
-                <p className="text-xs text-[#FAF5EB]/60">{social.placeholder}</p>
+                <p className="text-xs text-[#2B050B]/60">{social.placeholder}</p>
               </div>
             </div>
-            <Clock3 className="w-4 h-4 text-[#E6C47B]/60 group-hover:text-[#E6C47B] transition" />
+            <Clock3 className="w-4 h-4 text-[#9A6B1F]/60 group-hover:text-[#9A6B1F] transition" />
           </Link>
         );
       })}

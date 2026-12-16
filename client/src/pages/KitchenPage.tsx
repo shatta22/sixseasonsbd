@@ -151,7 +151,10 @@ export function KitchenPage() {
   useEffect(() => {
     if (!token) return;
     void fetchOrders();
-    const timer = window.setInterval(() => void fetchOrders(), 4000);
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      void fetchOrders();
+    }, 4000);
     return () => window.clearInterval(timer);
   }, [token, fetchOrders]);
 
@@ -167,9 +170,9 @@ export function KitchenPage() {
   if (!token) {
     return (
       <div className="pt-32 pb-24 px-4 max-w-xl mx-auto text-center space-y-5">
-        <ChefHat className="w-14 h-14 text-[#E6C47B] mx-auto" aria-hidden="true" />
-        <h1 className="font-serif text-3xl font-bold text-[#FAF5EB]">Kitchen Display</h1>
-        <p className="text-sm text-[#FAF5EB]/75 leading-relaxed">
+        <ChefHat className="w-14 h-14 text-[#9A6B1F] mx-auto" aria-hidden="true" />
+        <h1 className="font-serif text-3xl font-bold text-[#2B050B]">Kitchen Display</h1>
+        <p className="text-sm text-[#2B050B]/75 leading-relaxed">
           Sign in on the staff portal first (owner, kitchen, or cashier), then
           open this display.
         </p>
@@ -187,12 +190,12 @@ export function KitchenPage() {
     <div className="pt-24 pb-16 px-3 sm:px-6 max-w-[110rem] mx-auto space-y-5">
       <div className="glass-panel rounded-3xl px-5 py-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <ChefHat className="w-7 h-7 text-[#E6C47B]" aria-hidden="true" />
+          <ChefHat className="w-7 h-7 text-[#9A6B1F]" aria-hidden="true" />
           <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF5EB] leading-none">
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B050B] leading-none">
               Kitchen Display
             </h1>
-            <p className="text-[11px] text-[#FAF5EB]/60 mt-1">
+            <p className="text-[11px] text-[#2B050B]/60 mt-1">
               {loading
                 ? 'Loading orders…'
                 : lastSync
@@ -212,7 +215,7 @@ export function KitchenPage() {
             className={`inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl text-xs font-semibold border ${
               soundOn
                 ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-200'
-                : 'liquid-glass-btn text-[#FAF5EB]/85'
+                : 'liquid-glass-btn text-[#2B050B]/85'
             }`}
           >
             {soundOn ? (
@@ -234,7 +237,7 @@ export function KitchenPage() {
             className={`inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl text-xs font-semibold border ${
               notifyOn
                 ? 'bg-emerald-500/20 border-emerald-400/45 text-emerald-200'
-                : 'liquid-glass-btn text-[#FAF5EB]/85'
+                : 'liquid-glass-btn text-[#2B050B]/85'
             }`}
           >
             {notifyOn ? (
@@ -247,14 +250,14 @@ export function KitchenPage() {
           <button
             type="button"
             onClick={() => void fetchOrders()}
-            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl text-xs font-semibold liquid-glass-btn text-[#FAF5EB]"
+            className="inline-flex items-center gap-1.5 min-h-11 px-3.5 rounded-xl text-xs font-semibold liquid-glass-btn text-[#2B050B]"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
             Refresh
           </button>
           <Link
             to={STAFF_PATH}
-            className="inline-flex items-center min-h-11 px-3.5 rounded-xl text-xs font-semibold liquid-glass-btn text-[#FAF5EB]"
+            className="inline-flex items-center min-h-11 px-3.5 rounded-xl text-xs font-semibold liquid-glass-btn text-[#2B050B]"
           >
             Staff Portal
           </Link>
@@ -276,14 +279,14 @@ export function KitchenPage() {
               aria-label={col.label}
               className="glass-panel rounded-3xl p-4 space-y-3 min-h-40"
             >
-              <h2 className="font-serif text-xl font-bold text-[#E6C47B] flex items-center justify-between">
+              <h2 className="font-serif text-xl font-bold text-[#9A6B1F] flex items-center justify-between">
                 {col.label}
-                <span className="text-xs font-sans font-bold px-2.5 py-1 rounded-full bg-[#E6C47B]/15 border border-[#E6C47B]/30 text-[#E6C47B]">
+                <span className="text-xs font-sans font-bold px-2.5 py-1 rounded-full bg-[#E6C47B]/15 border border-[#E6C47B]/30 text-[#9A6B1F]">
                   {colOrders.length}
                 </span>
               </h2>
               {colOrders.length === 0 ? (
-                <p className="text-sm text-[#FAF5EB]/55 py-6 text-center">
+                <p className="text-sm text-[#2B050B]/55 py-6 text-center">
                   Nothing here right now.
                 </p>
               ) : (
@@ -293,10 +296,10 @@ export function KitchenPage() {
                     className="glass-panel-light rounded-2xl p-4 space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-lg font-bold text-[#FAF5EB]">
+                      <span className="font-mono text-lg font-bold text-[#2B050B]">
                         {order.order_code}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-[#FAF5EB]/10 text-[#FAF5EB]/85">
+                      <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-[#FAF5EB]/10 text-[#2B050B]/85">
                         <Clock3 className="w-3 h-3" aria-hidden="true" />
                         {ageMinutes(order.created_at)} min
                       </span>
@@ -305,30 +308,30 @@ export function KitchenPage() {
                           Table {order.table_number}
                         </span>
                       )}
-                      <span className="text-xs uppercase text-[#FAF5EB]/65">
+                      <span className="text-xs uppercase text-[#2B050B]/65">
                         {order.order_type.replace('_', ' ')} · {order.channel}
                       </span>
                     </div>
-                    <p className="text-base font-semibold text-[#FAF5EB]">
+                    <p className="text-base font-semibold text-[#2B050B]">
                       {order.customer_name}
-                      <span className="text-[#FAF5EB]/60 font-normal text-sm">
+                      <span className="text-[#2B050B]/60 font-normal text-sm">
                         {' '}
                         · Tk. {Number(order.total_amount).toLocaleString()}
                       </span>
                     </p>
                     {order.delivery_address && order.order_type === 'delivery' && (
-                      <p className="text-xs text-[#FAF5EB]/65">
+                      <p className="text-xs text-[#2B050B]/65">
                         {order.delivery_address}
                         {order.delivery_zone ? ` · ${order.delivery_zone}` : ''}
                       </p>
                     )}
-                    <ul className="space-y-1 text-sm text-[#FAF5EB]/90">
+                    <ul className="space-y-1 text-sm text-[#2B050B]/90">
                       {order.items.map((item, idx) => (
                         <li key={idx}>
-                          <span className="font-bold text-[#E6C47B]">{item.quantity}×</span>{' '}
+                          <span className="font-bold text-[#9A6B1F]">{item.quantity}×</span>{' '}
                           {item.name}
                           {item.portionLabel ? (
-                            <span className="text-[#FAF5EB]/60"> ({item.portionLabel})</span>
+                            <span className="text-[#2B050B]/60"> ({item.portionLabel})</span>
                           ) : null}
                           {item.note && (
                             <span className="block text-xs text-amber-200 italic">

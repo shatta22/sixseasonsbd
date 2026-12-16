@@ -43,8 +43,10 @@ export function CylinderCarousel({ items, selectedIndex, onIndexChange }: Cylind
     }
   };
 
+  const lastAppliedRef = useRef<number | null>(null);
   const apply = () => {
-    if (ringRef.current) {
+    if (ringRef.current && lastAppliedRef.current !== angleRef.current) {
+      lastAppliedRef.current = angleRef.current;
       ringRef.current.style.transform = `rotateY(${angleRef.current}deg)`;
     }
   };
@@ -56,6 +58,16 @@ export function CylinderCarousel({ items, selectedIndex, onIndexChange }: Cylind
 
   const tick = () => {
     const angle = angleRef.current;
+    // Idle: nothing moving (no target, no velocity, not dragging) →
+    // stop the loop instead of spinning forever.
+    if (
+      targetRef.current === null &&
+      !draggingRef.current &&
+      Math.abs(velocityRef.current) <= 0.02
+    ) {
+      rafRef.current = 0;
+      return;
+    }
     if (targetRef.current !== null) {
       const diff = targetRef.current - angle;
       if (Math.abs(diff) < 0.15) {
@@ -133,7 +145,10 @@ export function CylinderCarousel({ items, selectedIndex, onIndexChange }: Cylind
   useEffect(() => {
     apply();
     report();
-    return stopLoop;
+    return () => {
+      stopLoop();
+      window.clearTimeout(windTimerRef.current);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -221,15 +236,15 @@ export function CylinderCarousel({ items, selectedIndex, onIndexChange }: Cylind
                 <div className="absolute inset-0 opacity-75">
                   <DishIllustrationSvg id={dish.id} />
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0d0204] via-[#0d0204]/5 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#EFE4D0] via-[#EFE4D0]/5 to-transparent" />
                 <span className="absolute top-2.5 left-2.5 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#E6C47B]/90 text-[#160408] font-bold">
                   {dish.cuisine}
                 </span>
                 <span className="absolute bottom-2.5 left-2.5 right-2.5">
-                  <span className="block text-[12px] font-bold text-[#FAF5EB] leading-tight line-clamp-1">
+                  <span className="block text-[12px] font-bold text-[#2B050B] leading-tight line-clamp-1">
                     {t(dish.title, dish.bnTitle)}
                   </span>
-                  <span className="block text-[12px] font-semibold text-[#E6C47B]">
+                  <span className="block text-[12px] font-semibold text-[#9A6B1F]">
                     Tk. {dish.price.toLocaleString()}
                   </span>
                 </span>
@@ -244,18 +259,18 @@ export function CylinderCarousel({ items, selectedIndex, onIndexChange }: Cylind
           type="button"
           aria-label={t('Previous dish', 'আগের খাবার')}
           onClick={() => goToIndex((activeFromAngle(angleRef.current) - 1 + count) % count)}
-          className="inline-flex items-center justify-center w-11 h-11 rounded-full liquid-glass-btn text-[#E6C47B]"
+          className="inline-flex items-center justify-center w-11 h-11 rounded-full liquid-glass-btn text-[#9A6B1F]"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
-        <span aria-live="polite" className="text-[11px] uppercase tracking-[0.18em] text-[#FAF5EB]/60 min-w-24 text-center">
+        <span aria-live="polite" className="text-[11px] uppercase tracking-[0.18em] text-[#2B050B]/60 min-w-24 text-center">
           {t('Drag to spin', 'ঘোরাতে টানুন')}
         </span>
         <button
           type="button"
           aria-label={t('Next dish', 'পরের খাবার')}
           onClick={() => goToIndex((activeFromAngle(angleRef.current) + 1) % count)}
-          className="inline-flex items-center justify-center w-11 h-11 rounded-full liquid-glass-btn text-[#E6C47B]"
+          className="inline-flex items-center justify-center w-11 h-11 rounded-full liquid-glass-btn text-[#9A6B1F]"
         >
           <ChevronRight className="w-5 h-5" />
         </button>

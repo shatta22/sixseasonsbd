@@ -1,4 +1,4 @@
-import Lenis from 'lenis';
+import type Lenis from 'lenis';
 
 let lenis: Lenis | null = null;
 let anchorHandler: ((e: MouseEvent) => void) | null = null;
@@ -16,23 +16,24 @@ export function prefersSmoothScroll(): boolean {
  * Phones/tablets keep native scroll (faster, expected platform feel).
  * Also intercepts in-page anchor links so they glide with an offset
  * below the fixed navbar instead of jumping.
+ * Lenis manages its own rAF loop; we only import it lazily so the
+ * ~10kB dependency stays out of the main chunk.
  */
-export function initSmoothScroll(): () => void {
+export async function initSmoothScroll(): Promise<() => void> {
   if (lenis || !prefersSmoothScroll()) return () => {};
 
+  const Lenis = (await import('lenis')).default;
   lenis = new Lenis({
     duration: 1.15,
     smoothWheel: true,
     touchMultiplier: 1.4,
+    // Lenis does NOT auto-start its rAF loop unless autoRaf is set;
+    // without it the instance intercepts wheel events but never
+    // scrolls (the old manual raf loop was the actual driver).
+    autoRaf: true,
   });
 
-  let raf = 0;
-  const loop = (time: number) => {
-    lenis?.raf(time);
-    raf = window.requestAnimationFrame(loop);
-  };
-  raf = window.requestAnimationFrame(loop);
-
+  let cancelled = false;
   anchorHandler = (e: MouseEvent) => {
     const target = e.target as HTMLElement | null;
     const anchor = target?.closest<HTMLAnchorElement>('a[href^="#"]');
@@ -47,7 +48,8 @@ export function initSmoothScroll(): () => void {
   document.addEventListener('click', anchorHandler);
 
   return () => {
-    window.cancelAnimationFrame(raf);
+    if (cancelled) return;
+    cancelled = true;
     if (anchorHandler) document.removeEventListener('click', anchorHandler);
     anchorHandler = null;
     lenis?.destroy();
@@ -77,4 +79,28 @@ export function refreshScroll() {
 
 export function getLenis(): Lenis | null {
   return lenis;
+}
+
+/**
+ * Resolve once the Lenis instance exists (it is created
+ * asynchronously on fine-pointer desktops). Polling is cheap
+ * (a flag read every 50ms for at most a couple of seconds).
+ */
+export function whenLenis(cb: (lenis: Lenis) => void, timeoutMs = 3000): void {
+  const existing = getLenis();
+  if (existing) {
+    cb(existing);
+    return;
+  }
+  let elapsed = 0;
+  const id = window.setInterval(() => {
+    const l = getLenis();
+    if (l) {
+      window.clearInterval(id);
+      cb(l);
+    } else if (elapsed > timeoutMs) {
+      window.clearInterval(id);
+    }
+    elapsed += 50;
+  }, 50);
 }

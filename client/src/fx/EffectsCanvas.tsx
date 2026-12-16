@@ -120,16 +120,18 @@ export function BackgroundFx() {
     window.addEventListener('scroll', onScroll, { passive: true });
 
     const tick = (now: number) => {
-      raf = window.requestAnimationFrame(tick);
+      if (document.hidden) return;
       const frameMs = now - lastFrame;
       lastFrame = now;
-      if (document.hidden) return;
       // ~24fps draw throttle; when the user hasn't scrolled for 2.5s the
       // starfield drifts at ~8fps instead — near-zero idle paint cost, so
       // scrolling and page switches stop fighting a full-screen canvas.
       const idleMs = now - lastScrollAt;
       const minInterval = idleMs > 2500 ? 130 : 42;
-      if (now - lastDraw < minInterval) return;
+      if (now - lastDraw < minInterval) {
+        raf = window.requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min(0.05, (now - lastDraw) / 1000);
       lastDraw = now;
       time += dt;
@@ -174,13 +176,20 @@ export function BackgroundFx() {
       }
       ctx.globalCompositeOperation = 'source-over';
       void time;
+      raf = window.requestAnimationFrame(tick);
     };
     raf = window.requestAnimationFrame(tick);
 
+    // Resume the loop when the tab becomes visible again.
+    const onVis = () => {
+      if (!document.hidden && raf === 0) raf = window.requestAnimationFrame(tick);
+    };
+    window.addEventListener('visibilitychange', onVis);
     return () => {
       window.cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('visibilitychange', onVis);
       canvas.remove();
     };
   }, []);

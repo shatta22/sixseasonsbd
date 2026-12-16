@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
 import { closeDb, getDb, getSettingsMap } from './db/database.js';
+import { startDailySheetsScheduler } from './adapters/sheetsSync.js';
 import { resolveStoragePaths } from './config/paths.js';
 import { createRateLimiter, securityHeaders, uploadSecurityHeaders } from './middleware/security.js';
 
@@ -198,6 +199,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const app = createApp();
   const server = app.listen(port, host, () => {
     console.log(`Six Seasons Restaurant API listening on http://${host}:${port}`);
+    startDailySheetsScheduler();
   });
 
   const shutdown = (signal) => {

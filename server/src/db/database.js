@@ -194,6 +194,7 @@ export function getDb() {
   ensureColumn(db, 'orders', 'table_number', "TEXT DEFAULT ''");
   ensureColumn(db, 'orders', 'delivery_fee', 'REAL NOT NULL DEFAULT 0');
   ensureColumn(db, 'orders', 'delivery_zone', "TEXT DEFAULT ''");
+  ensureColumn(db, 'orders', 'scheduled_for', "TEXT DEFAULT ''");
   ensureColumn(db, 'menu_items', 'image_url', "TEXT DEFAULT ''");
   ensureColumn(db, 'menu_items', 'is_halal', 'INTEGER NOT NULL DEFAULT 1');
   ensureColumn(db, 'menu_items', 'spice_level', "TEXT NOT NULL DEFAULT 'Mild'");
@@ -371,11 +372,11 @@ function seedDefaults(db) {
     about_team_url: '/media/gallery/099A9631.jpg',
 
     // Theme Colors
-    theme_bg_primary: '#440b17',
-    theme_bg_deep: '#130206',
-    theme_gold_primary: '#e6c47b',
-    theme_gold_secondary: '#c99a49',
-    theme_text_ivory: '#faf5eb',
+    theme_bg_primary: '#F7F0E3',
+    theme_bg_deep: '#FBF6EC',
+    theme_gold_primary: '#B08233',
+    theme_gold_secondary: '#9A6B1F',
+    theme_text_ivory: '#2B050B',
   };
 
   const insertSetting = db.prepare(

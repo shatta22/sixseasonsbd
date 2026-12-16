@@ -26,10 +26,10 @@ export function CartFeedbackToast() {
                 <CheckCircle2 className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#FAF5EB] truncate">
+                <p className="text-xs font-bold text-[#2B050B] truncate">
                   {lastAddedToast.name}
                 </p>
-                <p className="text-[11px] text-[#E6C47B]">
+                <p className="text-[11px] text-[#9A6B1F]">
                   {lastAddedToast.quantity}x ({lastAddedToast.portionLabel}) ·{' '}
                   {t('Total', 'মোট')}: Tk. {totalAmount.toLocaleString()}
                 </p>
@@ -52,7 +52,7 @@ export function CartFeedbackToast() {
                 type="button"
                 onClick={dismissToast}
                 aria-label="Dismiss notification"
-                className="inline-flex items-center justify-center min-w-11 min-h-11 -mr-2 -my-2 rounded-xl text-[#FAF5EB]/55 hover:text-[#FAF5EB]"
+                className="inline-flex items-center justify-center min-w-11 min-h-11 -mr-2 -my-2 rounded-xl text-[#2B050B]/55 hover:text-[#2B050B]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

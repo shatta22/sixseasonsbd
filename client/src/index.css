@@ -17,11 +17,11 @@
 
 @layer base {
   :root {
-    --ss-bg-primary: #440b17;
-    --ss-bg-deep: #130206;
-    --ss-gold-primary: #e6c47b;
-    --ss-gold-secondary: #c99a49;
-    --ss-text-ivory: #faf5eb;
+    --ss-bg-primary: #F7F0E3;
+    --ss-bg-deep: #FBF6EC;
+    --ss-gold-primary: #B08233;
+    --ss-gold-secondary: #9A6B1F;
+    --ss-text-ivory: #2B050B;
   }
 
   html {
@@ -45,7 +45,7 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #140307;
+    background: #EFE4D0;
   }
 
   ::-webkit-scrollbar-thumb {
@@ -65,7 +65,8 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: none;
+    outline: 2px solid rgba(230, 196, 123, 0.9);
+    outline-offset: 2px;
   }
 }
 
@@ -88,71 +89,71 @@
   */
   .glass-panel {
     background:
-      linear-gradient(180deg, rgba(255, 244, 214, 0.09) 0%, transparent 42%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 252, 245, 0.45) 42%),
       linear-gradient(
         145deg,
-        rgba(84, 20, 34, 0.84) 0%,
-        rgba(32, 7, 13, 0.92) 52%,
-        rgba(54, 12, 21, 0.88) 100%
+        rgba(255, 250, 240, 0.92) 0%,
+        rgba(247, 240, 227, 0.90) 52%,
+        rgba(239, 228, 208, 0.88) 100%
       );
-    border: 1px solid rgba(242, 220, 155, 0.26);
+    border: 1px solid rgba(154, 107, 31, 0.24);
     box-shadow:
-      0 24px 60px rgba(0, 0, 0, 0.45),
-      inset 0 1px 1px rgba(255, 248, 230, 0.22),
-      inset 0 -1px 0 rgba(201, 154, 73, 0.16);
+      0 20px 50px rgba(43, 5, 11, 0.10),
+      inset 0 1px 1px rgba(255, 255, 255, 0.85),
+      inset 0 -1px 0 rgba(154, 107, 31, 0.12);
   }
 
   .glass-card-fast {
     background:
-      linear-gradient(180deg, rgba(255, 244, 214, 0.07) 0%, transparent 38%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.65) 0%, transparent 40%),
       linear-gradient(
         155deg,
-        rgba(78, 17, 30, 0.78) 0%,
-        rgba(30, 6, 12, 0.9) 100%
+        rgba(255, 250, 242, 0.92) 0%,
+        rgba(244, 234, 216, 0.88) 100%
       );
-    border: 1px solid rgba(230, 196, 123, 0.22);
+    border: 1px solid rgba(154, 107, 31, 0.22);
     box-shadow:
-      0 12px 30px rgba(0, 0, 0, 0.36),
-      inset 0 1px 1px rgba(255, 248, 230, 0.16);
+      0 10px 26px rgba(43, 5, 11, 0.08),
+      inset 0 1px 1px rgba(255, 255, 255, 0.8);
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
   }
 
   .glass-card-fast:hover {
-    border-color: rgba(230, 196, 123, 0.52);
+    border-color: rgba(154, 107, 31, 0.48);
     box-shadow:
-      0 18px 38px rgba(0, 0, 0, 0.46),
-      0 0 20px rgba(230, 196, 123, 0.12),
-      inset 0 1px 1px rgba(255, 248, 230, 0.24);
+      0 16px 34px rgba(43, 5, 11, 0.13),
+      0 0 18px rgba(176, 130, 51, 0.14),
+      inset 0 1px 1px rgba(255, 255, 255, 0.9);
   }
 
   .glass-panel-light {
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, transparent 46%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, transparent 48%),
       linear-gradient(
         135deg,
-        rgba(250, 245, 235, 0.12) 0%,
-        rgba(250, 245, 235, 0.045) 100%
+        rgba(255, 250, 240, 0.82) 0%,
+        rgba(239, 228, 208, 0.68) 100%
       );
-    border: 1px solid rgba(242, 220, 155, 0.22);
+    border: 1px solid rgba(154, 107, 31, 0.22);
     box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.2),
-      0 8px 20px rgba(0, 0, 0, 0.24);
+      inset 0 1px 1px rgba(255, 255, 255, 0.85),
+      0 6px 16px rgba(43, 5, 11, 0.06);
     transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
   }
 
   .glass-panel-light:hover {
-    border-color: rgba(242, 220, 155, 0.5);
+    border-color: rgba(154, 107, 31, 0.45);
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 46%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, transparent 48%),
       linear-gradient(
         135deg,
-        rgba(250, 245, 235, 0.17) 0%,
-        rgba(250, 245, 235, 0.065) 100%
+        rgba(255, 252, 245, 0.92) 0%,
+        rgba(244, 234, 216, 0.82) 100%
       );
   }
 
   .gold-gradient-text {
-    background: linear-gradient(135deg, #fbf0ca 0%, var(--ss-gold-primary) 45%, var(--ss-gold-secondary) 100%);
+    background: linear-gradient(135deg, #6e440d 0%, var(--ss-gold-secondary) 48%, var(--ss-gold-primary) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
@@ -231,18 +232,18 @@
     transform: translateZ(0);
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    background-color: rgba(74, 14, 27, 0.78);
+    background-color: rgba(255, 250, 240, 0.85);
     background-image: linear-gradient(
       135deg,
-      rgba(255, 248, 232, 0.16) 0%,
-      rgba(102, 18, 35, 0.58) 52%,
-      rgba(230, 196, 123, 0.15) 100%
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(247, 240, 227, 0.82) 52%,
+      rgba(230, 196, 123, 0.22) 100%
     );
-    border: 1px solid rgba(242, 220, 155, 0.34);
+    border: 1px solid rgba(154, 107, 31, 0.30);
     box-shadow:
-      0 8px 20px rgba(0, 0, 0, 0.28),
-      inset 0 1px 1px rgba(255, 255, 255, 0.34),
-      inset 0 -1px 2px rgba(201, 154, 73, 0.18);
+      0 6px 16px rgba(43, 5, 11, 0.08),
+      inset 0 1px 1px rgba(255, 255, 255, 0.9),
+      inset 0 -1px 2px rgba(154, 107, 31, 0.12);
     transition: transform 160ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
   }
 
@@ -293,8 +294,8 @@
   .skeleton-shimmer {
     position: relative;
     overflow: hidden;
-    background: rgba(56, 11, 21, 0.62);
-    border: 1px solid rgba(230, 196, 123, 0.16);
+    background: rgba(239, 228, 208, 0.72);
+    border: 1px solid rgba(154, 107, 31, 0.18);
   }
 
   .skeleton-shimmer::after {
@@ -401,6 +402,14 @@
   animation-play-state: paused;
 }
 
+/* Perf-low devices: stop the remaining perpetual CSS animations
+   (skeleton sweep, rotating plate/counter-spins). */
+html.perf-low .skeleton-shimmer::after,
+html.perf-low .plate-wheel-spin,
+html.perf-low .plate-dish-counterspin {
+  animation: none;
+}
+
 .plate-orbit-slot {
   --plate-radius: 108px;
   position: absolute;
@@ -477,9 +486,18 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-float,
-  .ss-grid-in {
+  .ss-grid-in,
+  .hero-orbit-ring {
     animation: none;
   }
+}
+
+.hero-orbit-ring {
+  animation: plateRotateCW 48s linear infinite;
+}
+
+html.perf-low .hero-orbit-ring {
+  animation: none;
 }
 
 /* Cinematic hero push-in + champagne light sweep (transform/opacity only).
@@ -951,4 +969,64 @@ html.has-announcement header {
   .liquid-glass-btn:active {
     transform: none;
   }
+}
+
+/* Light theme (ivory/cream) overrides for the glass effects.
+   The dark glass gradients above are replaced with translucent ivory
+   surfaces so text (now deep maroon) stays readable on a light page. */
+.glass-panel {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.55) 42%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(247, 240, 227, 0.66) 100%);
+  border: 1px solid rgba(154, 107, 31, 0.22);
+  box-shadow:
+    0 18px 40px rgba(74, 20, 40, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(154, 107, 31, 0.12);
+}
+
+.glass-card-fast {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.55) 38%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(247, 240, 227, 0.6) 100%);
+  border: 1px solid rgba(154, 107, 31, 0.2);
+  box-shadow:
+    0 12px 30px rgba(74, 20, 40, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.8);
+}
+
+.glass-card-fast:hover {
+  border-color: rgba(154, 107, 31, 0.42);
+  box-shadow:
+    0 18px 38px rgba(74, 20, 40, 0.14),
+    0 0 20px rgba(154, 107, 31, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+.liquid-glass-btn {
+  background-color: rgba(255, 255, 255, 0.78);
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(247, 240, 227, 0.88) 52%,
+    rgba(230, 196, 123, 0.35) 100%
+  );
+  border: 1px solid rgba(154, 107, 31, 0.3);
+  box-shadow:
+    0 8px 20px rgba(74, 20, 40, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 2px rgba(154, 107, 31, 0.14);
+}
+
+.liquid-glass-btn:hover {
+  border-color: rgba(154, 107, 31, 0.55);
+  box-shadow:
+    0 14px 28px rgba(74, 20, 40, 0.16),
+    0 0 18px rgba(154, 107, 31, 0.14),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95);
+}
+
+.skeleton-shimmer {
+  background: rgba(74, 14, 27, 0.08);
+  border: 1px solid rgba(154, 107, 31, 0.16);
 }

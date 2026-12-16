@@ -2,6 +2,8 @@ import express from 'express';
 import { getDb, getSettingsMap } from '../db/database.js';
 import { dispatchPartnerOrder, getIntegrationReadiness } from '../adapters/deliveryAdapters.js';
 import { getPaymentConfig, initiateSslcommerzPayment } from '../adapters/paymentAdapters.js';
+import { dispatchOrderNotifications } from '../adapters/notificationAdapters.js';
+import { syncOrderRowToSheets } from '../adapters/sheetsSync.js';
 import {
   cleanMultilineText,
   cleanPhone,
@@ -90,11 +92,11 @@ function buildMediaAndTheme(settings) {
       ogImageUrl: settings.og_image_url || '/media/gallery/099A9280.jpg',
     },
     theme: {
-      bgPrimary: settings.theme_bg_primary || '#440b17',
-      bgDeep: settings.theme_bg_deep || '#130206',
-      goldPrimary: settings.theme_gold_primary || '#e6c47b',
-      goldSecondary: settings.theme_gold_secondary || '#c99a49',
-      textIvory: settings.theme_text_ivory || '#faf5eb',
+      bgPrimary: settings.theme_bg_primary || '#F7F0E3',
+      bgDeep: settings.theme_bg_deep || '#FBF6EC',
+      goldPrimary: settings.theme_gold_primary || '#B08233',
+      goldSecondary: settings.theme_gold_secondary || '#9A6B1F',
+      textIvory: settings.theme_text_ivory || '#2B050B',
     },
   };
 }
@@ -312,6 +314,7 @@ router.post('/orders', async (req, res) => {
       couponCode = '',
       tableNumber = '',
       deliveryZone = '',
+      scheduledFor = '',
       paymentMethod = 'cod',
       transactionId = '',
       items = [],
@@ -425,6 +428,7 @@ router.post('/orders', async (req, res) => {
     }
     const safeTableNumber =
       orderType === 'dine_in' ? cleanText(tableNumber, 20) : '';
+    const safeScheduledFor = cleanText(scheduledFor, 60);
     const totalAmount = discountedSubtotal + serviceCharge + vatAmount + deliveryFee;
     const orderCode = generateCode('SS');
     const createdAt = new Date().toISOString();
@@ -493,11 +497,11 @@ router.post('/orders', async (req, res) => {
         order_type, channel, delivery_address, notes, items_json,
         coupon_code, discount_amount,
         subtotal, service_charge, vat_amount, total_amount,
-        table_number, delivery_fee, delivery_zone,
+        table_number, delivery_fee, delivery_zone, scheduled_for,
         status, payment_method, payment_status, transaction_id,
         payment_payload_json, payment_response_json,
         partner_status, partner_payload_json, partner_response_json, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       orderCode,
       safeCustomerName,
@@ -517,6 +521,7 @@ router.post('/orders', async (req, res) => {
       safeTableNumber,
       deliveryFee,
       deliveryZoneName,
+      safeScheduledFor,
       'pending',
       paymentMethod,
       paymentStatus,
@@ -528,6 +533,40 @@ router.post('/orders', async (req, res) => {
       JSON.stringify(partnerResult.response || {}),
       createdAt
     );
+
+    void dispatchOrderNotifications(
+      {
+        orderCode,
+        customerName: safeCustomerName,
+        customerPhone: safeCustomerPhone,
+        orderType,
+        tableNumber: safeTableNumber,
+        scheduledFor: safeScheduledFor,
+        totalAmount,
+        paymentMethod,
+        notes: safeNotes,
+        items: verifiedItems,
+      },
+      settings,
+      originUrl
+    );
+    void syncOrderRowToSheets(db, {
+      orderCode,
+      customerName: safeCustomerName,
+      customerPhone: safeCustomerPhone,
+      orderType,
+      channel,
+      tableNumber: safeTableNumber,
+      scheduledFor: safeScheduledFor,
+      subtotal,
+      discountAmount,
+      vatAmount,
+      deliveryFee,
+      totalAmount,
+      paymentMethod,
+      paymentStatus,
+      createdAt,
+    });
 
     return res.status(201).json({
       order: {
@@ -547,6 +586,7 @@ router.post('/orders', async (req, res) => {
         tableNumber: safeTableNumber,
         deliveryFee,
         deliveryZone: deliveryZoneName,
+        scheduledFor: safeScheduledFor,
         status: 'pending',
         paymentMethod,
         paymentStatus,

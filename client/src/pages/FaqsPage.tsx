@@ -40,14 +40,14 @@ export function FaqsPage() {
   return (
     <div className="pt-28 pb-20 px-4 sm:px-6 max-w-4xl mx-auto space-y-10">
       <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+        <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
           <HelpCircle className="w-4 h-4" />
           <span>Guest Guide</span>
         </div>
-        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#FAF5EB]">
+        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#2B050B]">
           Frequently Asked Questions
         </h1>
-        <p className="text-sm sm:text-base text-[#FAF5EB]/70 max-w-2xl mx-auto">
+        <p className="text-sm sm:text-base text-[#2B050B]/70 max-w-2xl mx-auto">
           Everything you need to know about dining, VAT &amp; zero service charge, kids play zone, catering, and online ordering at Six Seasons Dhanmondi.
         </p>
       </div>
@@ -62,11 +62,11 @@ export function FaqsPage() {
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
                 className="w-full px-6 py-5 text-left flex items-center justify-between gap-4"
               >
-                <span className="font-serif text-xl sm:text-2xl font-semibold text-[#FAF5EB]">
+                <span className="font-serif text-xl sm:text-2xl font-semibold text-[#2B050B]">
                   {item.q}
                 </span>
                 <ChevronDown
-                  className={`w-5 h-5 text-[#E6C47B] shrink-0 transition-transform duration-300 ${
+                  className={`w-5 h-5 text-[#9A6B1F] shrink-0 transition-transform duration-300 ${
                     isOpen ? 'rotate-180' : ''
                   }`}
                 />
@@ -80,7 +80,7 @@ export function FaqsPage() {
                     transition={{ duration: 0.25 }}
                     className="overflow-hidden"
                   >
-                    <p className="px-6 pb-5 text-sm sm:text-base text-[#FAF5EB]/75 leading-relaxed border-t border-[#E6C47B]/15 pt-4">
+                    <p className="px-6 pb-5 text-sm sm:text-base text-[#2B050B]/75 leading-relaxed border-t border-[#E6C47B]/15 pt-4">
                       {item.a}
                     </p>
                   </motion.div>
@@ -92,10 +92,10 @@ export function FaqsPage() {
       </div>
 
       <div className="glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-3">
-        <h2 className="font-serif text-2xl font-bold text-[#E6C47B]">
+        <h2 className="font-serif text-2xl font-bold text-[#9A6B1F]">
           Still have a question or catering request?
         </h2>
-        <p className="text-sm text-[#FAF5EB]/75">
+        <p className="text-sm text-[#2B050B]/75">
           Send us a message or leave your dining feedback directly on our Contact &amp; Reviews page.
         </p>
         <Link

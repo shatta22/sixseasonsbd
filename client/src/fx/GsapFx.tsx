@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { getLenis } from '../utils/scroll';
+import { whenLenis } from '../utils/scroll';
 
 /**
  * GSAP ScrollTrigger layer (lazy-loaded, route-aware):
@@ -29,6 +29,19 @@ export function GsapFx() {
     let lenisCleanup: (() => void) | undefined;
     let observer: MutationObserver | undefined;
     let scanTimer: number | undefined;
+    // Scroll-jank guard: never ScrollTrigger.refresh() (which forces a full
+    // layout recalc) while the user is scrolling or more than once per 800ms.
+    let lastRefresh = 0;
+    let scrolling = false;
+    let scrollReset = 0;
+    const onScrollActivity = () => {
+      scrolling = true;
+      window.clearTimeout(scrollReset);
+      scrollReset = window.setTimeout(() => {
+        scrolling = false;
+      }, 180);
+    };
+    window.addEventListener('scroll', onScrollActivity, { passive: true });
 
     const finePointer = window.matchMedia(
       '(hover: hover) and (pointer: fine)'
@@ -52,12 +65,11 @@ export function GsapFx() {
         if (cancelled) return;
         gsap.registerPlugin(ScrollTrigger);
 
-        const lenis = getLenis();
-        if (lenis) {
+        whenLenis((lenis) => {
           const update = () => ScrollTrigger.update();
           lenis.on('scroll', update);
           lenisCleanup = () => lenis.off('scroll', update);
-        }
+        });
 
         const animateChildrenIn = (
           kids: Element[],
@@ -159,9 +171,13 @@ export function GsapFx() {
           window.clearTimeout(scanTimer);
           scanTimer = window.setTimeout(() => {
             if (cancelled || !ctx) return;
+            if (scrolling) return;
+            const now = performance.now();
+            if (now - lastRefresh < 800) return;
+            lastRefresh = now;
             ctx.add(scan);
             ScrollTrigger.refresh();
-          }, 180);
+          }, 400);
         });
         observer.observe(document.body, { childList: true, subtree: true });
 
@@ -188,6 +204,7 @@ export function GsapFx() {
     return () => {
       cancelled = true;
       window.clearTimeout(scanTimer);
+      window.removeEventListener('scroll', onScrollActivity);
       observer?.disconnect();
       lenisCleanup?.();
       ctx?.revert();

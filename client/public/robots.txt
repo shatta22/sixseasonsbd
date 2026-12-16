@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /kitchen
+Disallow: /staff-portal
+
+Sitemap: https://sixseasonsbd.onrender.com/sitemap.xml

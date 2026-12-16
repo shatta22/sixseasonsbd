@@ -44,8 +44,8 @@ export function MissingPhotosPanel({
 
   return (
     <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4" aria-label="Missing dish photos">
-      <h3 className="font-serif text-xl font-bold text-[#FAF5EB] flex items-center gap-2">
-        <Camera className="w-5 h-5 text-[#E6C47B]" aria-hidden="true" />
+      <h3 className="font-serif text-xl font-bold text-[#2B050B] flex items-center gap-2">
+        <Camera className="w-5 h-5 text-[#9A6B1F]" aria-hidden="true" />
         Missing Dish Photos ({missing.length})
       </h3>
       {msg && (
@@ -65,14 +65,14 @@ export function MissingPhotosPanel({
               className="glass-panel-light rounded-2xl px-4 py-3 flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#FAF5EB] truncate">{item.name}</p>
-                <p className="text-[11px] text-[#FAF5EB]/60 truncate">
+                <p className="text-sm font-semibold text-[#2B050B] truncate">{item.name}</p>
+                <p className="text-[11px] text-[#2B050B]/60 truncate">
                   {item.category} · Tk. {Number(item.price_primary).toLocaleString()}
                 </p>
               </div>
               <label
                 className={`inline-flex items-center min-h-11 px-3.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
-                  busyId === item.id ? 'liquid-glass-btn text-[#FAF5EB]/60' : 'gold-btn'
+                  busyId === item.id ? 'liquid-glass-btn text-[#2B050B]/60' : 'gold-btn'
                 }`}
               >
                 {busyId === item.id ? 'Uploading…' : 'Add photo'}
@@ -143,11 +143,11 @@ export function BulkPricePanel({
 
   return (
     <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-3" aria-label="Bulk price adjustment">
-      <h3 className="font-serif text-xl font-bold text-[#FAF5EB] flex items-center gap-2">
-        <Percent className="w-5 h-5 text-[#E6C47B]" aria-hidden="true" />
+      <h3 className="font-serif text-xl font-bold text-[#2B050B] flex items-center gap-2">
+        <Percent className="w-5 h-5 text-[#9A6B1F]" aria-hidden="true" />
         Bulk Price Adjustment
       </h3>
-      <p className="text-xs text-[#FAF5EB]/65 leading-relaxed">
+      <p className="text-xs text-[#2B050B]/65 leading-relaxed">
         Adjust every dish price at once (both portions) — handy before Eid/festival menus.
         Changes are recorded in the audit log.
       </p>
@@ -159,7 +159,7 @@ export function BulkPricePanel({
           value={pct}
           step="0.5"
           onChange={(e) => setPct(e.target.value)}
-          className="w-28 px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+          className="w-28 px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
           placeholder="% e.g. 5"
         />
         <button
@@ -171,7 +171,7 @@ export function BulkPricePanel({
           {busy ? 'Updating…' : 'Apply to all dishes'}
         </button>
       </div>
-      {progress && <p className="text-xs text-[#E6C47B]">{progress}</p>}
+      {progress && <p className="text-xs text-[#9A6B1F]">{progress}</p>}
     </section>
   );
 }
@@ -216,8 +216,8 @@ export function AuditPanel({ password }: { password: string }) {
   return (
     <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4" aria-label="Audit log and backup">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-serif text-xl font-bold text-[#FAF5EB] flex items-center gap-2">
-          <ScrollText className="w-5 h-5 text-[#E6C47B]" aria-hidden="true" />
+        <h3 className="font-serif text-xl font-bold text-[#2B050B] flex items-center gap-2">
+          <ScrollText className="w-5 h-5 text-[#9A6B1F]" aria-hidden="true" />
           Audit Log &amp; Backup
         </h3>
         <button
@@ -230,13 +230,13 @@ export function AuditPanel({ password }: { password: string }) {
           {busy ? 'Preparing…' : 'Download DB Backup'}
         </button>
       </div>
-      <p className="text-xs text-[#FAF5EB]/65 leading-relaxed">
+      <p className="text-xs text-[#2B050B]/65 leading-relaxed">
         Staff logins, settings changes, and order updates are recorded here. The backup
         downloads the full restaurant database file.
       </p>
-      {msg && <p className="text-xs text-[#E6C47B]">{msg}</p>}
+      {msg && <p className="text-xs text-[#9A6B1F]">{msg}</p>}
       {entries.length === 0 ? (
-        <p className="text-sm text-[#FAF5EB]/60">No audit entries yet.</p>
+        <p className="text-sm text-[#2B050B]/60">No audit entries yet.</p>
       ) : (
         <ul className="space-y-2">
           {entries.map((e) => (
@@ -244,12 +244,12 @@ export function AuditPanel({ password }: { password: string }) {
               key={e.id}
               className="glass-panel-light rounded-xl px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs"
             >
-              <span className="text-[#FAF5EB]/85">
-                <strong className="text-[#E6C47B]">{e.actor}</strong> · {e.action}
-                {e.target ? <span className="text-[#FAF5EB]/70"> · {e.target}</span> : null}
-                {e.details ? <span className="text-[#FAF5EB]/55"> · {e.details}</span> : null}
+              <span className="text-[#2B050B]/85">
+                <strong className="text-[#9A6B1F]">{e.actor}</strong> · {e.action}
+                {e.target ? <span className="text-[#2B050B]/70"> · {e.target}</span> : null}
+                {e.details ? <span className="text-[#2B050B]/55"> · {e.details}</span> : null}
               </span>
-              <span className="text-[#FAF5EB]/50 shrink-0">
+              <span className="text-[#2B050B]/50 shrink-0">
                 {new Date(e.created_at).toLocaleString()}
               </span>
             </li>
@@ -302,10 +302,12 @@ export function TableQrPanel() {
     const cards = Array.from({ length: count }, (_, i) => i + 1)
       .map(
         (n) => `
-        <div style="display:inline-block;width:170px;margin:10px;text-align:center;border:1px solid #c99a49;border-radius:12px;padding:14px;font-family:Georgia,serif">
-          <div style="font-size:15px;font-weight:700;color:#160408">Six Seasons</div>
-          <div style="font-size:12px;color:#8a5f1c;margin:2px 0 8px">Scan to order · Table T${n}</div>
-          <img src="${urls[n] || ''}" style="width:140px;height:140px" alt="Table T${n} QR" />
+        <div style="display:inline-block;width:175px;margin:10px;text-align:center;border:1.5px solid #9A6B1F;border-radius:14px;padding:14px;font-family:Georgia,serif;background:#FBF6EC">
+          <div style="color:#9A6B1F;margin-bottom:4px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="28" height="28"><polygon points="32,3 59,18 59,46 32,61 5,46 5,18" fill="none" stroke="#9A6B1F" stroke-width="3"/><text x="32" y="42" text-anchor="middle" fill="#2B050B" font-family="Georgia,serif" font-weight="bold" font-size="30">6</text></svg></div>
+          <div style="font-size:15px;font-weight:700;color:#2B050B">Six Seasons</div>
+          <div style="font-size:11px;color:#8a5f1c;margin:2px 0 8px">Scan to order · Table T${n}</div>
+          <img src="${urls[n] || ''}" style="width:140px;height:140px;border-radius:8px;background:#fff;padding:4px" alt="Table T${n} QR" />
+          <div style="font-size:9px;color:#6e4f1d;margin-top:6px">100% Halal · 0% Service Charge</div>
         </div>`
       )
       .join('');
@@ -320,12 +322,12 @@ export function TableQrPanel() {
   return (
     <section className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4" aria-label="Table QR codes">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-serif text-xl font-bold text-[#FAF5EB] flex items-center gap-2">
-          <QrCode className="w-5 h-5 text-[#E6C47B]" aria-hidden="true" />
+        <h3 className="font-serif text-xl font-bold text-[#2B050B] flex items-center gap-2">
+          <QrCode className="w-5 h-5 text-[#9A6B1F]" aria-hidden="true" />
           Table QR Codes
         </h3>
         <div className="flex items-center gap-2">
-          <label className="text-xs text-[#FAF5EB]/70" htmlFor="qr-count">Tables</label>
+          <label className="text-xs text-[#2B050B]/70" htmlFor="qr-count">Tables</label>
           <input
             id="qr-count"
             type="number"
@@ -333,7 +335,7 @@ export function TableQrPanel() {
             max={40}
             value={count}
             onChange={(e) => setCount(Math.max(1, Math.min(40, Number(e.target.value) || 1)))}
-            className="w-20 px-3 py-2 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+            className="w-20 px-3 py-2 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B]"
           />
           <button
             type="button"
@@ -346,7 +348,7 @@ export function TableQrPanel() {
           </button>
         </div>
       </div>
-      <p className="text-xs text-[#FAF5EB]/65 leading-relaxed">
+      <p className="text-xs text-[#2B050B]/65 leading-relaxed">
         Print and place one card per table. Scanning opens the order page with that
         table pre-selected for dine-in.
       </p>
@@ -363,7 +365,7 @@ export function TableQrPanel() {
             ) : (
               <div className="w-full max-w-[160px] aspect-square mx-auto rounded-lg skeleton-shimmer" />
             )}
-            <p className="text-xs font-bold text-[#E6C47B]">Table T{n}</p>
+            <p className="text-xs font-bold text-[#9A6B1F]">Table T{n}</p>
           </div>
         ))}
       </div>

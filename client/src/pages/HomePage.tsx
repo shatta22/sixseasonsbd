@@ -21,8 +21,6 @@ import { api } from '../api';
 import type { GalleryItem, MenuItem, ReviewItem } from '../types';
 import { useCart } from '../context/CartContext';
 import { useConfig } from '../context/ConfigContext';
-import { HeroEmberCanvas } from '../components/HeroEmberCanvas';
-import { HeroCulinaryStage3D } from '../components/HeroCulinaryStage3D';
 import { ScrollPortalSection } from '../components/ScrollPortalSection';
 import { RotatingPlateShowcase } from '../components/RotatingPlateShowcase';
 import { useLang } from '../context/LanguageContext';
@@ -30,15 +28,17 @@ import { Tilt3DCard } from '../components/Tilt3DCard';
 import { DishPhotoSlot } from '../components/DishPhotoSlot';
 import { MenuTagBadges } from '../components/MenuTagBadges';
 import { DISH_SHOWCASE_DATA, type ShowcaseDishSpec } from '../components/CulinaryIllustrations';
+import { DiningHighlightBadges } from '../components/CustomDiningBadges';
 import { ProductFlip3D } from '../components/ProductFlip3D';
 import { CylinderCarousel } from '../components/CylinderCarousel';
-import { Reveal, ShimmerText } from '../components/Reveal';
+import { HeroCulinaryStage3D } from '../components/HeroCulinaryStage3D';
+import { Reveal } from '../components/Reveal';
+import ShinyText from '../components/reactbits/ShinyText/ShinyText';
+import GradientText from '../components/reactbits/GradientText/GradientText';
 import { CuisineMarquee } from '../components/CuisineMarquee';
-import { SteamWisps } from '../components/SteamWisps';
 import { useModalA11y } from '../utils/modalA11y';
 import { isPerfCapable } from '../fx/EffectsCanvas';
 
-const Hero3DParticles = lazy(() => import('../components/Hero3DParticles'));
 const MotionReviewCard = lazy(() => import('../components/MotionReviewCard').then((m) => ({ default: m.MotionReviewCard })));
 
 function showcaseToMenuItem(dish: ShowcaseDishSpec, index: number): MenuItem {
@@ -63,7 +63,26 @@ function showcaseToMenuItem(dish: ShowcaseDishSpec, index: number): MenuItem {
   };
 }
 
-function CylinderCarouselSection() {
+
+function resolveShowcaseMenuItem(
+  dish: ShowcaseDishSpec,
+  index: number,
+  featured: MenuItem[]
+): MenuItem {
+  if (featured.length > 0) {
+    const titleLower = dish.title.toLowerCase();
+    const match =
+      featured.find((m) => m.name.toLowerCase().includes(titleLower)) ||
+      featured.find((m) =>
+        titleLower.split(/\s+/).some((w) => w.length > 3 && m.name.toLowerCase().includes(w))
+      );
+    if (match) return match;
+    return featured[index % featured.length];
+  }
+  return showcaseToMenuItem(dish, index);
+}
+
+function CylinderCarouselSection({ featured }: { featured: MenuItem[] }) {
   const { t } = useLang();
   const { addItem } = useCart();
   const [selected, setSelected] = useState(0);
@@ -72,13 +91,13 @@ function CylinderCarouselSection() {
   return (
     <section id="signature-dishes" className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
       <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-        <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
-          {t('01 · 3D Cylinder Carousel', '০১ · ৩ডি সিলিন্ডার ক্যারোউজ')}
+        <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
+          {t('Interactive Showcase', 'ইন্টার্যাক্টিভ শোকেস')}
         </p>
-        <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#FAF5EB] mt-2">
+        <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#2B050B] mt-2">
           {t('Drag the Ring. Taste the Season.', 'রিং টেনে খুঁজুন')}
         </h2>
-        <p className="text-sm sm:text-base text-[#FAF5EB]/70 mt-2">
+        <p className="text-sm sm:text-base text-[#2B050B]/70 mt-2">
           {t(
             'Grab the platter and spin it — the dish in front stops with a smooth snap.',
             'প্লেটটি ধরে ঘোরান — সামনের খাবারটি মসৃণভাবে থামবে।'
@@ -87,7 +106,16 @@ function CylinderCarouselSection() {
       </div>
 
       <div className="glass-panel rounded-3xl p-4 sm:p-8 overflow-hidden relative">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(230,196,123,0.18),transparent_60%)] pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(230,196,123,0.20),transparent_60%)] pointer-events-none" />
+        {/* Editorial corner ornaments */}
+        <svg aria-hidden="true" viewBox="0 0 40 40" className="pointer-events-none absolute top-3 left-3 w-7 h-7 text-[#9A6B1F]/35">
+          <path d="M2 24V2h22" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="8" cy="8" r="1.8" fill="currentColor" />
+        </svg>
+        <svg aria-hidden="true" viewBox="0 0 40 40" className="pointer-events-none absolute top-3 right-3 w-7 h-7 text-[#9A6B1F]/35">
+          <path d="M38 24V2H16" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="32" cy="8" r="1.8" fill="currentColor" />
+        </svg>
         <CylinderCarousel
           items={DISH_SHOWCASE_DATA}
           selectedIndex={selected}
@@ -96,18 +124,18 @@ function CylinderCarouselSection() {
 
         <div className="relative mt-2 flex flex-col lg:flex-row items-center gap-5 lg:gap-8">
           <div className="flex-1 text-center lg:text-left space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-[#E6C47B] font-semibold">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#9A6B1F] font-semibold">
               {dish.cuisine} · {dish.serving}
             </p>
-            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF5EB]">
+            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B050B]">
               {t(dish.title, dish.bnTitle)}
             </h3>
-            <p className="text-sm text-[#FAF5EB]/75 leading-relaxed">{dish.tagline}</p>
-            <p className="text-lg font-bold text-[#E6C47B]">Tk. {dish.price.toLocaleString()}</p>
+            <p className="text-sm text-[#2B050B]/75 leading-relaxed">{dish.tagline}</p>
+            <p className="text-lg font-bold text-[#9A6B1F]">Tk. {dish.price.toLocaleString()}</p>
           </div>
           <button
             type="button"
-            onClick={() => addItem(showcaseToMenuItem(dish, selected), 'primary')}
+            onClick={() => addItem(resolveShowcaseMenuItem(dish, selected, featured), 'primary')}
             className="inline-flex items-center gap-2 px-5 min-h-11 rounded-2xl text-sm font-semibold gold-btn shrink-0"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
@@ -274,32 +302,7 @@ export function HomePage() {
       killTimeline?.();
     };
   }, []);
-  const [heroTheme, setHeroTheme] = useState<ShowcaseDishSpec['theme']>(DISH_SHOWCASE_DATA[0].theme);
   const { addItem } = useCart();
-
-  // Hero depth parallax: pointer-tracked CSS vars, rAF-throttled,
-  // fine-pointer + desktop only (perf-low/mobile unaffected).
-  const heroRef = useRef<HTMLElement | null>(null);
-  const heroParallaxRaf = useRef(0);
-  const heroPointRef = useRef<{ x: number; y: number } | null>(null);
-  const handleHeroPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (
-      window.matchMedia('(pointer: coarse)').matches ||
-      window.innerWidth < 1024
-    ) {
-      return;
-    }
-    heroPointRef.current = { x: e.clientX, y: e.clientY };
-    if (heroParallaxRaf.current) return;
-    heroParallaxRaf.current = window.requestAnimationFrame(() => {
-      heroParallaxRaf.current = 0;
-      const el = heroRef.current;
-      const pt = heroPointRef.current;
-      if (!el || !pt) return;
-      el.style.setProperty('--hpx', (((pt.x / window.innerWidth) - 0.5) * 2).toFixed(3));
-      el.style.setProperty('--hpy', (((pt.y / window.innerHeight) - 0.5) * 2).toFixed(3));
-    });
-  };
 
   useEffect(() => {
     setFeaturedLoading(true);
@@ -325,13 +328,13 @@ export function HomePage() {
     reviewResumeRef.current = window.setTimeout(() => setReviewPaused(false), 8000);
   };
   useEffect(() => {
-    if (reviewPaused || reviews.length < 2) return;
+    if (reviewPaused || reviews.length < 2 || !mobileViewport) return;
     const timer = window.setInterval(
       () => setReviewIndex((i) => (i + 1) % reviews.length),
       5000
     );
     return () => window.clearInterval(timer);
-  }, [reviewPaused, reviews.length]);
+  }, [reviewPaused, reviews.length, mobileViewport]);
 
   const highlights = [
     {
@@ -359,25 +362,25 @@ export function HomePage() {
   const renderReviewCard = (rev: ReviewItem) => (
     <div className="glass-card-fast rounded-3xl p-5 sm:p-6 space-y-4 h-full">
       <div className="flex items-center justify-between">
-        <div className="flex gap-1 text-[#E6C47B]">
+        <div className="flex gap-1 text-[#9A6B1F]">
           {Array.from({ length: rev.rating }).map((_, i) => (
             <Star key={i} className="w-4 h-4 fill-[#E6C47B]" aria-hidden="true" />
           ))}
         </div>
-        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#FAF5EB]/5 text-[#FAF5EB]/70 border border-[#E6C47B]/20">
+        <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#FAF5EB]/5 text-[#2B050B]/70 border border-[#E6C47B]/20">
           {rev.visit_type}
         </span>
       </div>
-      <p className="text-sm text-[#FAF5EB]/85 leading-relaxed italic">
+      <p className="text-sm text-[#2B050B]/85 leading-relaxed italic">
         &ldquo;{rev.comment}&rdquo;
       </p>
       {rev.admin_reply && (
-        <div className="rounded-xl p-2.5 bg-[#E6C47B]/10 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]/80">
-          <span className="font-semibold text-[#E6C47B]">Six Seasons Reply: </span>
+        <div className="rounded-xl p-2.5 bg-[#E6C47B]/10 border border-[#E6C47B]/25 text-xs text-[#2B050B]/80">
+          <span className="font-semibold text-[#9A6B1F]">Six Seasons Reply: </span>
           {rev.admin_reply}
         </div>
       )}
-      <p className="text-sm font-semibold text-[#E6C47B]">— {rev.customer_name}</p>
+      <p className="text-sm font-semibold text-[#9A6B1F]">— {rev.customer_name}</p>
     </div>
   );
 
@@ -385,18 +388,12 @@ export function HomePage() {
     <div className="relative overflow-hidden">
       {/* Hero Section */}
       <section
-        ref={heroRef}
         data-hero-section
-        onPointerMove={handleHeroPointerMove}
         className="hero-pending relative min-h-[86vh] sm:min-h-[92vh] flex items-center pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6"
       >
         <div
           data-hero-media
-          className="absolute inset-0"
-          style={{
-            transform:
-              'translate3d(calc(var(--hpx, 0) * -10px), calc(var(--hpy, 0) * -8px), 0) scale(1.07)',
-          }}
+          className="absolute inset-0 scale-[1.07]"
           aria-hidden="true"
         >
           <div
@@ -409,31 +406,33 @@ export function HomePage() {
           data-hero-tint
           className="absolute inset-0 transition-[background] duration-1000 ease-out"
           style={{
-            background: `radial-gradient(circle at 72% 45%, ${heroTheme.inner}d9 0%, ${heroTheme.mid}ea 48%, ${heroTheme.outer}f5 100%)`,
+            background:
+              'linear-gradient(100deg, rgba(251,246,236,0.97) 0%, rgba(251,246,236,0.9) 42%, rgba(247,240,227,0.62) 100%)',
           }}
         />
-        <HeroEmberCanvas />
-        {perfCapable && (
-          <Suspense fallback={null}>
-            <Hero3DParticles className="z-[2]" />
-          </Suspense>
-        )}
 
         <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-7 space-y-5 sm:space-y-6">
-            <p data-hero-stagger className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#E6C47B] font-semibold">
+            <p data-hero-stagger className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#9A6B1F] font-semibold">
               {config.restaurant.heroBadge}
             </p>
 
-            <h1 data-hero-stagger className="font-serif text-[2.35rem] sm:text-6xl lg:text-7xl font-bold leading-[1.06] tracking-tight text-[#FAF5EB]">
+            <h1 data-hero-stagger className="font-serif text-[2.35rem] sm:text-6xl lg:text-7xl font-bold leading-[1.06] tracking-tight text-[#2B050B]">
               {config.restaurant.heroTitle}{' '}
-              <ShimmerText className="font-semibold">
-                {config.restaurant.heroHighlight}
-              </ShimmerText>{' '}
+              {perfCapable ? (
+                <ShinyText
+                  text={config.restaurant.heroHighlight}
+                  className="font-semibold"
+                />
+              ) : (
+                <span className="font-semibold text-[#9A6B1F]">
+                  {config.restaurant.heroHighlight}
+                </span>
+              )}{' '}
               {config.restaurant.heroSuffix}
             </h1>
 
-            <p data-hero-stagger className="text-sm sm:text-lg text-[#FAF5EB]/82 max-w-2xl leading-relaxed">
+            <p data-hero-stagger className="text-sm sm:text-lg text-[#2B050B]/82 max-w-2xl leading-relaxed">
               {config.restaurant.heroDescription}
             </p>
 
@@ -447,49 +446,57 @@ export function HomePage() {
               </Link>
               <Link
                 to="/menu"
-                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold liquid-glass-btn text-[#FAF5EB]"
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold liquid-glass-btn text-[#2B050B]"
               >
                 <span>{t('Explore Menu', 'সম্পূর্ণ মেনু')}</span>
               </Link>
               <button
                 type="button"
                 onClick={() => setVideoOpen(true)}
-                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 rounded-2xl text-sm font-medium text-[#E6C47B] liquid-glass-btn"
+                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 rounded-2xl text-sm font-medium text-[#9A6B1F] liquid-glass-btn"
               >
                 <Play className="w-4 h-4 fill-[#E6C47B]" />
                 <span>{t('Watch Venue Tour', 'রেস্টুরেন্ট ট্যুর দেখুন')}</span>
               </button>
             </div>
 
-            <div data-hero-stagger className="flex flex-wrap gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-panel-light text-[11px] sm:text-xs font-semibold text-[#FAF5EB]/85">
-                <UtensilsCrossed className="w-3.5 h-3.5 text-[#E6C47B]" aria-hidden="true" />
-                {t('190+ dishes curated by our chefs', 'শেফদের ১৯০+ খাবার')}
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-panel-light text-[11px] sm:text-xs font-semibold text-[#FAF5EB]/85">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#E6C47B]" aria-hidden="true" />
-                {config.restaurant.policies[0] ?? t('0% Service Charge', '০% সার্ভিস চার্জ')}
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-panel-light text-[11px] sm:text-xs font-semibold text-[#FAF5EB]/85">
-                <Star className="w-3.5 h-3.5 text-[#E6C47B] fill-[#E6C47B]" aria-hidden="true" />
-                {config.restaurant.hours}
-              </span>
+            <div data-hero-stagger className="pt-1">
+              <DiningHighlightBadges />
             </div>
           </div>
 
-          {/* 3D Interactive Culinary Dish Stage */}
-        <div className="lg:col-span-5 perspective-stage hero-float">
-          <div data-hero-stage>
-            <div
-              className="relative"
-              style={{
-                transform:
-                  'translate3d(calc(var(--hpx, 0) * 7px), calc(var(--hpy, 0) * 5px), 0)',
-              }}
+        {/* Illustrated 3D hero stage with cinematic spotlight ring */}
+        <div className="lg:col-span-5 relative perspective-stage hero-float">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -m-4 flex items-center justify-center"
+          >
+            <div className="w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] rounded-full bg-[radial-gradient(circle,rgba(230,196,123,0.28)_0%,rgba(154,107,31,0.08)_48%,transparent_72%)]" />
+            <svg
+              viewBox="0 0 200 200"
+              className="hero-orbit-ring absolute w-[320px] h-[320px] sm:w-[410px] sm:h-[410px] text-[#9A6B1F]/25"
             >
-              <HeroCulinaryStage3D onThemeChange={setHeroTheme} />
-              <SteamWisps className="z-20" />
-            </div>
+              <circle
+                cx="100"
+                cy="100"
+                r="94"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="0.7"
+                strokeDasharray="4 6"
+              />
+              <circle
+                cx="100"
+                cy="100"
+                r="82"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="0.4"
+              />
+            </svg>
+          </div>
+          <div data-hero-stage className="relative z-10">
+            <HeroCulinaryStage3D />
           </div>
         </div>
         </div>
@@ -498,10 +505,54 @@ export function HomePage() {
           href="#signature-dishes"
           data-hero-cue
           aria-label="Scroll to signature dishes"
-          className="scroll-cue absolute bottom-5 left-1/2 -translate-x-1/2 z-10 hidden sm:flex w-11 h-11 items-center justify-center rounded-full liquid-glass-btn text-[#E6C47B]"
+          className="scroll-cue absolute bottom-5 left-1/2 -translate-x-1/2 z-10 hidden sm:flex w-11 h-11 items-center justify-center rounded-full liquid-glass-btn text-[#9A6B1F]"
         >
           <ChevronDown className="w-5 h-5" aria-hidden="true" />
         </a>
+      </section>
+
+      {/* Our Story */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
+          <div className="space-y-4">
+            <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
+              Our Story
+            </p>
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#2B050B]">
+              A Family Kitchen in the Heart of Dhanmondi
+            </h2>
+            <p className="text-[#2B050B]/80 leading-relaxed">
+              Six Seasons is a family-run restaurant built on a simple idea: cook
+              fresh, season with care, and treat guests like neighbors. From our
+              Level-5 home in Concord Lily Heights, we bring Chinese aromatics,
+              South Indian spice, and Bengali comfort together in one room —
+              whatever the occasion, whatever the hunger.
+            </p>
+            <p className="text-[#2B050B]/80 leading-relaxed">
+              The menu stays short on purpose so every plate can be done
+              properly: slow braises, hand-made wrappers, and sauces made in-house.
+              If something is on the menu, it is because we would eat it ourselves.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            {[
+              ['Multi-cuisine', 'Chinese, Indian, Bengali & more'],
+              ['Open daily', '11:00 AM – 11:00 PM'],
+              ['Level-5 venue', 'Concord Lily Heights, Dhanmondi'],
+              ['Halal kitchen', 'Prepared with halal ingredients'],
+            ].map(([k, v]) => (
+              <div
+                key={k}
+                className="glass-panel-light rounded-2xl p-4 border border-[#9A6B1F]/20"
+              >
+                <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-[#9A6B1F]">
+                  {k}
+                </p>
+                <p className="mt-1 text-sm text-[#2B050B]/85">{v}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       <CuisineMarquee />
@@ -512,16 +563,25 @@ export function HomePage() {
       </ScrollPortalSection>
 
       {/* Cylinder Carousel: freely draggable 3D dish ring */}
-      <CylinderCarouselSection />
+      <CylinderCarouselSection featured={featured} />
 
       {/* Experience Pillars */}
       <section className="pattern-tile max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
         <Reveal className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-          <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
-            02 · Why Dine With Us
+          <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
+            Why Dine With Us
           </p>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#FAF5EB] mt-2">
-            Crafted for Families, Food Lovers &amp; Celebrations
+          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#2B050B] mt-2">
+            {perfCapable ? (
+              <GradientText
+                colors={['#2B050B', '#9A6B1F', '#5A1220']}
+                className="font-semibold"
+              >
+                Crafted for Families, Food Lovers &amp; Celebrations
+              </GradientText>
+            ) : (
+              'Crafted for Families, Food Lovers & Celebrations'
+            )}
           </h2>
           <div className="ornament-divider" aria-hidden="true"><span /></div>
         </Reveal>
@@ -534,14 +594,14 @@ export function HomePage() {
                 key={item.title}
                 className="border-t border-[#E6C47B]/20 pt-5 flex items-start gap-4 group"
               >
-                <div className="w-11 h-11 rounded-2xl bg-[#E6C47B]/12 border border-[#E6C47B]/28 flex items-center justify-center text-[#E6C47B] shrink-0 transition-transform duration-150 ease-out group-hover:scale-105">
+                <div className="w-11 h-11 rounded-2xl bg-[#E6C47B]/12 border border-[#E6C47B]/28 flex items-center justify-center text-[#9A6B1F] shrink-0 transition-transform duration-150 ease-out group-hover:scale-105">
                   <Icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#FAF5EB] mb-1">
+                  <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#2B050B] mb-1">
                     {item.title}
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#FAF5EB]/72 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#2B050B]/72 leading-relaxed">
                     {item.desc}
                   </p>
                 </div>
@@ -555,16 +615,16 @@ export function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
-            <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
-              03 · Chef Recommendations
+            <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
+              Chef's Recommendations
             </p>
-            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#FAF5EB] mt-1">
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#2B050B] mt-1">
               Signature Dishes &amp; Combos
             </h2>
           </div>
           <Link
             to="/menu"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#E6C47B] hover:underline self-start sm:self-auto"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#9A6B1F] hover:underline self-start sm:self-auto"
           >
             <span>See all 190 dishes</span>
             <ArrowRight className="w-4 h-4" />
@@ -587,14 +647,14 @@ export function HomePage() {
                     className="h-36"
                   />
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#E6C47B]/12 text-[#E6C47B] border border-[#E6C47B]/25">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#E6C47B]/12 text-[#9A6B1F] border border-[#E6C47B]/25">
                       {item.category}
                     </span>
-                    <span className="text-xs text-[#FAF5EB]/50">
+                    <span className="text-xs text-[#2B050B]/50">
                       #{String(item.item_number).padStart(2, '0')}
                     </span>
                   </div>
-                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#FAF5EB]">
+                  <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#2B050B]">
                     {item.name}
                   </h3>
                   <MenuTagBadges
@@ -602,17 +662,17 @@ export function HomePage() {
                     spiceLevel={item.spice_level}
                     servingSize={item.serving_size}
                   />
-                  <p className="text-xs sm:text-sm text-[#FAF5EB]/70 leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#2B050B]/70 leading-relaxed">
                     {item.description}
                   </p>
                 </div>
 
                 <div className="pt-3.5 border-t border-[#E6C47B]/15 flex items-center justify-between">
                   <div>
-                    <span className="text-lg sm:text-xl font-bold text-[#E6C47B]">
+                    <span className="text-lg sm:text-xl font-bold text-[#9A6B1F]">
                       Tk. {item.price_primary.toLocaleString()}
                     </span>
-                    <span className="text-xs text-[#FAF5EB]/60 ml-1.5">
+                    <span className="text-xs text-[#2B050B]/60 ml-1.5">
                       ({item.label_primary})
                     </span>
                   </div>
@@ -635,13 +695,13 @@ export function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
         <div className="glass-panel rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-5 space-y-4">
-            <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
-              {t('04 · Signature Dish Showcase', '০৪ · সিগনেচার খাবার শোকেস')}
+            <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
+              {t('Signature Dishes', 'সিগনেচার খাবার')}
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF5EB]">
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#2B050B]">
               {t('Flip the Dish. Taste the Story.', 'খাবারটি ঘোরান')}
             </h2>
-            <p className="text-sm text-[#FAF5EB]/75 leading-relaxed">
+            <p className="text-sm text-[#2B050B]/75 leading-relaxed">
               {t(
                 'Tap the card to flip our imperial beef sizzler — glossy garlic-pepper glaze, charred chilies and that cast-iron sizzle, served with zero service charge.',
                 'কার্ডে ট্যাপ করে ঘুরিয়ে দেখুন ইম্পেরিয়াল বিফ সিজলার — ঝালমশলার গ্লেজ আর ধোঁয়া ওঠা কাস্ট-আয়রন সিজল, সার্ভিস চার্জ ছাড়াই।'
@@ -657,7 +717,7 @@ export function HomePage() {
               </Link>
               <Link
                 to="/about"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold liquid-glass-btn text-[#FAF5EB]"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold liquid-glass-btn text-[#2B050B]"
               >
                 <span>{t('Venue & Map', 'লোকেশন ও ম্যাপ')}</span>
               </Link>
@@ -679,10 +739,10 @@ export function HomePage() {
         <Reveal className="glass-panel rounded-3xl p-5 sm:p-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
             <div>
-              <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
-                05 · Inside Level-5, Concord Lily Heights
+              <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
+                Our Venue
               </p>
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF5EB] mt-1">
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#2B050B] mt-1">
                 Opening Day &amp; Venue Atmosphere
               </h2>
             </div>
@@ -704,13 +764,17 @@ export function HomePage() {
               <Link
                 key={photo.src}
                 to="/gallery"
-                className="group relative rounded-2xl overflow-hidden aspect-[4/3] border border-[#E6C47B]/20"
+                className="group relative rounded-2xl overflow-hidden aspect-[4/3] border border-[#E6C47B]/20 bg-[#160408]"
               >
                 <img
                   src={photo.src}
                   alt={photo.label}
+                  width={1600}
+                  height={1200}
                   loading="lazy"
                   decoding="async"
+                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 50vw"
+                  srcSet={`${photo.src.replace(/\.jpg$/, '-640w.jpg')} 640w, ${photo.src.replace(/\.jpg$/, '-1000w.jpg')} 1000w, ${photo.src} 1600w`}
                   className="gsap-parallax-img w-full h-full object-cover scale-[1.15]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end p-3">
@@ -728,10 +792,10 @@ export function HomePage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10 sm:space-y-12">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
-              06 · Guest Voices
+            <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
+              Guest Voices
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF5EB] mt-1">
+            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#2B050B] mt-1">
               Recent Reviews From Dhanmondi Diners
             </h2>
             <div className="ornament-divider left" aria-hidden="true"><span /></div>
@@ -786,7 +850,7 @@ export function HomePage() {
                     (i) => (i - 1 + reviews.length) % reviews.length
                   );
                 }}
-                className="inline-flex items-center justify-center w-11 h-11 rounded-full liquid-glass-btn text-[#E6C47B]"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full liquid-glass-btn text-[#9A6B1F]"
               >
                 <ChevronLeft className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -820,7 +884,7 @@ export function HomePage() {
                   pauseReviews();
                   setReviewIndex((i) => (i + 1) % reviews.length);
                 }}
-                className="inline-flex items-center justify-center w-11 h-11 rounded-full liquid-glass-btn text-[#E6C47B]"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full liquid-glass-btn text-[#9A6B1F]"
               >
                 <ChevronRight className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -835,11 +899,11 @@ export function HomePage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-14 sm:pb-20" aria-label="From Instagram">
           <div className="flex items-end justify-between gap-4 mb-5">
             <div>
-              <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold flex items-center gap-1.5">
+              <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold flex items-center gap-1.5">
                 <Instagram className="w-3.5 h-3.5" aria-hidden="true" />
-                07 · From Instagram
+                From Instagram
               </p>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF5EB] mt-1">
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B050B] mt-1">
                 Fresh From Our Kitchen
               </h2>
             </div>
@@ -848,7 +912,7 @@ export function HomePage() {
                 href={config.socials.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl text-xs font-semibold liquid-glass-btn text-[#E6C47B] shrink-0"
+                className="inline-flex items-center gap-1.5 min-h-11 px-4 rounded-xl text-xs font-semibold liquid-glass-btn text-[#9A6B1F] shrink-0"
               >
                 <Instagram className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Follow us</span>
@@ -856,7 +920,7 @@ export function HomePage() {
             ) : (
               <Link
                 to="/gallery"
-                className="inline-flex items-center min-h-11 px-4 rounded-xl text-xs font-semibold liquid-glass-btn text-[#E6C47B] shrink-0"
+                className="inline-flex items-center min-h-11 px-4 rounded-xl text-xs font-semibold liquid-glass-btn text-[#9A6B1F] shrink-0"
               >
                 View gallery
               </Link>
@@ -910,7 +974,7 @@ export function HomePage() {
               className="glass-panel rounded-3xl p-4 sm:p-6 max-w-4xl w-full space-y-4"
             >
               <div className="flex items-center justify-between">
-                <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#E6C47B]">
+                <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#9A6B1F]">
                   Six Seasons Restaurant — Venue Walkthrough
                 </h3>
                 <button

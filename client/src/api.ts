@@ -69,6 +69,7 @@ export const api = {
     couponCode?: string;
     tableNumber?: string;
     deliveryZone?: string;
+    scheduledFor?: string;
     paymentMethod?: 'cod' | 'sslcommerz' | 'bkash_manual' | 'nagad_manual';
     transactionId?: string;
     items: {
@@ -242,8 +243,21 @@ export const api = {
     }>('/admin/audit', {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     }),
+  adminTestWebhook: (token: string) =>
+    request<{ ok: boolean; results: unknown[] }>('/admin/test-webhook', {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: JSON.stringify({}),
+    }),
+  adminSyncSheets: (token: string, date?: string) =>
+    request<{ ok: boolean; date: string; summary: Record<string, unknown> }>('/admin/sheets-sync', {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: JSON.stringify(date ? { date } : {}),
+    }),
   adminDownloadBackup: async (token: string) => {
     const res = await fetch('/api/admin/backup', {
+      credentials: 'include',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) throw new Error('Backup failed.');

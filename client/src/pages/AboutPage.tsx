@@ -1,4 +1,5 @@
 import { MapPin, Clock, Phone, Mail, ShieldCheck, ExternalLink, Utensils, Users, Coffee } from 'lucide-react';
+import CountUp from '../components/reactbits/CountUp/CountUp';
 import { useConfig } from '../context/ConfigContext';
 
 export function AboutPage() {
@@ -16,34 +17,37 @@ export function AboutPage() {
       {/* Story & Brand */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-6 space-y-5">
-          <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+          <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
             Our Story &amp; Philosophy
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#FAF5EB] leading-tight">
+          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#2B050B] leading-tight">
             {config.restaurant.tagline} — {config.restaurant.name}
           </h1>
-          <p className="text-sm sm:text-base text-[#FAF5EB]/80 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#2B050B]/80 leading-relaxed">
             {config.restaurant.aboutStory1}
           </p>
-          <p className="text-sm sm:text-base text-[#FAF5EB]/80 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#2B050B]/80 leading-relaxed">
             {config.restaurant.aboutStory2}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
             <div className="glass-panel-light rounded-2xl p-4">
-              <Utensils className="w-5 h-5 text-[#E6C47B] mb-2" />
-              <p className="text-sm font-semibold text-[#FAF5EB]"><span data-gsap-count="190">190</span>+ Dishes</p>
-              <p className="text-xs text-[#FAF5EB]/65">Curated by our Executive Chef</p>
+              <Utensils className="w-5 h-5 text-[#9A6B1F] mb-2" />
+              <p className="text-sm font-semibold text-[#2B050B]">
+                <CountUp to={190} duration={1.4} className="text-sm font-semibold text-[#2B050B]" />
+                + Dishes
+              </p>
+              <p className="text-xs text-[#2B050B]/65">Curated by our Executive Chef</p>
             </div>
             <div className="glass-panel-light rounded-2xl p-4">
-              <Coffee className="w-5 h-5 text-[#E6C47B] mb-2" />
-              <p className="text-sm font-semibold text-[#FAF5EB]">Coffee &amp; Kids Zone</p>
-              <p className="text-xs text-[#FAF5EB]/65">Family lounge &amp; dessert bar</p>
+              <Coffee className="w-5 h-5 text-[#9A6B1F] mb-2" />
+              <p className="text-sm font-semibold text-[#2B050B]">Coffee &amp; Kids Zone</p>
+              <p className="text-xs text-[#2B050B]/65">Family lounge &amp; dessert bar</p>
             </div>
             <div className="glass-panel-light rounded-2xl p-4">
-              <Users className="w-5 h-5 text-[#E6C47B] mb-2" />
-              <p className="text-sm font-semibold text-[#FAF5EB]">Outside Catering</p>
-              <p className="text-xs text-[#FAF5EB]/65">Corporate &amp; private events</p>
+              <Users className="w-5 h-5 text-[#9A6B1F] mb-2" />
+              <p className="text-sm font-semibold text-[#2B050B]">Outside Catering</p>
+              <p className="text-xs text-[#2B050B]/65">Corporate &amp; private events</p>
             </div>
           </div>
         </div>
@@ -62,40 +66,40 @@ export function AboutPage() {
       {/* Location & Map */}
       <div className="glass-panel rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="lg:col-span-5 space-y-4">
-          <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+          <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
             Find Us in Dhanmondi
           </p>
-          <h2 className="font-serif text-3xl font-bold text-[#FAF5EB]">
+          <h2 className="font-serif text-3xl font-bold text-[#2B050B]">
             Level-5, Concord Lily Heights
           </h2>
 
-          <div className="space-y-3 text-sm text-[#FAF5EB]/80">
+          <div className="space-y-3 text-sm text-[#2B050B]/80">
             <div className="flex items-start gap-3">
-              <MapPin className="w-4 h-4 text-[#E6C47B] shrink-0 mt-1" />
+              <MapPin className="w-4 h-4 text-[#9A6B1F] shrink-0 mt-1" />
               <span>{restaurant.address}</span>
             </div>
             <div className="flex items-start gap-3">
-              <Clock className="w-4 h-4 text-[#E6C47B] shrink-0 mt-1" />
+              <Clock className="w-4 h-4 text-[#9A6B1F] shrink-0 mt-1" />
               <span>Open Everyday: 11:00 AM – 11:00 PM</span>
             </div>
             <div className="flex items-start gap-3">
-              <Phone className="w-4 h-4 text-[#E6C47B] shrink-0 mt-1" />
+              <Phone className="w-4 h-4 text-[#9A6B1F] shrink-0 mt-1" />
               <div>
                 <p>Hotline: {restaurant.hotlines.join(' / ')}</p>
-                <p className="text-xs text-[#FAF5EB]/60 mt-0.5">
+                <p className="text-xs text-[#2B050B]/60 mt-0.5">
                   Managing Director ({restaurant.managingDirector}):{' '}
                   {restaurant.managementPhones.join(' / ')}
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <Mail className="w-4 h-4 text-[#E6C47B] shrink-0 mt-1" />
+              <Mail className="w-4 h-4 text-[#9A6B1F] shrink-0 mt-1" />
               <span>
                 {restaurant.email} · {restaurant.managementEmail}
               </span>
             </div>
             <div className="flex items-start gap-3">
-              <ShieldCheck className="w-4 h-4 text-[#E6C47B] shrink-0 mt-1" />
+              <ShieldCheck className="w-4 h-4 text-[#9A6B1F] shrink-0 mt-1" />
               <span>No Service Charge · 5% VAT Applicable · Non-Smoking Family Venue</span>
             </div>
           </div>
@@ -111,7 +115,7 @@ export function AboutPage() {
           </a>
         </div>
 
-        <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-[#E6C47B]/25 h-80 sm:h-96 bg-[#120306]">
+        <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-[#E6C47B]/25 h-80 sm:h-96 bg-[#EFE4D0]">
           <iframe
             title="Six Seasons Restaurant Dhanmondi Map"
             src={mapsEmbedUrl}

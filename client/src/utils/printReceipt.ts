@@ -1,3 +1,7 @@
+import type { MenuItem } from '../types';
+
+export const SIX_SEASONS_CREST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><polygon points="32,3 59,18 59,46 32,61 5,46 5,18" fill="none" stroke="currentColor" stroke-width="3"/><text x="32" y="42" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-weight="bold" font-size="30">6</text></svg>`;
+
 export interface PrintableOrder {
   order_code: string;
   customer_name: string;
@@ -192,6 +196,7 @@ export function printCustomerReceipt80mm(
 </head>
 <body>
   <div class="center">
+    <div style="margin:0 auto 4px;color:#000;">${SIX_SEASONS_CREST_SVG}</div>
     <div style="font-size:15px;font-weight:700;">${escapeHtml(restaurant.name)}</div>
     ${restaurant.bengaliName ? `<div style="font-size:11px;">${escapeHtml(restaurant.bengaliName)}</div>` : ''}
     <div style="font-size:10px;margin-top:2px;">${escapeHtml(restaurant.address)}</div>
@@ -226,6 +231,67 @@ export function printCustomerReceipt80mm(
     Thank you for dining with ${escapeHtml(restaurant.name)}!<br/>
     Fresh Food &amp; Quality Service · Open ${escapeHtml(restaurant.hours)}
   </div>
+</body>
+</html>`;
+
+  printHtmlViaIframe(html);
+}
+
+export function printMenuPdf(items: MenuItem[], restaurant: PrintableRestaurantMeta) {
+  const grouped = new Map<string, MenuItem[]>();
+  for (const item of items) {
+    if (item.is_available === 0) continue;
+    const list = grouped.get(item.category) || [];
+    list.push(item);
+    grouped.set(item.category, list);
+  }
+
+  const sectionsHtml = Array.from(grouped.entries())
+    .map(
+      ([category, list]) => `
+      <section style="break-inside:avoid-page;margin-bottom:18px;">
+        <h2 style="font-family:Georgia,serif;font-size:16px;color:#2B050B;border-bottom:1.5px solid #9A6B1F;padding-bottom:4px;margin:0 0 8px;">${escapeHtml(category)}</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:11px;">
+          ${list
+            .map(
+              (m) => `
+            <tr style="border-bottom:1px dotted #d7c7aa;">
+              <td style="padding:5px 6px 5px 0;vertical-align:top;">
+                <strong style="color:#2B050B;">#${String(m.item_number).padStart(2, '0')} ${escapeHtml(m.name)}</strong>
+                <span style="font-size:9px;color:#9A6B1F;margin-left:6px;">${m.is_halal ? 'Halal' : ''} · ${escapeHtml(m.spice_level)} · ${escapeHtml(m.serving_size)}</span>
+                ${m.description ? `<div style="font-size:10px;color:#4a3538;margin-top:1px;">${escapeHtml(m.description)}</div>` : ''}
+              </td>
+              <td style="padding:5px 0;text-align:right;white-space:nowrap;vertical-align:top;font-weight:700;color:#2B050B;">
+                Tk. ${Number(m.price_primary).toLocaleString()}
+                ${m.price_secondary != null ? `<div style="font-size:9px;font-weight:500;color:#6e4f1d;">${escapeHtml(m.label_secondary || 'Half')}: Tk. ${Number(m.price_secondary).toLocaleString()}</div>` : ''}
+              </td>
+            </tr>`
+            )
+            .join('')}
+        </table>
+      </section>`
+    )
+    .join('');
+
+  const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(restaurant.name)} — Print Menu</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #2B050B; background: #fff; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <header style="text-align:center;border-bottom:2px solid #9A6B1F;padding-bottom:10px;margin-bottom:16px;">
+    <div style="color:#9A6B1F;">${SIX_SEASONS_CREST_SVG}</div>
+    <h1 style="font-family:Georgia,serif;font-size:24px;margin:4px 0 2px;color:#2B050B;">${escapeHtml(restaurant.name)}</h1>
+    ${restaurant.bengaliName ? `<div style="font-size:13px;color:#9A6B1F;">${escapeHtml(restaurant.bengaliName)}</div>` : ''}
+    <div style="font-size:11px;color:#4a3538;margin-top:4px;">${escapeHtml(restaurant.address)} · ${escapeHtml(restaurant.hours)}</div>
+    <div style="font-size:10px;color:#9A6B1F;margin-top:2px;">100% Halal · No Service Charge · 5% VAT Applicable · Hotline: ${escapeHtml(restaurant.hotlines[0] || '+88 01348 285961')}</div>
+  </header>
+  ${sectionsHtml}
 </body>
 </html>`;
 

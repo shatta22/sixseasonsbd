@@ -45,10 +45,10 @@ export function RotatingPlateShowcase() {
 
             {/* Center Emblem */}
             <div className="relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#190408] border-2 border-[#E6C47B]/60 flex flex-col items-center justify-center text-center shadow-[0_0_28px_rgba(230,196,123,0.22)]">
-              <span className="font-serif text-2xl sm:text-3xl font-bold text-[#E6C47B] leading-none">
+              <span className="font-serif text-2xl sm:text-3xl font-bold text-[#9A6B1F] leading-none">
                 6
               </span>
-              <span className="text-[9px] uppercase tracking-[0.22em] text-[#FAF5EB]/80 mt-1">
+              <span className="text-[9px] uppercase tracking-[0.22em] text-[#2B050B]/80 mt-1">
                 Seasons
               </span>
             </div>
@@ -92,7 +92,7 @@ export function RotatingPlateShowcase() {
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}
-            className="mt-4 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold liquid-glass-btn text-[#E6C47B]"
+            className="mt-4 inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-full text-xs font-semibold liquid-glass-btn text-[#9A6B1F]"
           >
             {paused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
             <span>
@@ -106,10 +106,10 @@ export function RotatingPlateShowcase() {
         {/* Selected Dish Editorial Details */}
         <div className="lg:col-span-6 space-y-5">
           <div>
-            <p className="text-xs uppercase tracking-[0.24em] text-[#E6C47B] font-semibold">
+            <p className="text-xs uppercase tracking-[0.24em] text-[#9A6B1F] font-semibold">
               {t('Six Seasons Tasting Platter', 'সিক্স সিজনস সিগনেচার প্ল্যাটার')}
             </p>
-            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#FAF5EB] mt-1">
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#2B050B] mt-1">
               {t('Six Signature Dishes in Motion', 'আমাদের ৬টি সেরা খাবারের ভিজ্যুয়াল শোকেস')}
             </h2>
           </div>
@@ -120,19 +120,19 @@ export function RotatingPlateShowcase() {
                 <DishIllustrationSvg id={selected.id} />
               </div>
               <div className="min-w-0">
-                <span className="text-[11px] uppercase tracking-wider text-[#E6C47B] font-semibold">
+                <span className="text-[11px] uppercase tracking-wider text-[#9A6B1F] font-semibold">
                   {selected.cuisine} · {selected.serving}
                 </span>
-                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF5EB]">
+                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B050B]">
                   {t(selected.title, selected.bnTitle)}
                 </h3>
-                <p className="text-base font-bold text-[#E6C47B] mt-0.5">
+                <p className="text-base font-bold text-[#9A6B1F] mt-0.5">
                   Tk. {selected.price.toLocaleString()}
                 </p>
               </div>
             </div>
 
-            <p className="text-sm text-[#FAF5EB]/78 leading-relaxed">{selected.tagline}</p>
+            <p className="text-sm text-[#2B050B]/78 leading-relaxed">{selected.tagline}</p>
 
             <div className="flex flex-wrap gap-2 pt-1">
               {DISH_SHOWCASE_DATA.map((d, idx) => (
@@ -143,7 +143,7 @@ export function RotatingPlateShowcase() {
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
                     idx === selectedIndex
                       ? 'gold-btn'
-                      : 'liquid-glass-btn text-[#FAF5EB]/80'
+                      : 'liquid-glass-btn text-[#2B050B]/80'
                   }`}
                 >
                   <span>{d.title.split(' ')[0]}</span>
@@ -162,7 +162,7 @@ export function RotatingPlateShowcase() {
             </Link>
             <Link
               to="/menu"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold liquid-glass-btn text-[#FAF5EB]"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold liquid-glass-btn text-[#2B050B]"
             >
               <span>{t('Browse All 190 Dishes', '১৯০+ সম্পূর্ণ মেনু দেখুন')}</span>
             </Link>

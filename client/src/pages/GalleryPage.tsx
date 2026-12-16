@@ -52,18 +52,18 @@ export function GalleryPage() {
     <div className="pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto space-y-10">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+          <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
             Opening Day Collection
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#FAF5EB] mt-1">
+          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#2B050B] mt-1">
             Venue &amp; Opening Day Gallery
           </h1>
-          <p className="text-sm sm:text-base text-[#FAF5EB]/70 mt-2 max-w-2xl">
+          <p className="text-sm sm:text-base text-[#2B050B]/70 mt-2 max-w-2xl">
             Curated highlights from the grand opening of Six Seasons Restaurant in Dhanmondi — dining halls, coffee &amp; dessert parlor, and our hospitality team.
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 text-xs text-[#E6C47B] glass-panel-light px-4 py-2 rounded-full self-start">
+        <div className="inline-flex items-center gap-2 text-xs text-[#9A6B1F] glass-panel-light px-4 py-2 rounded-full self-start">
           <Camera className="w-4 h-4" />
           <span>{items.length} Curated High-Res Highlights</span>
         </div>
@@ -72,14 +72,14 @@ export function GalleryPage() {
       {/* Walkthrough Video Feature */}
       <div className="glass-panel rounded-3xl p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
         <div className="lg:col-span-5 space-y-3">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#E6C47B]/15 text-[#E6C47B] border border-[#E6C47B]/30">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#E6C47B]/15 text-[#9A6B1F] border border-[#E6C47B]/30">
             <Play className="w-3.5 h-3.5 fill-[#E6C47B]" />
             Venue Walkthrough
           </span>
-          <h2 className="font-serif text-3xl font-bold text-[#FAF5EB]">
+          <h2 className="font-serif text-3xl font-bold text-[#2B050B]">
             Step Inside Level-5, Concord Lily Heights
           </h2>
-          <p className="text-sm text-[#FAF5EB]/75 leading-relaxed">
+          <p className="text-sm text-[#2B050B]/75 leading-relaxed">
             Explore our maroon-and-gold main dining hall, crystal chandeliers, reception area, and our signature Fresh Juice, Ice Cream Parlor, Dessert &amp; Coffee Corner.
           </p>
         </div>
@@ -104,7 +104,7 @@ export function GalleryPage() {
             className={`inline-flex items-center min-h-11 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition ${
               activeCat === cat
                 ? 'gold-btn font-semibold'
-                : 'liquid-glass-btn text-[#FAF5EB]/85'
+                : 'liquid-glass-btn text-[#2B050B]/85'
             }`}
           >
             {cat}
@@ -122,21 +122,23 @@ export function GalleryPage() {
             style={{ contentVisibility: 'auto', containIntrinsicSize: '280px' }}
             className="group text-left glass-card-fast rounded-3xl overflow-hidden"
           >
-            <div className="aspect-[4/3] overflow-hidden relative">
+            <div className="aspect-[4/3] overflow-hidden relative bg-[#160408]">
               <img
                 src={item.image_url}
                 alt={item.title}
+                width={1600}
+                height={1200}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
               />
-              <span className="absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#160408]/85 border border-[#E6C47B]/30 text-[#E6C47B]">
+              <span className="absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#F7F0E3]/85 border border-[#E6C47B]/30 text-[#9A6B1F]">
                 {item.category}
               </span>
             </div>
             <div className="p-4 space-y-1">
-              <h3 className="font-serif text-xl font-bold text-[#FAF5EB]">{item.title}</h3>
-              <p className="text-xs text-[#FAF5EB]/65 line-clamp-2">{item.caption}</p>
+              <h3 className="font-serif text-xl font-bold text-[#2B050B]">{item.title}</h3>
+              <p className="text-xs text-[#2B050B]/65 line-clamp-2">{item.caption}</p>
             </div>
           </button>
         ))}
@@ -180,10 +182,10 @@ export function GalleryPage() {
             >
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs uppercase tracking-widest text-[#E6C47B]">
+                  <p className="text-xs uppercase tracking-widest text-[#9A6B1F]">
                     {filtered[lightboxIdx].category}
                   </p>
-                  <h3 className="font-serif text-2xl font-bold text-[#FAF5EB]">
+                  <h3 className="font-serif text-2xl font-bold text-[#2B050B]">
                     {filtered[lightboxIdx].title}
                   </h3>
                 </div>
@@ -202,9 +204,9 @@ export function GalleryPage() {
                 className="w-full max-h-[68vh] object-contain rounded-2xl bg-black"
               />
               <div className="flex items-center justify-between gap-4">
-                <p className="text-sm text-[#FAF5EB]/75">
+                <p className="text-sm text-[#2B050B]/75">
                   {filtered[lightboxIdx].caption}{' '}
-                  <span className="text-[#E6C47B]/80 font-semibold whitespace-nowrap">
+                  <span className="text-[#9A6B1F]/80 font-semibold whitespace-nowrap">
                     {lightboxIdx + 1} / {filtered.length}
                   </span>
                 </p>

@@ -86,7 +86,7 @@ export function Navbar() {
                 `relative isolate inline-flex items-center min-h-11 px-2.5 py-1.5 text-[13px] font-medium rounded-xl whitespace-nowrap transition-colors ${
                   isActive
                     ? 'text-[#160408] font-semibold'
-                    : 'text-[#FAF5EB]/90 hover:text-[#E6C47B]'
+                    : 'text-[#2B050B]/90 hover:text-[#9A6B1F]'
                 }`
               }
             >
@@ -117,7 +117,7 @@ export function Navbar() {
                   ? 'Decrease text size'
                   : 'Reset text size'
             }
-            className="inline-flex items-center justify-center min-w-11 min-h-11 gap-1 px-2.5 py-1.5 rounded-xl liquid-glass-btn text-[#E6C47B] whitespace-nowrap"
+            className="inline-flex items-center justify-center min-w-11 min-h-11 gap-1 px-2.5 py-1.5 rounded-xl liquid-glass-btn text-[#9A6B1F] whitespace-nowrap"
           >
             <ALargeSmall className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span className="text-[11px] font-bold">
@@ -129,7 +129,7 @@ export function Navbar() {
             type="button"
             onClick={toggleLang}
             aria-label="Switch language between English and Bengali"
-            className="inline-flex items-center min-h-11 gap-1 px-3 py-1.5 rounded-xl liquid-glass-btn text-[11px] sm:text-xs font-semibold text-[#E6C47B] whitespace-nowrap"
+            className="inline-flex items-center min-h-11 gap-1 px-3 py-1.5 rounded-xl liquid-glass-btn text-[11px] sm:text-xs font-semibold text-[#9A6B1F] whitespace-nowrap"
           >
             <Languages className="w-3.5 h-3.5 shrink-0" />
             <span>{lang === 'en' ? 'বাং' : 'EN'}</span>
@@ -146,9 +146,9 @@ export function Navbar() {
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 520, damping: 22 }}
             id="ss-cart-btn"
-            className="relative inline-flex items-center min-h-11 gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl liquid-glass-btn text-xs sm:text-sm font-medium text-[#FAF5EB] whitespace-nowrap"
+            className="relative inline-flex items-center min-h-11 gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl liquid-glass-btn text-xs sm:text-sm font-medium text-[#2B050B] whitespace-nowrap"
           >
-            <ShoppingBag className="w-4 h-4 text-[#E6C47B]" />
+            <ShoppingBag className="w-4 h-4 text-[#9A6B1F]" />
             <span className="hidden sm:inline">{t('Cart', 'কার্ট')}</span>
             {itemCount > 0 && (
               <span key={itemCount} className="ss-pop inline-flex items-center justify-center min-w-5 h-5 px-1.5 text-[11px] font-bold rounded-full bg-[#E6C47B] text-[#160408]">
@@ -170,7 +170,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="xl:hidden inline-flex items-center justify-center min-w-11 min-h-11 p-2 rounded-xl liquid-glass-btn text-[#FAF5EB] shrink-0"
+            className="xl:hidden inline-flex items-center justify-center min-w-11 min-h-11 p-2 rounded-xl liquid-glass-btn text-[#2B050B] shrink-0"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -198,7 +198,7 @@ export function Navbar() {
                     `px-3 py-3 rounded-xl text-sm font-medium text-center transition ${
                       isActive
                         ? 'gold-btn font-semibold'
-                        : 'liquid-glass-btn text-[#FAF5EB]/90'
+                        : 'liquid-glass-btn text-[#2B050B]/90'
                     }`
                   }
                 >
@@ -206,9 +206,9 @@ export function Navbar() {
                 </NavLink>
               ))}
             </div>
-            <div className="mt-3 pt-3 border-t border-[#E6C47B]/15 flex items-center justify-between text-xs text-[#FAF5EB]/75">
+            <div className="mt-3 pt-3 border-t border-[#E6C47B]/15 flex items-center justify-between text-xs text-[#2B050B]/75">
               <span>{t('Open Daily: 11:00 AM – 11:00 PM', 'প্রতিদিন খোলা: সকাল ১১টা – রাত ১১টা')}</span>
-              <span className="text-[#E6C47B]/80 font-medium">Dhanmondi Level-5</span>
+              <span className="text-[#9A6B1F]/80 font-medium">Dhanmondi Level-5</span>
             </div>
           </motion.div>
         )}

@@ -17,8 +17,8 @@ import { api } from '../api';
 import type { GalleryItem, MenuItem } from '../types';
 
 const DEFAULT_THEME = {
-  theme_bg_primary: '#440b17',
-  theme_bg_deep: '#130206',
+  theme_bg_primary: '#F7F0E3',
+  theme_bg_deep: '#FBF6EC',
   theme_gold_primary: '#e6c47b',
   theme_gold_secondary: '#c99a49',
   theme_text_ivory: '#faf5eb',
@@ -69,14 +69,14 @@ export function AdminSiteCustomizerTab({
 
   const field = (label: string, key: string, placeholder = '', multiline = false) => (
     <div>
-      <label className="block text-xs text-[#FAF5EB]/70 mb-1">{label}</label>
+      <label className="block text-xs text-[#2B050B]/70 mb-1">{label}</label>
       {multiline ? (
         <textarea
           rows={3}
           value={settingsForm[key] ?? ''}
           onChange={(e) => setSettingsForm((s) => ({ ...s, [key]: e.target.value }))}
           placeholder={placeholder}
-          className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB]"
+          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B]"
         />
       ) : (
         <input
@@ -84,7 +84,7 @@ export function AdminSiteCustomizerTab({
           value={settingsForm[key] ?? ''}
           onChange={(e) => setSettingsForm((s) => ({ ...s, [key]: e.target.value }))}
           placeholder={placeholder}
-          className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB]"
+          className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B]"
         />
       )}
     </div>
@@ -96,15 +96,15 @@ export function AdminSiteCustomizerTab({
       <div className="glass-panel rounded-3xl p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6C47B]/20 pb-3">
           <div className="flex items-center gap-2">
-            <Palette className="w-5 h-5 text-[#E6C47B]" />
-            <h2 className="font-serif text-2xl font-bold text-[#FAF5EB]">
+            <Palette className="w-5 h-5 text-[#9A6B1F]" />
+            <h2 className="font-serif text-2xl font-bold text-[#2B050B]">
               Theme &amp; Brand Colors
             </h2>
           </div>
           <button
             type="button"
             onClick={resetColors}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium liquid-glass-btn text-[#E6C47B]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium liquid-glass-btn text-[#9A6B1F]"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset Maroon &amp; Gold
@@ -113,8 +113,8 @@ export function AdminSiteCustomizerTab({
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {[
-            { label: 'Primary Accent Bg', key: 'theme_bg_primary', fallback: '#440b17' },
-            { label: 'Deep Canvas Bg', key: 'theme_bg_deep', fallback: '#130206' },
+            { label: 'Primary Accent Bg', key: 'theme_bg_primary', fallback: '#F7F0E3' },
+            { label: 'Deep Canvas Bg', key: 'theme_bg_deep', fallback: '#FBF6EC' },
             { label: 'Primary Gold', key: 'theme_gold_primary', fallback: '#e6c47b' },
             { label: 'Secondary Gold', key: 'theme_gold_secondary', fallback: '#c99a49' },
             { label: 'Ivory Text', key: 'theme_text_ivory', fallback: '#faf5eb' },
@@ -122,7 +122,7 @@ export function AdminSiteCustomizerTab({
             const val = settingsForm[c.key] || c.fallback;
             return (
               <div key={c.key} className="glass-panel-light rounded-2xl p-3 space-y-2">
-                <p className="text-xs text-[#FAF5EB]/80 font-medium">{c.label}</p>
+                <p className="text-xs text-[#2B050B]/80 font-medium">{c.label}</p>
                 <div className="flex items-center gap-2">
                   <input
                     type="color"
@@ -134,7 +134,7 @@ export function AdminSiteCustomizerTab({
                     type="text"
                     value={val}
                     onChange={(e) => setSettingsForm((s) => ({ ...s, [c.key]: e.target.value }))}
-                    className="w-full px-2 py-1.5 rounded-lg bg-[#160408]/80 border border-[#E6C47B]/20 text-xs font-mono text-[#FAF5EB]"
+                    className="w-full px-2 py-1.5 rounded-lg bg-[#F7F0E3]/80 border border-[#E6C47B]/20 text-xs font-mono text-[#2B050B]"
                   />
                 </div>
               </div>
@@ -146,8 +146,8 @@ export function AdminSiteCustomizerTab({
       {/* Names, Hours, Address, VAT */}
       <div className="glass-panel rounded-3xl p-6 space-y-4">
         <div className="flex items-center gap-2 border-b border-[#E6C47B]/20 pb-3">
-          <Type className="w-5 h-5 text-[#E6C47B]" />
-          <h2 className="font-serif text-2xl font-bold text-[#FAF5EB]">
+          <Type className="w-5 h-5 text-[#9A6B1F]" />
+          <h2 className="font-serif text-2xl font-bold text-[#2B050B]">
             Restaurant Names, Contact &amp; Billing
           </h2>
         </div>
@@ -184,7 +184,7 @@ export function AdminSiteCustomizerTab({
 
       {/* Hero & About Copy */}
       <div className="glass-panel rounded-3xl p-6 space-y-4">
-        <h2 className="font-serif text-2xl font-bold text-[#E6C47B] border-b border-[#E6C47B]/20 pb-3">
+        <h2 className="font-serif text-2xl font-bold text-[#9A6B1F] border-b border-[#E6C47B]/20 pb-3">
           Homepage &amp; About Text
         </h2>
         {field('Hero Top Pill Badge', 'hero_badge')}
@@ -209,7 +209,7 @@ export function AdminSiteCustomizerTab({
 
       {/* Browser Page Title, Meta Description & Social Share SEO */}
       <div className="glass-panel rounded-3xl p-6 space-y-4">
-        <h2 className="font-serif text-2xl font-bold text-[#E6C47B] border-b border-[#E6C47B]/20 pb-3">
+        <h2 className="font-serif text-2xl font-bold text-[#9A6B1F] border-b border-[#E6C47B]/20 pb-3">
           Browser Title, SEO &amp; Social Share Preview
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -372,8 +372,8 @@ export function AdminMediaManagerTab({
       {/* Brand Logo, Hero Images & Video Slots */}
       <div className="glass-panel rounded-3xl p-6 space-y-5">
         <div className="flex items-center gap-2 border-b border-[#E6C47B]/20 pb-3">
-          <Video className="w-5 h-5 text-[#E6C47B]" />
-          <h2 className="font-serif text-2xl font-bold text-[#FAF5EB]">
+          <Video className="w-5 h-5 text-[#9A6B1F]" />
+          <h2 className="font-serif text-2xl font-bold text-[#2B050B]">
             Logos, Hero Images &amp; Walkthrough Video
           </h2>
         </div>
@@ -384,10 +384,10 @@ export function AdminMediaManagerTab({
             return (
               <div key={slot.key} className="glass-panel-light rounded-2xl p-4 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold text-[#E6C47B]">{slot.label}</p>
-                  <div className="h-32 rounded-xl bg-[#160408]/90 border border-[#E6C47B]/20 overflow-hidden flex items-center justify-center">
+                  <p className="text-xs font-semibold text-[#9A6B1F]">{slot.label}</p>
+                  <div className="h-32 rounded-xl bg-[#F7F0E3]/90 border border-[#E6C47B]/20 overflow-hidden flex items-center justify-center">
                     {!currentUrl ? (
-                      <span className="text-[11px] text-[#FAF5EB]/50 px-3 text-center">
+                      <span className="text-[11px] text-[#2B050B]/50 px-3 text-center">
                         Default SVG Crest Active
                       </span>
                     ) : slot.isVideo ? (
@@ -422,7 +422,7 @@ export function AdminMediaManagerTab({
                         setBusyKey('');
                         setStatusMsg('Restored default hexagonal Six Seasons crest.');
                       }}
-                      className="w-full py-1.5 rounded-xl text-[11px] liquid-glass-btn text-[#FAF5EB]/80"
+                      className="w-full py-1.5 rounded-xl text-[11px] liquid-glass-btn text-[#2B050B]/80"
                     >
                       Restore Default Crest
                     </button>
@@ -431,7 +431,7 @@ export function AdminMediaManagerTab({
                     <button
                       type="button"
                       onClick={handleClearFavicon}
-                      className="w-full py-1.5 rounded-xl text-[11px] liquid-glass-btn text-[#FAF5EB]/80"
+                      className="w-full py-1.5 rounded-xl text-[11px] liquid-glass-btn text-[#2B050B]/80"
                     >
                       Restore Default Favicon
                     </button>
@@ -446,8 +446,8 @@ export function AdminMediaManagerTab({
       {/* Gallery Manager */}
       <div className="glass-panel rounded-3xl p-6 space-y-5">
         <div className="flex items-center gap-2 border-b border-[#E6C47B]/20 pb-3">
-          <ImageIcon className="w-5 h-5 text-[#E6C47B]" />
-          <h2 className="font-serif text-2xl font-bold text-[#FAF5EB]">
+          <ImageIcon className="w-5 h-5 text-[#9A6B1F]" />
+          <h2 className="font-serif text-2xl font-bold text-[#2B050B]">
             Gallery Photos ({galleryItems.length})
           </h2>
         </div>
@@ -459,12 +459,12 @@ export function AdminMediaManagerTab({
             value={gTitle}
             onChange={(e) => setGTitle(e.target.value)}
             placeholder="Photo title"
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
           />
           <select
             value={gCat}
             onChange={(e) => setGCat(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
           >
             <option>Opening Day</option>
             <option>Interior</option>
@@ -477,14 +477,14 @@ export function AdminMediaManagerTab({
             value={gCaption}
             onChange={(e) => setGCaption(e.target.value)}
             placeholder="Short caption..."
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
           />
           <input
             type="file"
             required
             accept="image/*"
             onChange={(e) => setGFile(e.target.files?.[0] || null)}
-            className="text-xs text-[#FAF5EB]/80"
+            className="text-xs text-[#2B050B]/80"
           />
           <button
             type="submit"
@@ -497,10 +497,10 @@ export function AdminMediaManagerTab({
 
         <div className="glass-panel-light rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold text-[#FAF5EB]">Bulk upload photos</p>
-            <p className="text-[11px] text-[#FAF5EB]/60">
+            <p className="text-sm font-semibold text-[#2B050B]">Bulk upload photos</p>
+            <p className="text-[11px] text-[#2B050B]/60">
               Uploads sequentially into the “{gCat}” category above, titles taken from file names.
-              {bulkProgress ? <span className="block text-[#E6C47B] mt-1">{bulkProgress}</span> : null}
+              {bulkProgress ? <span className="block text-[#9A6B1F] mt-1">{bulkProgress}</span> : null}
             </p>
           </div>
           <input
@@ -509,7 +509,7 @@ export function AdminMediaManagerTab({
             accept="image/*"
             aria-label="Select multiple gallery photos"
             onChange={(e) => setBulkFiles(Array.from(e.target.files || []))}
-            className="text-xs text-[#FAF5EB]/80"
+            className="text-xs text-[#2B050B]/80"
           />
           <button
             type="button"
@@ -527,8 +527,8 @@ export function AdminMediaManagerTab({
               <img src={g.image_url} alt={g.title} className="w-full h-28 object-cover rounded-xl" />
               <div className="flex items-start justify-between gap-1.5">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#FAF5EB] truncate">{g.title}</p>
-                  <p className="text-[10px] text-[#E6C47B] truncate">{g.category}</p>
+                  <p className="text-xs font-semibold text-[#2B050B] truncate">{g.title}</p>
+                  <p className="text-[10px] text-[#9A6B1F] truncate">{g.category}</p>
                 </div>
                 <button
                   type="button"
@@ -637,8 +637,8 @@ export function AdminMenuEditorTab({
     <div className="space-y-6">
       <form onSubmit={handleAddDish} className="glass-panel rounded-3xl p-6 space-y-4">
         <div className="flex items-center gap-2 border-b border-[#E6C47B]/20 pb-3">
-          <UtensilsCrossed className="w-5 h-5 text-[#E6C47B]" />
-          <h2 className="font-serif text-2xl font-bold text-[#FAF5EB]">
+          <UtensilsCrossed className="w-5 h-5 text-[#9A6B1F]" />
+          <h2 className="font-serif text-2xl font-bold text-[#2B050B]">
             Add New Menu Dish (with Photo, Halal, Spice &amp; Serving)
           </h2>
         </div>
@@ -650,12 +650,12 @@ export function AdminMenuEditorTab({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Dish name"
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B]"
           />
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B]"
           >
             {MENU_CATEGORIES.map((c) => (
               <option key={c}>{c}</option>
@@ -668,14 +668,14 @@ export function AdminMenuEditorTab({
             value={pricePrimary}
             onChange={(e) => setPricePrimary(Number(e.target.value))}
             placeholder="Primary Price (Tk.)"
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B]"
           />
           <input
             type="text"
             value={labelPrimary}
             onChange={(e) => setLabelPrimary(e.target.value)}
             placeholder="Portion label (e.g. Full)"
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B]"
           />
         </div>
 
@@ -683,7 +683,7 @@ export function AdminMenuEditorTab({
           <select
             value={spiceLevel}
             onChange={(e) => setSpiceLevel(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B]"
           >
             <option>No Spice</option>
             <option>Mild</option>
@@ -696,21 +696,21 @@ export function AdminMenuEditorTab({
             value={servingSize}
             onChange={(e) => setServingSize(e.target.value)}
             placeholder="Serving size (e.g. 1:1 or 1:3)"
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B]"
           />
           <input
             type="number"
             value={priceSecondary}
             onChange={(e) => setPriceSecondary(e.target.value)}
             placeholder="2nd Price (optional)"
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B]"
           />
           <input
             type="text"
             value={labelSecondary}
             onChange={(e) => setLabelSecondary(e.target.value)}
             placeholder="2nd Label (e.g. Half)"
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B]"
           />
         </div>
 
@@ -720,13 +720,13 @@ export function AdminMenuEditorTab({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Short description..."
-            className="px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB]"
+            className="px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B]"
           />
           <input
             type="file"
             accept="image/*"
             onChange={(e) => setNewDishFile(e.target.files?.[0] || null)}
-            className="text-xs text-[#FAF5EB]/80"
+            className="text-xs text-[#2B050B]/80"
           />
           <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-emerald-300 cursor-pointer">
             <input
@@ -750,17 +750,17 @@ export function AdminMenuEditorTab({
       {/* Edit Existing Dishes */}
       <div className="glass-panel rounded-3xl p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h3 className="font-serif text-2xl font-bold text-[#FAF5EB]">
+          <h3 className="font-serif text-2xl font-bold text-[#2B050B]">
             Edit Dishes, Photos, Halal, Spice &amp; Serving ({menuItems.length})
           </h3>
           <div className="relative sm:w-80">
-            <Search className="w-4 h-4 text-[#E6C47B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#9A6B1F] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search dish name or #..."
-              className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+              className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
             />
           </div>
         </div>
@@ -778,7 +778,7 @@ export function AdminMenuEditorTab({
                 className="glass-panel-light rounded-2xl p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-16 h-14 rounded-xl bg-[#160408]/90 border border-[#E6C47B]/25 overflow-hidden shrink-0 flex items-center justify-center">
+                  <div className="w-16 h-14 rounded-xl bg-[#F7F0E3]/90 border border-[#E6C47B]/25 overflow-hidden shrink-0 flex items-center justify-center">
                     {item.image_url ? (
                       <img
                         src={item.image_url}
@@ -786,16 +786,16 @@ export function AdminMenuEditorTab({
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <span className="text-[10px] text-[#E6C47B]/65 text-center px-1">
+                      <span className="text-[10px] text-[#9A6B1F]/65 text-center px-1">
                         Blank Slot
                       </span>
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] text-[#E6C47B]">
+                    <p className="text-[11px] text-[#9A6B1F]">
                       #{String(item.item_number).padStart(2, '0')} · {item.category}
                     </p>
-                    <p className="text-sm font-semibold text-[#FAF5EB] truncate">{item.name}</p>
+                    <p className="text-sm font-semibold text-[#2B050B] truncate">{item.name}</p>
                     <div className="flex items-center gap-2 mt-1">
                       <label className="text-[11px] px-2 py-0.5 rounded-lg gold-btn font-semibold cursor-pointer">
                         {uploadingId === item.id
@@ -830,7 +830,7 @@ export function AdminMenuEditorTab({
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <div className="flex items-center gap-1">
-                    <span className="text-xs text-[#FAF5EB]/65">Tk.</span>
+                    <span className="text-xs text-[#2B050B]/65">Tk.</span>
                     <input
                       type="number"
                       value={draft.price}
@@ -840,7 +840,7 @@ export function AdminMenuEditorTab({
                           [item.id]: { ...draft, price: e.target.value },
                         }))
                       }
-                      className="w-16 px-2 py-1 rounded-lg bg-[#160408] border border-[#E6C47B]/30 text-xs text-[#E6C47B]"
+                      className="w-16 px-2 py-1 rounded-lg bg-[#F7F0E3] border border-[#E6C47B]/30 text-xs text-[#9A6B1F]"
                     />
                   </div>
 
@@ -852,7 +852,7 @@ export function AdminMenuEditorTab({
                         [item.id]: { ...draft, spice: e.target.value },
                       }))
                     }
-                    className="px-2 py-1 rounded-lg bg-[#160408] border border-[#E6C47B]/30 text-[11px] text-[#FAF5EB]"
+                    className="px-2 py-1 rounded-lg bg-[#F7F0E3] border border-[#E6C47B]/30 text-[11px] text-[#2B050B]"
                   >
                     <option>No Spice</option>
                     <option>Mild</option>
@@ -871,7 +871,7 @@ export function AdminMenuEditorTab({
                       }))
                     }
                     placeholder="Serving (1:2)"
-                    className="w-28 px-2 py-1 rounded-lg bg-[#160408] border border-[#E6C47B]/30 text-[11px] text-[#FAF5EB]"
+                    className="w-28 px-2 py-1 rounded-lg bg-[#F7F0E3] border border-[#E6C47B]/30 text-[11px] text-[#2B050B]"
                   />
 
                   <button
@@ -900,7 +900,7 @@ export function AdminMenuEditorTab({
                     className={`px-2 py-1 rounded-lg text-[11px] border ${
                       item.is_halal === 1
                         ? 'bg-emerald-500/15 border-emerald-400/35 text-emerald-300'
-                        : 'liquid-glass-btn text-[#FAF5EB]/55'
+                        : 'liquid-glass-btn text-[#2B050B]/55'
                     }`}
                   >
                     Halal
@@ -916,8 +916,8 @@ export function AdminMenuEditorTab({
                     }}
                     className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] border ${
                       item.is_featured === 1
-                        ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#E6C47B]'
-                        : 'liquid-glass-btn text-[#FAF5EB]/65'
+                        ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#9A6B1F]'
+                        : 'liquid-glass-btn text-[#2B050B]/65'
                     }`}
                   >
                     <Sparkles className="w-3 h-3" />

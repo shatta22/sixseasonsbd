@@ -91,11 +91,13 @@ export function SteamWisps({ className = '' }: { className?: string }) {
     window.addEventListener('resize', resize, { passive: true });
 
     const tick = (now: number) => {
-      rafId = window.requestAnimationFrame(tick);
+      if (!inView || document.hidden) return;
       const frameMs = now - lastFrame;
       lastFrame = now;
-      if (!inView || document.hidden) return;
-      if (now - lastDraw < 33) return;
+      if (now - lastDraw < 33) {
+        rafId = window.requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min(0.05, frameMs / 1000);
       lastDraw = now;
 
@@ -116,14 +118,21 @@ export function SteamWisps({ className = '' }: { className?: string }) {
         ctx.drawImage(sprite, w.x - size / 2, w.y - size / 2, size, size);
       }
       ctx.globalAlpha = 1;
+      rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
 
+    // Resume the loop when the tab becomes visible again.
+    const onVis = () => {
+      if (!document.hidden && rafId === 0) rafId = window.requestAnimationFrame(tick);
+    };
+    window.addEventListener('visibilitychange', onVis);
     return () => {
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
       window.removeEventListener('resize', resize);
+      window.removeEventListener('visibilitychange', onVis);
     };
   }, []);
 

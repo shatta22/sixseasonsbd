@@ -39,13 +39,13 @@ export function WhatsAppFloatButton() {
       {open && (
         <div className="glass-panel rounded-2xl p-3.5 w-64 space-y-2 shadow-2xl">
           <div className="flex items-center justify-between border-b border-[#E6C47B]/20 pb-2">
-            <span className="text-xs font-semibold text-[#E6C47B]">
+            <span className="text-xs font-semibold text-[#9A6B1F]">
               WhatsApp Order &amp; Support
             </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-[#FAF5EB]/65 hover:text-[#FAF5EB]"
+              className="text-[#2B050B]/65 hover:text-[#2B050B]"
               aria-label="Close WhatsApp support menu"
             >
               <X className="w-3.5 h-3.5" />
@@ -57,7 +57,7 @@ export function WhatsAppFloatButton() {
               href={buildWhatsAppUrl(num, supportMsg)}
               target="_blank"
               rel="noreferrer"
-              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-400/30 text-xs text-[#FAF5EB] transition"
+              className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-400/30 text-xs text-[#2B050B] transition"
             >
               <div>
                 <p className="font-semibold">

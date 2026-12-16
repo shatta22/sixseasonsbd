@@ -67,6 +67,7 @@ interface AdminOrder {
   payment_status?: string;
   transaction_id?: string;
   partner_status: string;
+  scheduled_for?: string;
   created_at: string;
   items: Array<{
     itemNumber?: number;
@@ -251,6 +252,7 @@ export function AdminPage() {
   useEffect(() => {
     if (!authed || !sessionToken) return;
     const id = window.setInterval(() => {
+      if (document.hidden) return;
       loadDashboard(sessionToken, true).catch(() => {});
     }, 5000);
     return () => window.clearInterval(id);
@@ -296,38 +298,46 @@ export function AdminPage() {
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaveMsg('');
-    await api.adminSaveSettings(password, settingsForm);
-    await refreshConfig();
-    await loadDashboard(password);
-    setSaveMsg('API keys & social links saved to database!');
+    try {
+      await api.adminSaveSettings(password, settingsForm);
+      await refreshConfig();
+      await loadDashboard(password);
+      setSaveMsg('API keys & social links saved to database!');
+    } catch (err) {
+      setSaveMsg(err instanceof Error ? err.message : 'Unable to save settings.');
+    }
   };
 
   const handleUploadPage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!uploadFile) return;
     setUploadMsg('');
-    const fd = new FormData();
-    fd.append('title', uploadTitle || 'Menu Card Page');
-    fd.append('image', uploadFile);
-    await api.adminUploadMenuPage(password, fd);
-    setUploadTitle('');
-    setUploadFile(null);
-    setUploadMsg('Menu image uploaded!');
-    await loadDashboard(password);
+    try {
+      const fd = new FormData();
+      fd.append('title', uploadTitle || 'Menu Card Page');
+      fd.append('image', uploadFile);
+      await api.adminUploadMenuPage(password, fd);
+      setUploadTitle('');
+      setUploadFile(null);
+      setUploadMsg('Menu image uploaded!');
+      await loadDashboard(password);
+    } catch (err) {
+      setUploadMsg(err instanceof Error ? err.message : 'Unable to upload menu image.');
+    }
   };
 
   if (!authed) {
     return (
       <div className="pt-32 pb-20 px-4 max-w-md mx-auto">
         <form onSubmit={handleLogin} className="glass-panel rounded-3xl p-8 space-y-5">
-          <div className="w-12 h-12 rounded-2xl bg-[#E6C47B]/15 border border-[#E6C47B]/30 flex items-center justify-center text-[#E6C47B] mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-[#E6C47B]/15 border border-[#E6C47B]/30 flex items-center justify-center text-[#9A6B1F] mx-auto">
             <Lock className="w-6 h-6" />
           </div>
           <div className="text-center">
-            <h1 className="font-serif text-3xl font-bold text-[#FAF5EB]">
+            <h1 className="font-serif text-3xl font-bold text-[#2B050B]">
               Six Seasons Staff Portal
             </h1>
-            <p className="text-xs text-[#FAF5EB]/65 mt-1">
+            <p className="text-xs text-[#2B050B]/65 mt-1">
               Role-based access for Owner, Cashier &amp; Kitchen teams
             </p>
           </div>
@@ -338,7 +348,7 @@ export function AdminPage() {
             onChange={(e) => setUsername(e.target.value)}
             placeholder="Staff username (e.g. owner)"
             autoComplete="username"
-            className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+            className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
           />
           <input
             type="password"
@@ -347,7 +357,7 @@ export function AdminPage() {
             onChange={(e) => setPasswordInput(e.target.value)}
             placeholder="Enter password"
             autoComplete="current-password"
-            className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+            className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
           />
           {loginError && <p className="text-xs text-red-300">{loginError}</p>}
           <button type="submit" className="w-full py-3 rounded-xl text-sm font-semibold gold-btn">
@@ -366,11 +376,11 @@ export function AdminPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] uppercase tracking-[0.2em] text-[#E6C47B] font-semibold">
+            <span className="text-[11px] uppercase tracking-[0.2em] text-[#9A6B1F] font-semibold">
               Signed in as {staffUser?.username || 'owner'} ({(staffUser?.role || 'owner').toUpperCase()})
             </span>
           </div>
-          <h1 className="font-serif text-4xl font-bold text-[#FAF5EB] mt-1">
+          <h1 className="font-serif text-4xl font-bold text-[#2B050B] mt-1">
             Six Seasons Staff Portal
           </h1>
         </div>
@@ -392,7 +402,7 @@ export function AdminPage() {
                 a.click();
                 URL.revokeObjectURL(url);
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium liquid-glass-btn text-[#E6C47B]"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium liquid-glass-btn text-[#9A6B1F]"
             >
               <Download className="w-3.5 h-3.5" />
               <span>DB Backup</span>
@@ -406,7 +416,7 @@ export function AdminPage() {
             }}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium glass-panel-light hover:border-[#E6C47B]/50"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-[#E6C47B]" />
+            <RefreshCw className="w-3.5 h-3.5 text-[#9A6B1F]" />
             <span>Refresh</span>
           </button>
           <button
@@ -489,7 +499,7 @@ export function AdminPage() {
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition ${
               activeTab === tab.id
                 ? 'gold-btn font-semibold'
-                : 'liquid-glass-btn text-[#FAF5EB]/85'
+                : 'liquid-glass-btn text-[#2B050B]/85'
             }`}
           >
             <span>{tab.label}</span>
@@ -515,7 +525,7 @@ export function AdminPage() {
             </Link>
           </div>
           {data?.orders.length === 0 ? (
-            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#FAF5EB]/65">
+            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#2B050B]/65">
               No online orders placed yet. New orders trigger a live sound &amp; badge here.
             </div>
           ) : (
@@ -537,7 +547,7 @@ export function AdminPage() {
                             New Order
                           </span>
                         )}
-                        <span className="font-mono font-bold text-[#E6C47B] text-base">
+                        <span className="font-mono font-bold text-[#9A6B1F] text-base">
                           {order.order_code}
                         </span>
                         <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#FAF5EB]/10 uppercase">
@@ -551,7 +561,7 @@ export function AdminPage() {
                                 ? 'bg-amber-500/20 text-amber-200 border-amber-400/35'
                                 : order.payment_status === 'refunded'
                                   ? 'bg-sky-500/20 text-sky-200 border-sky-400/35'
-                                  : 'bg-[#FAF5EB]/10 text-[#FAF5EB]/80 border-[#E6C47B]/20'
+                                  : 'bg-[#FAF5EB]/10 text-[#2B050B]/80 border-[#E6C47B]/20'
                           }`}
                         >
                           <CreditCard className="w-3 h-3" />
@@ -559,7 +569,7 @@ export function AdminPage() {
                           {(order.payment_status || 'unpaid').replace('_', ' ').toUpperCase()}
                         </span>
                         {order.transaction_id && (
-                          <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#160408]/80 border border-[#E6C47B]/25 text-[#E6C47B]">
+                          <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-[#9A6B1F]">
                             TrxID: {order.transaction_id}
                           </span>
                         )}
@@ -568,17 +578,22 @@ export function AdminPage() {
                             Coupon: {order.coupon_code} (-Tk. {Number(order.discount_amount || 0).toLocaleString()})
                           </span>
                         )}
+                        {order.scheduled_for && (
+                          <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-[#9A6B1F] border border-[#9A6B1F]/30 font-semibold">
+                            Scheduled: {order.scheduled_for}
+                          </span>
+                        )}
                       </div>
 
-                      <p className="text-base font-semibold text-[#FAF5EB]">
+                      <p className="text-base font-semibold text-[#2B050B]">
                         {order.customer_name} · {order.customer_phone} ·{' '}
-                        <span className="text-[#E6C47B]">
+                        <span className="text-[#9A6B1F]">
                           Tk. {order.total_amount.toLocaleString()}
                         </span>
                       </p>
-                      <p className="text-xs text-[#FAF5EB]/65">{order.delivery_address}</p>
+                      <p className="text-xs text-[#2B050B]/65">{order.delivery_address}</p>
                       {order.notes && (
-                        <p className="text-xs text-[#E6C47B]/90">
+                        <p className="text-xs text-[#9A6B1F]/90">
                           Order Instructions: {order.notes}
                         </p>
                       )}
@@ -602,7 +617,7 @@ export function AdminPage() {
                               className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
                                 active
                                   ? 'bg-gradient-to-r from-[#F2DC9B] to-[#C99A49] text-[#160408] border-transparent'
-                                  : 'bg-[#FAF5EB]/5 border-[#E6C47B]/20 text-[#FAF5EB]/75 hover:border-[#E6C47B]/55'
+                                  : 'bg-[#FAF5EB]/5 border-[#E6C47B]/20 text-[#2B050B]/75 hover:border-[#E6C47B]/55'
                               }`}
                             >
                               {btn.label}
@@ -633,18 +648,18 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => printKitchenKOT(order, config.restaurant)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold liquid-glass-btn text-[#FAF5EB]"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold liquid-glass-btn text-[#2B050B]"
                         >
-                          <Printer className="w-3.5 h-3.5 text-[#E6C47B]" />
+                          <Printer className="w-3.5 h-3.5 text-[#9A6B1F]" />
                           <span>Print KOT</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => printCustomerReceipt80mm(order, config.restaurant)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold liquid-glass-btn text-[#E6C47B]"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold liquid-glass-btn text-[#9A6B1F]"
                         >
-                          <Receipt className="w-3.5 h-3.5 text-[#E6C47B]" />
+                          <Receipt className="w-3.5 h-3.5 text-[#9A6B1F]" />
                           <span>80mm Receipt</span>
                         </button>
                       </div>
@@ -654,13 +669,13 @@ export function AdminPage() {
                   {/* Itemized Breakdown with Per-Item Notes */}
                   <div className="glass-panel-light rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {order.items.map((item, idx) => (
-                      <div key={idx} className="text-xs text-[#FAF5EB]/85">
+                      <div key={idx} className="text-xs text-[#2B050B]/85">
                         <span className="font-semibold">
                           {item.quantity}x {item.name}
                         </span>{' '}
-                        <span className="text-[#FAF5EB]/60">({item.portionLabel})</span>
+                        <span className="text-[#2B050B]/60">({item.portionLabel})</span>
                         {item.note && (
-                          <p className="text-[11px] text-[#E6C47B] italic">Note: {item.note}</p>
+                          <p className="text-[11px] text-[#9A6B1F] italic">Note: {item.note}</p>
                         )}
                       </div>
                     ))}
@@ -683,17 +698,17 @@ export function AdminPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="font-semibold text-[#FAF5EB] text-base">
+                    <span className="font-semibold text-[#2B050B] text-base">
                       {rev.customer_name}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs text-[#E6C47B]">
+                    <span className="inline-flex items-center gap-1 text-xs text-[#9A6B1F]">
                       <Mail className="w-3.5 h-3.5" />
                       {rev.customer_email}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs text-[#E6C47B]">
+                    <span className="inline-flex items-center gap-1 text-xs text-[#9A6B1F]">
                       <Star className="w-3.5 h-3.5 fill-[#E6C47B]" /> {rev.rating}/5
                     </span>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#FAF5EB]/5 border border-[#E6C47B]/20 text-[#FAF5EB]/70">
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#FAF5EB]/5 border border-[#E6C47B]/20 text-[#2B050B]/70">
                       {rev.visit_type}
                     </span>
                     {rev.is_flagged === 1 && (
@@ -703,7 +718,7 @@ export function AdminPage() {
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-[#FAF5EB]/85 italic">&ldquo;{rev.comment}&rdquo;</p>
+                  <p className="text-sm text-[#2B050B]/85 italic">&ldquo;{rev.comment}&rdquo;</p>
                 </div>
 
                 <div className="flex flex-col gap-2 shrink-0 self-start">
@@ -735,7 +750,7 @@ export function AdminPage() {
                   className={`inline-flex items-center justify-center gap-1.5 px-4 min-h-11 rounded-xl text-xs font-semibold border ${
                     rev.is_flagged === 1
                       ? 'bg-amber-500/20 border-amber-400/45 text-amber-200'
-                      : 'bg-[#FAF5EB]/5 border-[#E6C47B]/25 text-[#FAF5EB]/75 hover:border-amber-400/50'
+                      : 'bg-[#FAF5EB]/5 border-[#E6C47B]/25 text-[#2B050B]/75 hover:border-amber-400/50'
                   }`}
                 >
                   <Flag className="w-3.5 h-3.5" aria-hidden="true" />
@@ -752,7 +767,7 @@ export function AdminPage() {
                     onClick={() =>
                       setReplyDrafts((d) => ({ ...d, [rev.id]: tpl }))
                     }
-                    className="min-h-11 px-3 rounded-xl text-[11px] font-semibold liquid-glass-btn text-[#E6C47B]"
+                    className="min-h-11 px-3 rounded-xl text-[11px] font-semibold liquid-glass-btn text-[#9A6B1F]"
                   >
                     Template {i + 1}
                   </button>
@@ -760,7 +775,7 @@ export function AdminPage() {
               </div>
               <div className="flex flex-col sm:flex-row gap-2 pt-1">
                 <div className="relative flex-1">
-                  <MessageSquareReply className="w-4 h-4 text-[#E6C47B] absolute left-3.5 top-3" />
+                  <MessageSquareReply className="w-4 h-4 text-[#9A6B1F] absolute left-3.5 top-3" />
                   <input
                     type="text"
                     value={replyDrafts[rev.id] ?? ''}
@@ -768,7 +783,7 @@ export function AdminPage() {
                       setReplyDrafts((d) => ({ ...d, [rev.id]: e.target.value }))
                     }
                     placeholder="Write official Six Seasons reply to show publicly..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
                   />
                 </div>
                 <button
@@ -803,36 +818,36 @@ export function AdminPage() {
             className="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-4"
           >
             <div className="flex items-center gap-2 border-b border-[#E6C47B]/20 pb-3">
-              <Tag className="w-5 h-5 text-[#E6C47B]" />
-              <h2 className="font-serif text-2xl font-bold text-[#FAF5EB]">Add Coupon</h2>
+              <Tag className="w-5 h-5 text-[#9A6B1F]" />
+              <h2 className="font-serif text-2xl font-bold text-[#2B050B]">Add Coupon</h2>
             </div>
 
             <div>
-              <label className="block text-xs text-[#FAF5EB]/70 mb-1">Promo Code *</label>
+              <label className="block text-xs text-[#2B050B]/70 mb-1">Promo Code *</label>
               <input
                 required
                 type="text"
                 value={cCode}
                 onChange={(e) => setCCode(e.target.value.toUpperCase())}
                 placeholder="e.g. DHAKA20 or SAVE200"
-                className="w-full px-4 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] uppercase"
+                className="w-full px-4 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] uppercase"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-[#FAF5EB]/70 mb-1">Discount Type</label>
+                <label className="block text-xs text-[#2B050B]/70 mb-1">Discount Type</label>
                 <select
                   value={cType}
                   onChange={(e) => setCType(e.target.value as 'percent' | 'fixed')}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B]"
                 >
                   <option value="percent">Percentage (%)</option>
                   <option value="fixed">Fixed Amount (Tk.)</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-[#FAF5EB]/70 mb-1">
+                <label className="block text-xs text-[#2B050B]/70 mb-1">
                   Value ({cType === 'percent' ? '%' : 'Tk.'}) *
                 </label>
                 <input
@@ -842,34 +857,34 @@ export function AdminPage() {
                   max={cType === 'percent' ? 100 : 10000}
                   value={cValue}
                   onChange={(e) => setCValue(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-[#FAF5EB]/70 mb-1">Min Order (Tk.)</label>
+                <label className="block text-xs text-[#2B050B]/70 mb-1">Min Order (Tk.)</label>
                 <input
                   type="number"
                   min={0}
                   value={cMinOrder}
                   onChange={(e) => setCMinOrder(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B]"
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#FAF5EB]/70 mb-1">Expiry Date</label>
+                <label className="block text-xs text-[#2B050B]/70 mb-1">Expiry Date</label>
                 <input
                   type="date"
                   value={cExpiry}
                   onChange={(e) => setCExpiry(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B]"
                 />
               </div>
             </div>
 
-            <label className="flex items-center gap-2.5 text-sm text-[#FAF5EB]/85 cursor-pointer pt-1">
+            <label className="flex items-center gap-2.5 text-sm text-[#2B050B]/85 cursor-pointer pt-1">
               <input
                 type="checkbox"
                 checked={cActive}
@@ -904,20 +919,20 @@ export function AdminPage() {
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2.5">
-                    <span className="font-mono text-lg font-bold text-[#E6C47B]">
+                    <span className="font-mono text-lg font-bold text-[#9A6B1F]">
                       {cp.code}
                     </span>
                     <span
                       className={`text-[11px] px-2.5 py-0.5 rounded-full border ${
                         cp.is_active === 1
                           ? 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300'
-                          : 'bg-[#FAF5EB]/5 border-[#FAF5EB]/20 text-[#FAF5EB]/55'
+                          : 'bg-[#FAF5EB]/5 border-[#2B050B]/20 text-[#2B050B]/55'
                       }`}
                     >
                       {cp.is_active === 1 ? 'Active' : 'Inactive'}
                     </span>
                   </div>
-                  <p className="text-sm text-[#FAF5EB]/80">
+                  <p className="text-sm text-[#2B050B]/80">
                     {cp.discount_type === 'percent'
                       ? `${cp.discount_value}% Off`
                       : `Tk. ${cp.discount_value} Off`}{' '}
@@ -1021,7 +1036,7 @@ export function AdminPage() {
       {activeTab === 'reservations' && (
         <div className="space-y-3">
           {data?.reservations.length === 0 ? (
-            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#FAF5EB]/65">
+            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#2B050B]/65">
               No table reservations yet.
             </div>
           ) : (
@@ -1031,11 +1046,11 @@ export function AdminPage() {
                 className="glass-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div>
-                  <p className="font-mono text-xs text-[#E6C47B]">{res.booking_code}</p>
-                  <p className="text-base font-semibold text-[#FAF5EB]">
+                  <p className="font-mono text-xs text-[#9A6B1F]">{res.booking_code}</p>
+                  <p className="text-base font-semibold text-[#2B050B]">
                     {res.customer_name} ({res.guests} guests) — {res.customer_phone}
                   </p>
-                  <p className="text-xs text-[#FAF5EB]/70">
+                  <p className="text-xs text-[#2B050B]/70">
                     {res.reservation_date} at {res.reservation_time} · {res.seating_preference} ·{' '}
                     {res.occasion}
                   </p>
@@ -1046,7 +1061,7 @@ export function AdminPage() {
                     await api.adminUpdateReservationStatus(password, res.id, e.target.value);
                     await loadDashboard(password);
                   }}
-                  className="px-3 py-2 rounded-xl bg-[#160408] border border-[#E6C47B]/30 text-xs text-[#E6C47B]"
+                  className="px-3 py-2 rounded-xl bg-[#F7F0E3] border border-[#E6C47B]/30 text-xs text-[#9A6B1F]"
                 >
                   {['confirmed', 'seated', 'completed', 'cancelled'].map((s) => (
                     <option key={s} value={s}>
@@ -1064,21 +1079,21 @@ export function AdminPage() {
       {activeTab === 'messages' && (
         <div className="space-y-3">
           {data?.messages.length === 0 ? (
-            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#FAF5EB]/65">
+            <div className="glass-panel rounded-3xl p-10 text-center text-sm text-[#2B050B]/65">
               No contact inquiries yet.
             </div>
           ) : (
             data?.messages.map((m) => (
               <div key={m.id} className="glass-panel rounded-2xl p-5 space-y-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-semibold text-[#FAF5EB]">
-                    {m.name} · <span className="text-[#E6C47B]">{m.email}</span>
+                  <p className="font-semibold text-[#2B050B]">
+                    {m.name} · <span className="text-[#9A6B1F]">{m.email}</span>
                   </p>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#E6C47B]/15 text-[#E6C47B]">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#E6C47B]/15 text-[#9A6B1F]">
                     {m.subject}
                   </span>
                 </div>
-                <p className="text-sm text-[#FAF5EB]/80">{m.message}</p>
+                <p className="text-sm text-[#2B050B]/80">{m.message}</p>
               </div>
             ))
           )}
@@ -1089,12 +1104,12 @@ export function AdminPage() {
       {activeTab === 'integrations' && (
         <form onSubmit={handleSaveSettings} className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
           <div className="flex items-center gap-2 border-b border-[#E6C47B]/20 pb-4">
-            <KeyRound className="w-5 h-5 text-[#E6C47B]" />
+            <KeyRound className="w-5 h-5 text-[#9A6B1F]" />
             <div>
-              <h2 className="font-serif text-2xl font-bold text-[#FAF5EB]">
+              <h2 className="font-serif text-2xl font-bold text-[#2B050B]">
                 Foodpanda, Pathao Food &amp; Social Media Keys
               </h2>
-              <p className="text-xs text-[#FAF5EB]/65">
+              <p className="text-xs text-[#2B050B]/65">
                 Paste your API keys and page links here anytime (or in <code>.env</code>) — changes take effect immediately.
               </p>
             </div>
@@ -1102,7 +1117,7 @@ export function AdminPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="glass-panel-light rounded-2xl p-5 space-y-3">
-              <h3 className="font-semibold text-[#E6C47B] flex items-center gap-2">
+              <h3 className="font-semibold text-[#9A6B1F] flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4" />
                 Foodpanda API Settings
               </h3>
@@ -1113,7 +1128,7 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, foodpanda_api_key: e.target.value }))
                 }
                 placeholder="FOODPANDA_API_KEY"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
               <input
                 type="text"
@@ -1122,7 +1137,7 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, foodpanda_store_id: e.target.value }))
                 }
                 placeholder="FOODPANDA_STORE_ID"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
               <input
                 type="url"
@@ -1131,12 +1146,12 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, foodpanda_store_url: e.target.value }))
                 }
                 placeholder="Public Foodpanda Restaurant URL (optional)"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
             </div>
 
             <div className="glass-panel-light rounded-2xl p-5 space-y-3">
-              <h3 className="font-semibold text-[#E6C47B] flex items-center gap-2">
+              <h3 className="font-semibold text-[#9A6B1F] flex items-center gap-2">
                 <Package className="w-4 h-4" />
                 Pathao Food API Settings
               </h3>
@@ -1147,7 +1162,7 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, pathao_client_id: e.target.value }))
                 }
                 placeholder="PATHAO_CLIENT_ID"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
               <input
                 type="text"
@@ -1156,7 +1171,7 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, pathao_client_secret: e.target.value }))
                 }
                 placeholder="PATHAO_CLIENT_SECRET"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
               <input
                 type="text"
@@ -1165,7 +1180,7 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, pathao_store_id: e.target.value }))
                 }
                 placeholder="PATHAO_STORE_ID"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
             </div>
           </div>
@@ -1173,11 +1188,11 @@ export function AdminPage() {
           {/* SSLCommerz & Mobile Banking Payment Gateway Settings */}
           <div className="glass-panel-light rounded-2xl p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold text-[#E6C47B] flex items-center gap-2">
+              <h3 className="font-semibold text-[#9A6B1F] flex items-center gap-2">
                 <CreditCard className="w-4 h-4" />
                 SSLCommerz Payment Gateway &amp; Mobile Banking
               </h3>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-[#FAF5EB]/85">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#2B050B]/85">
                 <label className="inline-flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -1231,7 +1246,7 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, sslcommerz_store_id: e.target.value }))
                 }
                 placeholder="SSLCOMMERZ_STORE_ID (paste Store ID when ready)"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
               <input
                 type="password"
@@ -1240,7 +1255,7 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, sslcommerz_store_password: e.target.value }))
                 }
                 placeholder="SSLCOMMERZ_STORE_PASSWORD"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
               <input
                 type="text"
@@ -1249,7 +1264,7 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, bkash_manual_number: e.target.value }))
                 }
                 placeholder="Optional bKash Send-Money Merchant/Personal Number"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
               <input
                 type="text"
@@ -1258,14 +1273,212 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, nagad_manual_number: e.target.value }))
                 }
                 placeholder="Optional Nagad Send-Money Number"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
             </div>
           </div>
 
+          {/* Automated Customer SMS/WhatsApp & Chef Kitchen Webhooks */}
+          <div className="glass-panel-light rounded-2xl p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-semibold text-[#9A6B1F] flex items-center gap-2">
+                  <BellRing className="w-4 h-4" />
+                  Automated Customer SMS/WhatsApp &amp; Chef Kitchen Alerts
+                </h3>
+                <p className="text-[11px] text-[#2B050B]/65 mt-0.5">
+                  Paste your Make / n8n / Zapier / WhatsApp Cloud / Telegram / SSLWireless webhook URLs. Whenever a new order arrives, the chef gets an instant ticket automatically without checking Admin.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  setSaveMsg('');
+                  try {
+                    await api.adminTestWebhook(password);
+                    setSaveMsg('Test order & chef webhook ping dispatched!');
+                  } catch (err) {
+                    setSaveMsg(err instanceof Error ? err.message : 'Webhook test failed.');
+                  }
+                }}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold liquid-glass-btn text-[#9A6B1F]"
+              >
+                Send Test Webhook
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs text-[#2B050B]/70 mb-1">
+                  Chef Kitchen Auto-Notify Webhook URL (Telegram / WhatsApp / Slack / n8n)
+                </label>
+                <input
+                  type="url"
+                  value={settingsForm.chef_webhook_url || ''}
+                  onChange={(e) =>
+                    setSettingsForm((s) => ({ ...s, chef_webhook_url: e.target.value }))
+                  }
+                  placeholder="https://hook.eu1.make.com/..."
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#2B050B]/70 mb-1">
+                  Customer Order SMS / WhatsApp Webhook URL
+                </label>
+                <input
+                  type="url"
+                  value={settingsForm.order_webhook_url || ''}
+                  onChange={(e) =>
+                    setSettingsForm((s) => ({ ...s, order_webhook_url: e.target.value }))
+                  }
+                  placeholder="https://api.your-sms-or-whatsapp-bridge.com/send"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#2B050B]/70 mb-1">
+                  Optional SMS / Webhook API Key (sent as X-API-Key header)
+                </label>
+                <input
+                  type="password"
+                  value={settingsForm.sms_api_key || ''}
+                  onChange={(e) =>
+                    setSettingsForm((s) => ({ ...s, sms_api_key: e.target.value }))
+                  }
+                  placeholder="Optional X-API-Key token"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Google Sheets & Excel Daily Auto-Sync */}
+          <div className="glass-panel-light rounded-2xl p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-semibold text-[#9A6B1F] flex items-center gap-2">
+                  <Download className="w-4 h-4" />
+                  Google Sheets &amp; Excel Daily Auto-Sync (11:10 PM BD)
+                </h3>
+                <p className="text-[11px] text-[#2B050B]/65 mt-0.5">
+                  Automatically appends your daily Sales, 5% VAT, Payment &amp; Top Dish totals to a Google Sheet or Excel Online every night after closing (plus optional live row per order).
+                </p>
+                {settingsForm.sheets_last_sync_status && (
+                  <p className="text-[11px] font-mono text-[#9A6B1F] mt-1">
+                    Last Sync ({settingsForm.sheets_last_synced_date || '—'}):{' '}
+                    {settingsForm.sheets_last_sync_status}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  setSaveMsg('');
+                  try {
+                    const res = await api.adminSyncSheets(password);
+                    setSaveMsg(`Daily summary for ${res.date} synced to Google Sheets / Excel!`);
+                    await loadDashboard(password);
+                  } catch (err) {
+                    setSaveMsg(err instanceof Error ? err.message : 'Sheets sync failed.');
+                  }
+                }}
+                className="px-3.5 py-2 rounded-xl text-xs font-semibold gold-btn"
+              >
+                Sync Today Now
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs text-[#2B050B]/70 mb-1">
+                  Google Apps Script Web App URL (or Make / Power Automate Excel URL)
+                </label>
+                <input
+                  type="url"
+                  value={settingsForm.sheets_webhook_url || ''}
+                  onChange={(e) =>
+                    setSettingsForm((s) => ({ ...s, sheets_webhook_url: e.target.value }))
+                  }
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[#2B050B]/70 mb-1">
+                  Optional Sync Secret (sent as X-Sheets-Secret header)
+                </label>
+                <input
+                  type="password"
+                  value={settingsForm.sheets_secret || ''}
+                  onChange={(e) =>
+                    setSettingsForm((s) => ({ ...s, sheets_secret: e.target.value }))
+                  }
+                  placeholder="Optional shared secret"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-5 text-xs text-[#2B050B]/85">
+              <label className="inline-flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={settingsForm.sheets_auto_sync !== '0'}
+                  onChange={(e) =>
+                    setSettingsForm((s) => ({
+                      ...s,
+                      sheets_auto_sync: e.target.checked ? '1' : '0',
+                    }))
+                  }
+                  className="accent-[#E6C47B] w-4 h-4"
+                />
+                <span>Enable Everyday Auto-Sync (11:10 PM Dhaka)</span>
+              </label>
+              <label className="inline-flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={settingsForm.sheets_sync_each_order === '1'}
+                  onChange={(e) =>
+                    setSettingsForm((s) => ({
+                      ...s,
+                      sheets_sync_each_order: e.target.checked ? '1' : '0',
+                    }))
+                  }
+                  className="accent-[#E6C47B] w-4 h-4"
+                />
+                <span>Also append each individual order live</span>
+              </label>
+            </div>
+
+            <details className="rounded-xl bg-[#EFE4D0]/70 border border-[#9A6B1F]/20 p-3 text-xs">
+              <summary className="cursor-pointer font-semibold text-[#9A6B1F]">
+                60-Second Free Setup: Copy Google Apps Script for your Google Sheet
+              </summary>
+              <p className="text-[11px] text-[#2B050B]/75 mt-2 mb-2">
+                In your Google Sheet, open <strong>Extensions → Apps Script</strong>, paste this code, click <strong>Deploy → New deployment → Web app (Anyone can access)</strong>, and paste the URL above:
+              </p>
+              <pre className="overflow-x-auto p-3 rounded-lg bg-[#2B050B] text-[#FBF6EC] text-[10px] leading-relaxed select-all">{`function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var data = JSON.parse(e.postData.contents);
+  if (data.mode === 'order_row') {
+    var os = ss.getSheetByName('Orders') || ss.insertSheet('Orders');
+    if (os.getLastRow() === 0) os.appendRow(['Order Code','Customer','Phone','Type','Channel','Scheduled','Total','Payment','Created At']);
+    var o = data.order;
+    os.appendRow([o.orderCode,o.customerName,o.customerPhone,o.orderType,o.channel,o.scheduledFor||'ASAP',o.totalAmount,o.paymentMethod,o.createdAt]);
+  } else if (data.summary) {
+    var ds = ss.getSheetByName('Daily Summary') || ss.insertSheet('Daily Summary');
+    if (ds.getLastRow() === 0) ds.appendRow(['Date','Total Orders','Completed','Cancelled','Gross','Discount','VAT 5%','Grand Total','Paid','Unpaid','Cash','SSLCommerz','bKash','Nagad','Top Dish']);
+    var s = data.summary;
+    ds.appendRow([s.date,s.totalOrders,s.completedOrders,s.cancelledOrders,s.grossSubtotal,s.totalDiscount,s.vatTotal,s.grandTotal,s.paidAmount,s.unpaidAmount,s.cashTotal,s.sslcommerzTotal,s.bkashTotal,s.nagadTotal,s.topDish]);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
+}`}</pre>
+            </details>
+          </div>
+
           <div className="glass-panel-light rounded-2xl p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-[#FAF5EB]/70 mb-1">
+              <label className="block text-xs text-[#2B050B]/70 mb-1">
                 Primary WhatsApp Order Number (e.g. +8801348285961)
               </label>
               <input
@@ -1275,11 +1488,11 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, whatsapp_number: e.target.value }))
                 }
                 placeholder="+8801348285961"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
             </div>
             <div>
-              <label className="block text-xs text-[#FAF5EB]/70 mb-1">
+              <label className="block text-xs text-[#2B050B]/70 mb-1">
                 WhatsApp Support Numbers (comma-separated to add multiple lines)
               </label>
               <input
@@ -1289,11 +1502,11 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, whatsapp_support_numbers: e.target.value }))
                 }
                 placeholder="+8801348285961, +8801711464311"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
             </div>
             <div>
-              <label className="block text-xs text-[#FAF5EB]/70 mb-1">
+              <label className="block text-xs text-[#2B050B]/70 mb-1">
                 Facebook Page URL (activates Facebook link box)
               </label>
               <input
@@ -1303,11 +1516,11 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, facebook_url: e.target.value }))
                 }
                 placeholder="https://facebook.com/sixseasonsrestaurant"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
             </div>
             <div>
-              <label className="block text-xs text-[#FAF5EB]/70 mb-1">
+              <label className="block text-xs text-[#2B050B]/70 mb-1">
                 Instagram Page URL (activates Instagram link box)
               </label>
               <input
@@ -1317,7 +1530,7 @@ export function AdminPage() {
                   setSettingsForm((s) => ({ ...s, instagram_url: e.target.value }))
                 }
                 placeholder="https://instagram.com/sixseasonsrestaurant"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-xs text-[#FAF5EB]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-xs text-[#2B050B]"
               />
             </div>
           </div>
@@ -1339,7 +1552,7 @@ export function AdminPage() {
       {activeTab === 'menuPages' && (
         <div className="space-y-6">
           <form onSubmit={handleUploadPage} className="glass-panel rounded-3xl p-6 space-y-4">
-            <h2 className="font-serif text-2xl font-bold text-[#E6C47B] flex items-center gap-2">
+            <h2 className="font-serif text-2xl font-bold text-[#9A6B1F] flex items-center gap-2">
               <Upload className="w-5 h-5" />
               Upload Additional Menu Picture
             </h2>
@@ -1349,13 +1562,13 @@ export function AdminPage() {
                 value={uploadTitle}
                 onChange={(e) => setUploadTitle(e.target.value)}
                 placeholder="Page title (e.g. Ramadan Special Menu)"
-                className="px-4 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+                className="px-4 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B]"
               />
               <input
                 type="file"
                 accept="image/*"
                 onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
-                className="text-xs text-[#FAF5EB]/80"
+                className="text-xs text-[#2B050B]/80"
               />
               <button type="submit" className="px-5 py-2.5 rounded-xl text-sm font-semibold gold-btn">
                 Upload Menu Image
@@ -1373,7 +1586,7 @@ export function AdminPage() {
                   className="w-full h-44 object-cover rounded-xl"
                 />
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-medium text-[#FAF5EB] truncate">{p.title}</p>
+                  <p className="text-xs font-medium text-[#2B050B] truncate">{p.title}</p>
                   <button
                     type="button"
                     onClick={async () => {
@@ -1417,8 +1630,8 @@ export function AdminPage() {
             className="lg:col-span-5 glass-panel rounded-3xl p-6 space-y-4"
           >
             <div className="flex items-center gap-2 border-b border-[#E6C47B]/20 pb-3">
-              <ShieldCheck className="w-5 h-5 text-[#E6C47B]" />
-              <h2 className="font-serif text-2xl font-bold text-[#FAF5EB]">Add Staff Account</h2>
+              <ShieldCheck className="w-5 h-5 text-[#9A6B1F]" />
+              <h2 className="font-serif text-2xl font-bold text-[#2B050B]">Add Staff Account</h2>
             </div>
 
             <input
@@ -1427,7 +1640,7 @@ export function AdminPage() {
               value={newStaffUser}
               onChange={(e) => setNewStaffUser(e.target.value)}
               placeholder="Username (e.g. kitchen1, cashier1)"
-              className="w-full px-4 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B]"
             />
             <input
               required
@@ -1436,12 +1649,12 @@ export function AdminPage() {
               value={newStaffPass}
               onChange={(e) => setNewStaffPass(e.target.value)}
               placeholder="Password (min 8 chars)"
-              className="w-full px-4 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B]"
             />
             <select
               value={newStaffRole}
               onChange={(e) => setNewStaffRole(e.target.value as 'kitchen' | 'cashier' | 'owner')}
-              className="w-full px-4 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+              className="w-full px-4 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B]"
             >
               <option value="kitchen">Kitchen (Orders status &amp; KOT only)</option>
               <option value="cashier">Cashier (Orders, Payments, Receipts &amp; Reports)</option>
@@ -1473,7 +1686,7 @@ export function AdminPage() {
               }}
               className="glass-panel rounded-3xl p-6 space-y-3"
             >
-              <h3 className="font-serif text-xl font-bold text-[#E6C47B]">
+              <h3 className="font-serif text-xl font-bold text-[#9A6B1F]">
                 Change My Password ({staffUser?.username})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1483,7 +1696,7 @@ export function AdminPage() {
                   value={curPw}
                   onChange={(e) => setCurPw(e.target.value)}
                   placeholder="Current password"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B]"
                 />
                 <input
                   required
@@ -1492,7 +1705,7 @@ export function AdminPage() {
                   value={nextPw}
                   onChange={(e) => setNextPw(e.target.value)}
                   placeholder="New password (min 8 chars)"
-                  className="w-full px-4 py-2.5 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB]"
+                  className="w-full px-4 py-2.5 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B]"
                 />
               </div>
               {pwErr && <p className="text-xs text-red-300">{pwErr}</p>}
@@ -1508,8 +1721,8 @@ export function AdminPage() {
                 className="glass-panel rounded-2xl p-5 flex items-center justify-between gap-4"
               >
                 <div>
-                  <p className="font-semibold text-[#FAF5EB]">{u.username}</p>
-                  <p className="text-xs text-[#E6C47B] uppercase tracking-wider">{u.role}</p>
+                  <p className="font-semibold text-[#2B050B]">{u.username}</p>
+                  <p className="text-xs text-[#9A6B1F] uppercase tracking-wider">{u.role}</p>
                 </div>
                 {u.id !== staffUser.id && (
                   <button

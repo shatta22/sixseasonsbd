@@ -94,7 +94,7 @@ function getPaymentBadge(status?: string) {
     default:
       return {
         label: 'Pay on Delivery / Counter',
-        cls: 'bg-[#FAF5EB]/10 text-[#FAF5EB]/80 border-[#E6C47B]/20',
+        cls: 'bg-[#FAF5EB]/10 text-[#2B050B]/80 border-[#E6C47B]/20',
       };
   }
 }
@@ -135,7 +135,10 @@ export function OrderTrackerCard({
 
   useEffect(() => {
     fetchOrder();
-    const timer = window.setInterval(fetchOrder, 4000);
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      void fetchOrder();
+    }, 4000);
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderCode]);
@@ -153,7 +156,7 @@ export function OrderTrackerCard({
 
   if (loading) {
     return (
-      <div className="glass-panel rounded-3xl p-8 text-center text-sm text-[#FAF5EB]/70">
+      <div className="glass-panel rounded-3xl p-8 text-center text-sm text-[#2B050B]/70">
         Loading live status for {orderCode}...
       </div>
     );
@@ -199,15 +202,15 @@ export function OrderTrackerCard({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E6C47B]/20 pb-5">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs uppercase tracking-[0.22em] text-[#E6C47B] font-semibold">
+            <span className="text-xs uppercase tracking-[0.22em] text-[#9A6B1F] font-semibold">
               Live Order Tracker
             </span>
           </div>
-          <h3 className="font-serif text-3xl font-bold text-[#FAF5EB] mt-1">
+          <h3 className="font-serif text-3xl font-bold text-[#2B050B] mt-1">
             Order {order.order_code}
           </h3>
           <div className="flex flex-wrap items-center gap-2 mt-1.5">
-            <span className="text-xs text-[#FAF5EB]/65">
+            <span className="text-xs text-[#2B050B]/65">
               {order.customer_name} · {order.channel.toUpperCase()} · Synced{' '}
               {lastSynced || 'just now'}
             </span>
@@ -218,7 +221,7 @@ export function OrderTrackerCard({
               {formatPaymentMethod(order.payment_method)} · {payBadge.label}
             </span>
             {order.transaction_id && (
-              <span className="text-[11px] font-mono text-[#E6C47B]">
+              <span className="text-[11px] font-mono text-[#9A6B1F]">
                 TrxID: {order.transaction_id}
               </span>
             )}
@@ -230,7 +233,7 @@ export function OrderTrackerCard({
           onClick={fetchOrder}
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold glass-panel-light hover:border-[#E6C47B]/60 self-start"
         >
-          <RefreshCw className="w-3.5 h-3.5 text-[#E6C47B]" />
+          <RefreshCw className="w-3.5 h-3.5 text-[#9A6B1F]" />
           <span>Refresh Live Status</span>
         </button>
       </div>
@@ -313,15 +316,15 @@ export function OrderTrackerCard({
                         ? 'bg-[#E6C47B] text-[#160408]'
                         : done
                           ? 'bg-emerald-500/25 text-emerald-300'
-                          : 'bg-[#FAF5EB]/10 text-[#FAF5EB]/60'
+                          : 'bg-[#FAF5EB]/10 text-[#2B050B]/60'
                     }`}
                   >
                     {done ? <CheckCircle2 className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
                   </div>
-                  <span className="text-[11px] font-mono text-[#E6C47B]">0{idx + 1}</span>
+                  <span className="text-[11px] font-mono text-[#9A6B1F]">0{idx + 1}</span>
                 </div>
-                <p className="text-sm font-bold text-[#FAF5EB]">{stage.label}</p>
-                <p className="text-[11px] text-[#FAF5EB]/65 mt-0.5">{stage.desc}</p>
+                <p className="text-sm font-bold text-[#2B050B]">{stage.label}</p>
+                <p className="text-[11px] text-[#2B050B]/65 mt-0.5">{stage.desc}</p>
               </div>
             );
           })}
@@ -331,34 +334,34 @@ export function OrderTrackerCard({
 
       {/* Order Breakdown */}
       <div className="glass-panel-light rounded-2xl p-4 space-y-2.5 text-sm">
-        <p className="text-xs uppercase tracking-wider text-[#E6C47B] font-semibold">
+        <p className="text-xs uppercase tracking-wider text-[#9A6B1F] font-semibold">
           Items &amp; Summary
         </p>
         <div className="space-y-1.5">
           {order.items?.map((item, idx) => (
             <div key={idx} className="flex justify-between gap-2 text-xs sm:text-sm">
               <div>
-                <span className="text-[#FAF5EB] font-medium">
+                <span className="text-[#2B050B] font-medium">
                   {item.quantity}x {item.name} ({item.portionLabel})
                 </span>
                 {item.note && (
-                  <p className="text-[11px] text-[#E6C47B]/85 italic">Note: {item.note}</p>
+                  <p className="text-[11px] text-[#9A6B1F]/85 italic">Note: {item.note}</p>
                 )}
               </div>
-              <span className="text-[#E6C47B] shrink-0">
+              <span className="text-[#9A6B1F] shrink-0">
                 Tk. {Number(item.lineTotal).toLocaleString()}
               </span>
             </div>
           ))}
         </div>
-        <div className="pt-2 border-t border-[#E6C47B]/15 flex flex-wrap justify-between gap-2 text-xs text-[#FAF5EB]/75">
+        <div className="pt-2 border-t border-[#E6C47B]/15 flex flex-wrap justify-between gap-2 text-xs text-[#2B050B]/75">
           <span>
             {order.coupon_code
               ? `Coupon ${order.coupon_code}: -Tk. ${Number(order.discount_amount || 0).toLocaleString()} · `
               : ''}
             VAT (5%): Tk. {Number(order.vat_amount).toLocaleString()}
           </span>
-          <span className="text-sm font-bold text-[#E6C47B]">
+          <span className="text-sm font-bold text-[#9A6B1F]">
             Total: Tk. {Number(order.total_amount).toLocaleString()}
           </span>
         </div>

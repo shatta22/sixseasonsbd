@@ -65,23 +65,33 @@ export function HeroCulinaryStage3D({
     setGarnishPhase('implode');
     setSpinDeg((d) => d + 180);
 
-    window.setTimeout(() => {
+    const t1 = window.setTimeout(() => {
       setDisplayedIndex(idx);
       setSpinDeg((d) => d + 180);
       setGarnishPhase('explode');
     }, 280);
-
-    window.setTimeout(() => {
+    const t2 = window.setTimeout(() => {
       setGarnishPhase('idle');
       setIsSwitching(false);
     }, 760);
+
+    timeoutRefs.current.push(t1, t2);
   };
+
+  useEffect(() => {
+    const refs = timeoutRefs.current;
+    return () => {
+      refs.forEach((id) => window.clearTimeout(id));
+      refs.length = 0;
+    };
+  }, []);
 
   const finePointerRef = useRef(
     typeof window !== 'undefined' &&
       window.matchMedia('(hover: hover) and (pointer: fine)').matches
   );
   const rectCacheRef = useRef<{ rect: DOMRect; at: number } | null>(null);
+  const timeoutRefs = useRef<Array<number>>([]);
   const repelAtRef = useRef(0);
   const repelPointRef = useRef({ x: -999, y: -999 });
 
@@ -157,14 +167,14 @@ export function HeroCulinaryStage3D({
       {/* Interactive Dish Header */}
       <div className="relative z-20 flex items-center justify-between gap-3 border-b border-[#E6C47B]/20 pb-3.5">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[#E6C47B] font-semibold">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[#9A6B1F] font-semibold">
             {displayedDish.cuisine}
           </p>
-          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#FAF5EB]">
+          <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#2B050B]">
             {t(displayedDish.title, displayedDish.bnTitle)}
           </h2>
         </div>
-        <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#E6C47B]/15 text-[#E6C47B] border border-[#E6C47B]/35 shrink-0">
+        <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#E6C47B]/15 text-[#9A6B1F] border border-[#E6C47B]/35 shrink-0">
           Tk. {displayedDish.price.toLocaleString()}
         </span>
       </div>
@@ -244,7 +254,7 @@ export function HeroCulinaryStage3D({
         </motion.div>
       </div>
 
-      <p className="relative z-20 text-xs text-[#FAF5EB]/75 text-center max-w-md mx-auto mb-4 min-h-[2.2rem]">
+      <p className="relative z-20 text-xs text-[#2B050B]/75 text-center max-w-md mx-auto mb-4 min-h-[2.2rem]">
         {displayedDish.tagline}
       </p>
 
@@ -266,10 +276,10 @@ export function HeroCulinaryStage3D({
               <div className="w-10 h-10 mx-auto mb-1 transition-transform duration-200 ease-out group-hover:-translate-y-1 group-hover:scale-105">
                 <DishIllustrationSvg id={dish.id} />
               </div>
-              <p className="text-[10px] font-semibold text-[#FAF5EB] truncate">
+              <p className="text-[10px] font-semibold text-[#2B050B] truncate">
                 {dish.title.split(' ')[0]}
               </p>
-              <p className="text-[9px] text-[#E6C47B]">৳{dish.price}</p>
+              <p className="text-[9px] text-[#9A6B1F]">৳{dish.price}</p>
             </button>
           );
         })}
@@ -279,16 +289,16 @@ export function HeroCulinaryStage3D({
       <div className="relative z-20 flex items-center justify-between gap-2 pt-3 border-t border-[#E6C47B]/15">
         <Link
           to={`/menu?q=${encodeURIComponent(displayedDish.menuSearch)}`}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E6C47B] hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A6B1F] hover:underline"
         >
           <UtensilsCrossed className="w-3.5 h-3.5" />
           <span>{t('Order This Dish', 'এই খাবারটি অর্ডার করুন')}</span>
         </Link>
         <Link
           to="/reservations"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FAF5EB]/85 hover:text-[#E6C47B]"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2B050B]/85 hover:text-[#9A6B1F]"
         >
-          <CalendarCheck className="w-3.5 h-3.5 text-[#E6C47B]" />
+          <CalendarCheck className="w-3.5 h-3.5 text-[#9A6B1F]" />
           <span>{t('Reserve Table', 'টেবিল বুকিং')}</span>
         </Link>
       </div>

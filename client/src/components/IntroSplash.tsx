@@ -149,7 +149,7 @@ export function IntroSplash() {
                 ))}
               </p>
               {config.restaurant.bengaliName && (
-                <p className="splash-sub font-bn text-sm text-[#E6C47B]/85">
+                <p className="splash-sub font-bn text-sm text-[#9A6B1F]/85">
                   {config.restaurant.bengaliName}
                 </p>
               )}

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api } from '../api';
 import type { PublicConfig } from '../types';
+import { pageTitleFor } from '../utils/pageTitles';
 
 const FALLBACK_CONFIG: PublicConfig = {
   restaurant: {
@@ -51,11 +52,11 @@ const FALLBACK_CONFIG: PublicConfig = {
     ogImageUrl: '/media/gallery/099A9280.jpg',
   },
   theme: {
-    bgPrimary: '#440b17',
-    bgDeep: '#130206',
-    goldPrimary: '#e6c47b',
-    goldSecondary: '#c99a49',
-    textIvory: '#faf5eb',
+    bgPrimary: '#F7F0E3',
+    bgDeep: '#FBF6EC',
+    goldPrimary: '#B08233',
+    goldSecondary: '#9A6B1F',
+    textIvory: '#2B050B',
   },
   socials: {
     facebookUrl: '',
@@ -110,7 +111,7 @@ function applyThemeToDocument(cfg: PublicConfig) {
     cfg.seo?.title ||
     (cfg.restaurant.name ? `${cfg.restaurant.name} | ${cfg.restaurant.tagline}` : '');
   if (pageTitle) {
-    document.title = pageTitle;
+    document.title = pageTitleFor(window.location.pathname, pageTitle);
     setMetaTag('meta[property="og:title"]', 'property', 'og:title', pageTitle);
     setMetaTag('meta[name="twitter:title"]', 'name', 'twitter:title', pageTitle);
   }

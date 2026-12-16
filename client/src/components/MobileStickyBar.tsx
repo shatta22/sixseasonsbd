@@ -18,11 +18,11 @@ export function MobileStickyBar() {
           to="/menu"
           className={`col-span-4 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold transition ${
             pathname === '/menu'
-              ? 'bg-[#E6C47B]/25 text-[#E6C47B] border border-[#E6C47B]/60'
-              : 'liquid-glass-btn text-[#FAF5EB]'
+              ? 'bg-[#E6C47B]/25 text-[#9A6B1F] border border-[#E6C47B]/60'
+              : 'liquid-glass-btn text-[#2B050B]'
           }`}
         >
-          <UtensilsCrossed className="w-3.5 h-3.5 text-[#E6C47B] shrink-0" />
+          <UtensilsCrossed className="w-3.5 h-3.5 text-[#9A6B1F] shrink-0" />
           <span>{t('Menu', 'মেনু')}</span>
         </Link>
 
@@ -30,11 +30,11 @@ export function MobileStickyBar() {
           to="/reservations"
           className={`col-span-3 flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-xs font-semibold transition ${
             pathname === '/reservations'
-              ? 'bg-[#E6C47B]/25 text-[#E6C47B] border border-[#E6C47B]/60'
-              : 'liquid-glass-btn text-[#FAF5EB]'
+              ? 'bg-[#E6C47B]/25 text-[#9A6B1F] border border-[#E6C47B]/60'
+              : 'liquid-glass-btn text-[#2B050B]'
           }`}
         >
-          <CalendarCheck className="w-3.5 h-3.5 text-[#E6C47B] shrink-0" />
+          <CalendarCheck className="w-3.5 h-3.5 text-[#9A6B1F] shrink-0" />
           <span>{t('Book', 'টেবিল')}</span>
         </Link>
 

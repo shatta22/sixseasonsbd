@@ -41,10 +41,10 @@ export function CuisineMarquee() {
     >
       {ITEMS.map((item) => (
         <span key={item.en} className="flex items-center gap-10 whitespace-nowrap">
-          <span className="font-serif text-base sm:text-lg italic text-[#E6C47B]/85">
+          <span className="font-serif text-base sm:text-lg italic text-[#9A6B1F]/85">
             {t(item.en, item.bn)}
           </span>
-          <Sparkle className="w-3.5 h-3.5 text-[#E6C47B]/50 shrink-0" aria-hidden="true" />
+          <Sparkle className="w-3.5 h-3.5 text-[#9A6B1F]/50 shrink-0" aria-hidden="true" />
         </span>
       ))}
     </div>
@@ -53,7 +53,7 @@ export function CuisineMarquee() {
   return (
     <div
       ref={ref}
-      className="marquee-mask overflow-hidden border-y border-[#E6C47B]/15 py-3.5 bg-[#160408]/40"
+      className="marquee-mask overflow-hidden border-y border-[#E6C47B]/15 py-3.5 bg-[#F7F0E3]/40"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       aria-label={ITEMS.map((i) => t(i.en, i.bn)).join(' · ')}

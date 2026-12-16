@@ -199,6 +199,7 @@ export interface OrderConfirmation {
   tableNumber?: string;
   deliveryFee?: number;
   deliveryZone?: string;
+  scheduledFor?: string;
   status: string;
   paymentMethod: string;
   paymentStatus: string;

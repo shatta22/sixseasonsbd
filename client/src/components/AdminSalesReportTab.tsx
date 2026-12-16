@@ -8,6 +8,8 @@ export function AdminSalesReportTab({ password }: { password: string }) {
   const [report, setReport] = useState<AdminSalesReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [syncMsg, setSyncMsg] = useState('');
+  const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -89,11 +91,11 @@ export function AdminSalesReportTab({ password }: { password: string }) {
     <div className="space-y-6">
       <div className="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.22em] text-[#E6C47B] font-semibold flex items-center gap-1.5">
+          <p className="text-xs uppercase tracking-[0.22em] text-[#9A6B1F] font-semibold flex items-center gap-1.5">
             <BarChart3 className="w-4 h-4" />
             End-of-Day Reconciliation
           </p>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF5EB] mt-0.5">
+          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B050B] mt-0.5">
             Sales, 5% VAT &amp; Payment Report
           </h2>
         </div>
@@ -110,7 +112,7 @@ export function AdminSalesReportTab({ password }: { password: string }) {
               type="button"
               onClick={() => setRange(btn.id)}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
-                range === btn.id ? 'gold-btn' : 'liquid-glass-btn text-[#FAF5EB]/85'
+                range === btn.id ? 'gold-btn' : 'liquid-glass-btn text-[#2B050B]/85'
               }`}
             >
               <span>{btn.label}</span>
@@ -120,13 +122,39 @@ export function AdminSalesReportTab({ password }: { password: string }) {
             type="button"
             disabled={!report || report.orders.length === 0}
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold liquid-glass-btn text-[#E6C47B] disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold liquid-glass-btn text-[#9A6B1F] disabled:opacity-40"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
           </button>
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={async () => {
+              setSyncing(true);
+              setSyncMsg('');
+              try {
+                const res = await api.adminSyncSheets(password);
+                setSyncMsg(`Synced ${res.date} daily summary to Google Sheets / Excel!`);
+              } catch (err) {
+                setSyncMsg(err instanceof Error ? err.message : 'Sheets sync failed.');
+              } finally {
+                setSyncing(false);
+              }
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold gold-btn disabled:opacity-50"
+          >
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span>{syncing ? 'Syncing…' : 'Sync to Sheets'}</span>
+          </button>
         </div>
       </div>
+
+      {syncMsg && (
+        <div className="glass-panel rounded-2xl p-4 text-xs font-medium text-[#9A6B1F]">
+          {syncMsg}
+        </div>
+      )}
 
       {error && (
         <div className="glass-panel rounded-2xl p-4 text-sm text-red-300 border-red-400/35">
@@ -146,33 +174,33 @@ export function AdminSalesReportTab({ password }: { password: string }) {
             {/* KPI Summary Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="glass-card-fast rounded-2xl p-5 space-y-1">
-                <p className="text-xs text-[#FAF5EB]/65 flex items-center gap-1.5">
-                  <TrendingUp className="w-3.5 h-3.5 text-[#E6C47B]" />
+                <p className="text-xs text-[#2B050B]/65 flex items-center gap-1.5">
+                  <TrendingUp className="w-3.5 h-3.5 text-[#9A6B1F]" />
                   Net Collectible Sales
                 </p>
-                <p className="font-serif text-2xl sm:text-3xl font-bold text-[#E6C47B]">
+                <p className="font-serif text-2xl sm:text-3xl font-bold text-[#9A6B1F]">
                   Tk. {report.summary.grandTotal.toLocaleString()}
                 </p>
-                <p className="text-[11px] text-[#FAF5EB]/60">
+                <p className="text-[11px] text-[#2B050B]/60">
                   {report.summary.activeOrders} active orders ({report.summary.cancelledOrders} cancelled)
                 </p>
               </div>
 
               <div className="glass-card-fast rounded-2xl p-5 space-y-1">
-                <p className="text-xs text-[#FAF5EB]/65 flex items-center gap-1.5">
-                  <Receipt className="w-3.5 h-3.5 text-[#E6C47B]" />
+                <p className="text-xs text-[#2B050B]/65 flex items-center gap-1.5">
+                  <Receipt className="w-3.5 h-3.5 text-[#9A6B1F]" />
                   5% VAT Collected
                 </p>
-                <p className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF5EB]">
+                <p className="font-serif text-2xl sm:text-3xl font-bold text-[#2B050B]">
                   Tk. {report.summary.vatTotal.toLocaleString()}
                 </p>
-                <p className="text-[11px] text-[#FAF5EB]/60">
+                <p className="text-[11px] text-[#2B050B]/60">
                   Service Charge: Tk. {report.summary.serviceChargeTotal.toLocaleString()} (0%)
                 </p>
               </div>
 
               <div className="glass-card-fast rounded-2xl p-5 space-y-1">
-                <p className="text-xs text-[#FAF5EB]/65 flex items-center gap-1.5">
+                <p className="text-xs text-[#2B050B]/65 flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                   Verified Paid vs Pending
                 </p>
@@ -185,11 +213,11 @@ export function AdminSalesReportTab({ password }: { password: string }) {
               </div>
 
               <div className="glass-card-fast rounded-2xl p-5 space-y-1">
-                <p className="text-xs text-[#FAF5EB]/65 flex items-center gap-1.5">
-                  <Flame className="w-3.5 h-3.5 text-[#E6C47B]" />
+                <p className="text-xs text-[#2B050B]/65 flex items-center gap-1.5">
+                  <Flame className="w-3.5 h-3.5 text-[#9A6B1F]" />
                   Gross &amp; Coupon Discounts
                 </p>
-                <p className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF5EB]">
+                <p className="font-serif text-2xl sm:text-3xl font-bold text-[#2B050B]">
                   Tk. {report.summary.grossSubtotal.toLocaleString()}
                 </p>
                 <p className="text-[11px] text-emerald-300">
@@ -200,16 +228,16 @@ export function AdminSalesReportTab({ password }: { password: string }) {
 
             {/* Daily sales chart (last 14 days in range) */}
             <div className="glass-panel rounded-3xl p-6 space-y-4">
-              <h3 className="font-serif text-2xl font-bold text-[#E6C47B] border-b border-[#E6C47B]/20 pb-2.5">
+              <h3 className="font-serif text-2xl font-bold text-[#9A6B1F] border-b border-[#E6C47B]/20 pb-2.5">
                 Daily Sales
               </h3>
               {daily.length === 0 ? (
-                <p className="text-xs text-[#FAF5EB]/55">No orders in this date range.</p>
+                <p className="text-xs text-[#2B050B]/55">No orders in this date range.</p>
               ) : (
                 <div className="flex items-end gap-1.5 h-36" role="img" aria-label="Daily sales bar chart">
                   {daily.map((d) => (
                     <div key={d.day} className="flex-1 flex flex-col items-center gap-1.5 min-w-0">
-                      <span className="text-[9px] text-[#E6C47B]/80 whitespace-nowrap">
+                      <span className="text-[9px] text-[#9A6B1F]/80 whitespace-nowrap">
                         {d.total >= 1000 ? `${(d.total / 1000).toFixed(1)}k` : d.total}
                       </span>
                       <div
@@ -217,7 +245,7 @@ export function AdminSalesReportTab({ password }: { password: string }) {
                         style={{ height: `${Math.max(4, (d.total / dailyMax) * 100)}%` }}
                         title={`${d.day}: Tk. ${d.total.toLocaleString()}`}
                       />
-                      <span className="text-[9px] text-[#FAF5EB]/50 whitespace-nowrap">
+                      <span className="text-[9px] text-[#2B050B]/50 whitespace-nowrap">
                         {d.day.slice(5)}
                       </span>
                     </div>
@@ -229,16 +257,16 @@ export function AdminSalesReportTab({ password }: { password: string }) {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Payment & Channel Reconciliation */}
               <div className="glass-panel rounded-3xl p-6 space-y-5">
-                <h3 className="font-serif text-2xl font-bold text-[#E6C47B] border-b border-[#E6C47B]/20 pb-2.5">
+                <h3 className="font-serif text-2xl font-bold text-[#9A6B1F] border-b border-[#E6C47B]/20 pb-2.5">
                   Payment &amp; Channel Breakdown
                 </h3>
 
                 <div className="space-y-2.5">
-                  <p className="text-xs uppercase tracking-wider text-[#FAF5EB]/60">
+                  <p className="text-xs uppercase tracking-wider text-[#2B050B]/60">
                     By Payment Method
                   </p>
                   {report.byPaymentMethod.length === 0 ? (
-                    <p className="text-xs text-[#FAF5EB]/55">No orders in this date range.</p>
+                    <p className="text-xs text-[#2B050B]/55">No orders in this date range.</p>
                   ) : (
                     report.byPaymentMethod.map((pm) => (
                       <div
@@ -246,13 +274,13 @@ export function AdminSalesReportTab({ password }: { password: string }) {
                         className="glass-panel-light rounded-xl px-4 py-2.5 flex items-center justify-between text-xs sm:text-sm"
                       >
                         <div>
-                          <span className="font-semibold text-[#FAF5EB] uppercase">
+                          <span className="font-semibold text-[#2B050B] uppercase">
                             {pm.method.replace('_', ' ')}
                           </span>
-                          <span className="text-[#FAF5EB]/60 ml-2">({pm.count} orders)</span>
+                          <span className="text-[#2B050B]/60 ml-2">({pm.count} orders)</span>
                         </div>
                         <div className="text-right">
-                          <span className="font-bold text-[#E6C47B]">
+                          <span className="font-bold text-[#9A6B1F]">
                             Tk. {pm.total.toLocaleString()}
                           </span>
                           <span className="block text-[10px] text-emerald-300">
@@ -265,19 +293,19 @@ export function AdminSalesReportTab({ password }: { password: string }) {
                 </div>
 
                 <div className="space-y-2.5 pt-2">
-                  <p className="text-xs uppercase tracking-wider text-[#FAF5EB]/60">
+                  <p className="text-xs uppercase tracking-wider text-[#2B050B]/60">
                     By Dispatch Channel
                   </p>
                   <div className="grid grid-cols-3 gap-2">
                     {report.byChannel.map((ch) => (
                       <div key={ch.channel} className="glass-panel-light rounded-xl p-3 text-center">
-                        <p className="text-[11px] uppercase text-[#E6C47B] font-semibold">
+                        <p className="text-[11px] uppercase text-[#9A6B1F] font-semibold">
                           {ch.channel}
                         </p>
-                        <p className="text-sm font-bold text-[#FAF5EB] mt-0.5">
+                        <p className="text-sm font-bold text-[#2B050B] mt-0.5">
                           Tk. {ch.total.toLocaleString()}
                         </p>
-                        <p className="text-[10px] text-[#FAF5EB]/60">{ch.count} orders</p>
+                        <p className="text-[10px] text-[#2B050B]/60">{ch.count} orders</p>
                       </div>
                     ))}
                   </div>
@@ -286,11 +314,11 @@ export function AdminSalesReportTab({ password }: { password: string }) {
 
               {/* Top 10 Selling Dishes */}
               <div className="glass-panel rounded-3xl p-6 space-y-4">
-                <h3 className="font-serif text-2xl font-bold text-[#E6C47B] border-b border-[#E6C47B]/20 pb-2.5">
+                <h3 className="font-serif text-2xl font-bold text-[#9A6B1F] border-b border-[#E6C47B]/20 pb-2.5">
                   Top Selling Dishes
                 </h3>
                 {report.topDishes.length === 0 ? (
-                  <p className="text-xs text-[#FAF5EB]/55">No dish sales recorded yet in this period.</p>
+                  <p className="text-xs text-[#2B050B]/55">No dish sales recorded yet in this period.</p>
                 ) : (
                   <div className="space-y-2">
                     {report.topDishes.map((d, idx) => (
@@ -299,20 +327,20 @@ export function AdminSalesReportTab({ password }: { password: string }) {
                         className="glass-panel-light rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-6 h-6 rounded-lg bg-[#E6C47B]/15 text-[#E6C47B] font-mono text-xs flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-lg bg-[#E6C47B]/15 text-[#9A6B1F] font-mono text-xs flex items-center justify-center shrink-0">
                             {idx + 1}
                           </span>
-                          <span className="font-medium text-[#FAF5EB] truncate">{d.name}</span>
+                          <span className="font-medium text-[#2B050B] truncate">{d.name}</span>
                         </div>
                         <div className="shrink-0 text-right">
-                          <span className="font-bold text-[#E6C47B]">{d.qty} sold</span>
+                          <span className="font-bold text-[#9A6B1F]">{d.qty} sold</span>
                           <span className="block w-24 h-1.5 mt-1.5 rounded-full bg-[#FAF5EB]/10 overflow-hidden">
                             <span
                               className="block h-full rounded-full bg-gradient-to-r from-[#C99A49] to-[#F2DC9B]"
                               style={{ width: `${Math.max(4, (d.revenue / topMax) * 100)}%` }}
                             />
                           </span>
-                          <span className="text-[#FAF5EB]/65 ml-2">
+                          <span className="text-[#2B050B]/65 ml-2">
                             (Tk. {d.revenue.toLocaleString()})
                           </span>
                         </div>

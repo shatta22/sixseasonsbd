@@ -1,0 +1,22 @@
+flowchart TD
+    %% Six Seasons Restaurant — End-to-End Order, Notification & Invoice Flow
+    A["Customer visits Website (HomePage / MenuPage / Platter Builder)"] --> B["Adds Dishes to CartDrawer (with Portion, Notes & Upsells)"]
+    B --> C["Applies Coupon Code -> POST /api/coupons/validate"]
+    C --> D["Checkout on /order (Delivery / Pickup / Dine-In + Scheduled Time)"]
+    D --> E{"Payment Method"}
+    E -->|COD / bKash / Nagad| F["POST /api/orders (Server validates prices, VAT 5%, Zone Fee)"]
+    E -->|SSLCommerz| G["SSLCommerz Gateway -> /api/payments/sslcommerz/success/:orderCode"]
+    G --> F
+
+    F --> H[("SQLite DB: orders + audit_log")]
+    F --> I["Async Webhook Dispatcher (notificationAdapters.js)"]
+
+    I -->|"chef_webhook_url"| J["Chef Kitchen Auto-Alert (Telegram / WhatsApp / n8n / Slack)"]
+    I -->|"order_webhook_url"| K["Customer SMS / WhatsApp Confirmation"]
+
+    H --> L["Customer Live Tracker (/order?track=SS-XXXX)"]
+    H --> M["Staff Portal (/staff-portal) & Kitchen Display (/kitchen)"]
+
+    M -->|"Status Update (PATCH /api/admin/orders/:id)"| H
+    M -->|"Status Webhook"| K
+    M -->|"1-Click Print"| N["Kitchen KOT & 80mm Customer Receipt (with Six Seasons Crest)"]

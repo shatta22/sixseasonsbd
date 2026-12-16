@@ -7,6 +7,11 @@ import crypto from 'node:crypto';
 import { getDb, getDbPath, getSettingsMap } from '../db/database.js';
 import { getIntegrationReadiness } from '../adapters/deliveryAdapters.js';
 import { getPaymentConfig } from '../adapters/paymentAdapters.js';
+import {
+  dispatchOrderNotifications,
+  dispatchOrderStatusNotification,
+} from '../adapters/notificationAdapters.js';
+import { syncDailySummaryToSheets } from '../adapters/sheetsSync.js';
 import { resolveStoragePaths } from '../config/paths.js';
 import {
   SESSION_COOKIE_NAME,
@@ -181,6 +186,9 @@ const URL_SETTING_KEYS = new Set([
   'card_front_url',
   'card_back_url',
   'about_team_url',
+  'order_webhook_url',
+  'chef_webhook_url',
+  'sheets_webhook_url',
 ]);
 
 const ALLOWED_SETTING_KEYS = [
@@ -197,6 +205,14 @@ const ALLOWED_SETTING_KEYS = [
   'instagram_url',
   'whatsapp_number',
   'whatsapp_support_numbers',
+  'order_webhook_url',
+  'chef_webhook_url',
+  'chef_whatsapp_number',
+  'sms_api_key',
+  'sheets_webhook_url',
+  'sheets_auto_sync',
+  'sheets_sync_each_order',
+  'sheets_secret',
   'payment_cod_enabled',
   'sslcommerz_enabled',
   'sslcommerz_store_id',
@@ -450,6 +466,11 @@ router.patch('/orders/:id', (req, res) => {
       return res.status(400).json({ error: 'Invalid order status.' });
     }
     db.prepare('UPDATE orders SET status = ? WHERE id = ?').run(status, id);
+    const updatedOrder = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+    if (updatedOrder) {
+      const settings = getSettingsMap(db);
+      void dispatchOrderStatusNotification(updatedOrder, status, settings);
+    }
   }
 
   if (paymentStatus !== undefined) {
@@ -679,6 +700,45 @@ function toDhakaDateString(isoDate) {
   const dhakaMs = d.getTime() + 6 * 60 * 60 * 1000;
   return new Date(dhakaMs).toISOString().slice(0, 10);
 }
+
+router.post('/test-webhook', requireRole('owner'), async (req, res) => {
+  const db = getDb();
+  const settings = getSettingsMap(db);
+  const sampleOrder = {
+    orderCode: 'SS-TEST01',
+    customerName: 'Test Guest',
+    customerPhone: '+8801700000000',
+    orderType: 'dine_in',
+    tableNumber: 'T4',
+    scheduledFor: 'ASAP',
+    totalAmount: 1450,
+    paymentMethod: 'cod',
+    notes: 'Test webhook ping from Six Seasons Staff Portal',
+    items: [
+      { quantity: 1, name: 'Imperial Beef Sizzler', portionLabel: 'Full', note: 'Medium Spicy' },
+    ],
+  };
+  const results = await dispatchOrderNotifications(sampleOrder, settings);
+  return res.json({ ok: true, results });
+});
+
+router.post('/sheets-sync', requireRole('owner', 'cashier'), async (req, res) => {
+  const db = getDb();
+  const requestedDate = cleanText(req.body?.date || '', 10);
+  const dateDhaka = /^\d{4}-\d{2}-\d{2}$/.test(requestedDate) ? requestedDate : undefined;
+  const result = await syncDailySummaryToSheets(db, dateDhaka);
+  if (!result.synced) {
+    return res.status(400).json({ error: result.reason || 'Google Sheets sync failed.' });
+  }
+  logAudit(db, req, 'sheets.sync', result.date || 'today', 'Manual daily summary sync');
+  return res.json({ ok: true, ...result });
+});
+
+router.get('/audit', requireRole('owner'), (_req, res) => {
+  const db = getDb();
+  const entries = db.prepare('SELECT * FROM audit_log ORDER BY id DESC LIMIT 120').all();
+  return res.json({ entries });
+});
 
 router.get('/backup', requireRole('owner'), (_req, res) => {
   const db = getDb();

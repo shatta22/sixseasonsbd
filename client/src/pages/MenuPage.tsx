@@ -20,6 +20,7 @@ import {
   MessageCircle,
   Pizza,
   Plus,
+  Printer,
   Sandwich,
   Search,
   Soup,
@@ -58,6 +59,8 @@ import { useConfig } from '../context/ConfigContext';
 import { useLang } from '../context/LanguageContext';
 import { DishPhotoSlot } from '../components/DishPhotoSlot';
 import { MenuTagBadges } from '../components/MenuTagBadges';
+import { ComboPlatterBuilder } from '../components/ComboPlatterBuilder';
+import { printMenuPdf } from '../utils/printReceipt';
 import { buildDishWhatsAppMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 
 const INITIAL_BATCH = 30;
@@ -103,7 +106,7 @@ const MenuCard = memo(function MenuCard({
         className={`absolute top-2.5 right-2.5 z-10 inline-flex items-center justify-center min-w-11 min-h-11 rounded-full border backdrop-blur-sm transition active:scale-90 ${
           isFavorite
             ? 'bg-red-500/25 border-red-400/50 text-red-300'
-            : 'bg-[#160408]/70 border-[#E6C47B]/30 text-[#FAF5EB]/75 hover:text-red-300'
+            : 'bg-[#F7F0E3]/70 border-[#E6C47B]/30 text-[#2B050B]/75 hover:text-red-300'
         }`}
       >
         <Heart className={`w-5 h-5 ${isFavorite ? 'fill-red-400 text-red-300' : ''}`} aria-hidden="true" />
@@ -125,11 +128,11 @@ const MenuCard = memo(function MenuCard({
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E6C47B]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9A6B1F]">
               #{String(item.item_number).padStart(2, '0')} · {item.subcategory || item.category}
             </span>
             {item.is_featured === 1 && (
-              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-[#E6C47B]/15 text-[#E6C47B] border border-[#E6C47B]/30 shrink-0">
+              <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-[#E6C47B]/15 text-[#9A6B1F] border border-[#E6C47B]/30 shrink-0">
                 <Sparkles className="w-2.5 h-2.5" />
                 Chef&apos;s Pick
               </span>
@@ -141,7 +144,7 @@ const MenuCard = memo(function MenuCard({
             onClick={() => onQuickView(item)}
             className="text-left block w-full"
           >
-            <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#FAF5EB] leading-snug hover:text-[#E6C47B] transition">
+            <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#2B050B] leading-snug hover:text-[#9A6B1F] transition">
               {item.name}
             </h2>
           </button>
@@ -153,13 +156,13 @@ const MenuCard = memo(function MenuCard({
           />
 
           {item.description && (
-            <p className="text-xs sm:text-sm text-[#FAF5EB]/70 leading-relaxed line-clamp-2">
+            <p className="text-xs sm:text-sm text-[#2B050B]/70 leading-relaxed line-clamp-2">
               {item.description}
             </p>
           )}
 
           {item.unit_note && (
-            <p className="text-[11px] text-[#E6C47B]/85">{item.unit_note}</p>
+            <p className="text-[11px] text-[#9A6B1F]/85">{item.unit_note}</p>
           )}
         </div>
       </div>
@@ -172,8 +175,8 @@ const MenuCard = memo(function MenuCard({
               onClick={() => onPortionChange(item.id, 'primary')}
               className={`px-2.5 py-2 rounded-xl text-xs font-medium border transition ${
                 portion === 'primary'
-                  ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#E6C47B]'
-                  : 'liquid-glass-btn text-[#FAF5EB]/75'
+                  ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#9A6B1F]'
+                  : 'liquid-glass-btn text-[#2B050B]/75'
               }`}
             >
               {item.label_primary}: Tk. {item.price_primary}
@@ -183,8 +186,8 @@ const MenuCard = memo(function MenuCard({
               onClick={() => onPortionChange(item.id, 'secondary')}
               className={`px-2.5 py-2 rounded-xl text-xs font-medium border transition ${
                 portion === 'secondary'
-                  ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#E6C47B]'
-                  : 'liquid-glass-btn text-[#FAF5EB]/75'
+                  ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#9A6B1F]'
+                  : 'liquid-glass-btn text-[#2B050B]/75'
               }`}
             >
               {item.label_secondary}: Tk. {item.price_secondary}
@@ -194,11 +197,11 @@ const MenuCard = memo(function MenuCard({
 
         <div className="flex items-center justify-between gap-2">
           <div>
-            <span key={activePrice} className="price-tick text-lg font-bold text-[#E6C47B]">
+            <span key={activePrice} className="price-tick text-lg font-bold text-[#9A6B1F]">
               Tk. {activePrice.toLocaleString()}
             </span>
             {!hasSecondary && (
-              <span className="text-xs text-[#FAF5EB]/55 ml-1.5">
+              <span className="text-xs text-[#2B050B]/55 ml-1.5">
                 ({item.label_primary})
               </span>
             )}
@@ -369,48 +372,66 @@ export function MenuPage() {
     <div className="pt-24 sm:pt-28 pb-20 px-3.5 sm:px-6 max-w-7xl mx-auto">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6 mb-6 sm:mb-10">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+          <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
             {t('Interactive Digital & Print Menu', 'ইন্টারেক্টিভ ডিজিটাল ও প্রিন্ট মেনু')}
           </p>
-          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#FAF5EB] mt-1">
+          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#2B050B] mt-1">
             {config.restaurant.shortName} {t('Complete Menu', 'সম্পূর্ণ মেনু')}
           </h1>
-          <p className="text-xs sm:text-base text-[#FAF5EB]/70 mt-1.5 max-w-2xl">
+          <p className="text-xs sm:text-base text-[#2B050B]/70 mt-1.5 max-w-2xl">
             {t(
               `All ${items.length || 190} authentic 100% Halal dishes with spice levels, serving sizes & photo previews. Prices in Taka · `,
               `আমাদের সবগুলো (${items.length || 190}+) ১০০% হালাল খাবার — ঝাল ও সার্ভিং সাইজ ট্যাগসহ। মূল্য টাকায় · `
             )}
-            <strong className="text-[#E6C47B]">
+            <strong className="text-[#9A6B1F]">
               {t('No Service Charge', 'সার্ভিস চার্জ ফ্রি')}
             </strong>
             .
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setActivePageIndex(0);
-            setBookOpen(true);
-          }}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs sm:text-sm font-semibold gold-btn self-start w-full sm:w-auto"
-        >
-          <BookOpen className="w-4 h-4" />
-          <span>View Menu Card Pictures ({pages.length})</span>
-        </button>
+        <div className="flex flex-col sm:flex-row gap-2.5 self-start w-full lg:w-auto">
+          <button
+            type="button"
+            onClick={() => printMenuPdf(items, config.restaurant)}
+            disabled={items.length === 0}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs sm:text-sm font-semibold liquid-glass-btn text-[#9A6B1F] w-full sm:w-auto disabled:opacity-50"
+          >
+            <Printer className="w-4 h-4" />
+            <span>Print / Save PDF Menu</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActivePageIndex(0);
+              setBookOpen(true);
+            }}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-xs sm:text-sm font-semibold gold-btn w-full sm:w-auto"
+          >
+            <BookOpen className="w-4 h-4" />
+            <span>View Menu Card Pictures ({pages.length})</span>
+          </button>
+        </div>
       </div>
+
+      {/* Interactive 3-Step Combo / Platter Builder */}
+      {items.length > 0 && (
+        <div className="mb-6 sm:mb-8">
+          <ComboPlatterBuilder items={items} />
+        </div>
+      )}
 
       {/* Search + Swipeable Category Rail + Spice Filter */}
       <div className="glass-panel sticky top-[4.5rem] sm:top-20 z-30 rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 mb-6 sm:mb-8 space-y-3 sm:space-y-4">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#E6C47B] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#9A6B1F] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             ref={searchRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search dish name, #number, serving (1:3), or spice..."
-            className="w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-[#160408]/80 border border-[#E6C47B]/25 text-base sm:text-sm text-[#FAF5EB] placeholder:text-[#FAF5EB]/45 focus:outline-none focus:border-[#E6C47B]"
+            className="w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-base sm:text-sm text-[#2B050B] placeholder:text-[#2B050B]/45 focus:outline-none focus:border-[#E6C47B]"
           />
         </div>
 
@@ -422,7 +443,7 @@ export function MenuPage() {
             className={`relative isolate inline-flex items-center min-h-11 px-4 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors ${
               activeCategory === 'All'
                 ? 'text-[#160408] font-semibold'
-                : 'liquid-glass-btn text-[#FAF5EB]/85 font-medium'
+                : 'liquid-glass-btn text-[#2B050B]/85 font-medium'
             }`}
           >
             {activeCategory === 'All' && (
@@ -442,7 +463,7 @@ export function MenuPage() {
             className={`relative isolate inline-flex items-center min-h-11 px-4 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors ${
               activeCategory === '__fav'
                 ? 'text-[#160408] font-semibold'
-                : 'liquid-glass-btn text-[#FAF5EB]/85 font-medium'
+                : 'liquid-glass-btn text-[#2B050B]/85 font-medium'
             }`}
           >
             {activeCategory === '__fav' && (
@@ -462,7 +483,7 @@ export function MenuPage() {
             className={`relative isolate inline-flex items-center min-h-11 px-4 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors ${
               activeCategory === '__recent'
                 ? 'text-[#160408] font-semibold'
-                : 'liquid-glass-btn text-[#FAF5EB]/85 font-medium'
+                : 'liquid-glass-btn text-[#2B050B]/85 font-medium'
             }`}
           >
             {activeCategory === '__recent' && (
@@ -484,7 +505,7 @@ export function MenuPage() {
               className={`relative isolate inline-flex items-center min-h-11 px-4 py-2.5 rounded-xl text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors ${
                 activeCategory === cat.category
                   ? 'text-[#160408] font-semibold'
-                  : 'liquid-glass-btn text-[#FAF5EB]/85 font-medium'
+                  : 'liquid-glass-btn text-[#2B050B]/85 font-medium'
               }`}
             >
               {activeCategory === cat.category && (
@@ -512,7 +533,7 @@ export function MenuPage() {
 
         {/* Spice Level Filter Rail */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 border-t border-[#E6C47B]/15">
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#E6C47B] whitespace-nowrap shrink-0">
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#9A6B1F] whitespace-nowrap shrink-0">
             <Flame className="w-3.5 h-3.5" />
             Spice:
           </span>
@@ -525,7 +546,7 @@ export function MenuPage() {
               className={`inline-flex items-center min-h-9 px-3.5 py-2 rounded-full text-[11px] font-medium whitespace-nowrap shrink-0 border transition ${
                 activeSpice === sp
                   ? 'bg-[#E6C47B] text-[#160408] border-[#E6C47B] font-semibold'
-                  : 'bg-[#FAF5EB]/5 text-[#FAF5EB]/75 border-[#E6C47B]/20 hover:border-[#E6C47B]/50'
+                  : 'bg-[#FAF5EB]/5 text-[#2B050B]/75 border-[#E6C47B]/20 hover:border-[#E6C47B]/50'
               }`}
             >
               {sp}
@@ -547,8 +568,8 @@ export function MenuPage() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="glass-panel rounded-3xl p-10 text-center">
-          <p className="font-serif text-2xl text-[#E6C47B]">No matching dishes found</p>
-          <p className="text-sm text-[#FAF5EB]/65 mt-1">
+          <p className="font-serif text-2xl text-[#9A6B1F]">No matching dishes found</p>
+          <p className="text-sm text-[#2B050B]/65 mt-1">
             Try clearing your search or switching cuisine/spice filters.
           </p>
         </div>
@@ -560,7 +581,7 @@ export function MenuPage() {
               id="menu-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-              className="min-h-11 px-3.5 py-2 rounded-xl bg-[#160408]/85 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+              className="min-h-11 px-3.5 py-2 rounded-xl bg-[#F7F0E3]/85 border border-[#E6C47B]/25 text-xs sm:text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
             >
               <option value="featured">Sort: Featured</option>
               <option value="price-asc">Price: Low to High</option>
@@ -573,20 +594,20 @@ export function MenuPage() {
               aria-pressed={chefOnly}
               className={`inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium border transition ${
                 chefOnly
-                  ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#E6C47B]'
-                  : 'liquid-glass-btn text-[#FAF5EB]/80'
+                  ? 'bg-[#E6C47B]/20 border-[#E6C47B] text-[#9A6B1F]'
+                  : 'liquid-glass-btn text-[#2B050B]/80'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               Chef&apos;s Pick only
             </button>
             {deferredCategory === '__fav' && favorites.length === 0 && (
-              <span className="text-xs text-[#FAF5EB]/65">
+              <span className="text-xs text-[#2B050B]/65">
                 Tap the heart on any dish to save it here.
               </span>
             )}
             {deferredCategory === '__recent' && recentIds.length === 0 && (
-              <span className="text-xs text-[#FAF5EB]/65">
+              <span className="text-xs text-[#2B050B]/65">
                 Dishes you open will appear here.
               </span>
             )}
@@ -616,7 +637,7 @@ export function MenuPage() {
               <button
                 type="button"
                 onClick={() => setVisibleLimit((v) => v + 40)}
-                className="px-7 py-3.5 rounded-2xl text-sm font-semibold liquid-glass-btn text-[#E6C47B]"
+                className="px-7 py-3.5 rounded-2xl text-sm font-semibold liquid-glass-btn text-[#9A6B1F]"
               >
                 Show More Dishes ({filtered.length - visibleLimit} remaining)
               </button>
@@ -647,10 +668,10 @@ export function MenuPage() {
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#E6C47B]">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#9A6B1F]">
                     #{String(quickViewItem.item_number).padStart(2, '0')} · {quickViewItem.category}
                   </span>
-                  <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#FAF5EB] mt-0.5">
+                  <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#2B050B] mt-0.5">
                     {quickViewItem.name}
                   </h3>
                 </div>
@@ -678,17 +699,17 @@ export function MenuPage() {
               />
 
               {quickViewItem.description && (
-                <p className="text-sm text-[#FAF5EB]/80 leading-relaxed">
+                <p className="text-sm text-[#2B050B]/80 leading-relaxed">
                   {quickViewItem.description}
                 </p>
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E6C47B]/20">
                 <div>
-                  <span className="text-2xl font-bold text-[#E6C47B]">
+                  <span className="text-2xl font-bold text-[#9A6B1F]">
                     Tk. {quickViewItem.price_primary.toLocaleString()}
                   </span>
-                  <span className="text-xs text-[#FAF5EB]/60 ml-1.5">
+                  <span className="text-xs text-[#2B050B]/60 ml-1.5">
                     ({quickViewItem.label_primary})
                   </span>
                 </div>
@@ -751,10 +772,10 @@ export function MenuPage() {
             >
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-xs uppercase tracking-widest text-[#E6C47B]">
+                  <p className="text-xs uppercase tracking-widest text-[#9A6B1F]">
                     Page {activePageIndex + 1} of {pages.length}
                   </p>
-                  <h3 className="font-serif text-lg sm:text-2xl font-bold text-[#FAF5EB]">
+                  <h3 className="font-serif text-lg sm:text-2xl font-bold text-[#2B050B]">
                     {pages[activePageIndex]?.title}
                   </h3>
                 </div>
@@ -768,7 +789,7 @@ export function MenuPage() {
                 </button>
               </div>
 
-              <div className="relative flex-1 overflow-auto flex items-center justify-center bg-[#120306] rounded-2xl p-2">
+              <div className="relative flex-1 overflow-auto flex items-center justify-center bg-[#EFE4D0] rounded-2xl p-2">
                 <img
                   src={pages[activePageIndex]?.image_url}
                   alt={pages[activePageIndex]?.title}
@@ -796,7 +817,7 @@ export function MenuPage() {
                       className={`w-7 h-7 rounded-lg text-xs font-semibold shrink-0 transition ${
                         idx === activePageIndex
                           ? 'gold-btn'
-                          : 'liquid-glass-btn text-[#FAF5EB]/75'
+                          : 'liquid-glass-btn text-[#2B050B]/75'
                       }`}
                     >
                       {idx + 1}

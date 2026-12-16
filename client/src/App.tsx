@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import { CartProvider } from './context/CartContext';
-import { ConfigProvider } from './context/ConfigContext';
+import { ConfigProvider, useConfig } from './context/ConfigContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { IntroSplash } from './components/IntroSplash';
@@ -25,9 +25,10 @@ import { FaqsPage } from './pages/FaqsPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 import { KitchenPage } from './pages/KitchenPage';
-import { BackgroundFx, PerfGate } from './fx/EffectsCanvas';
+import { PerfGate } from './fx/EffectsCanvas';
 import { GsapFx } from './fx/GsapFx';
 import { initSmoothScroll, scrollToElement, scrollToTopNow } from './utils/scroll';
+import { pageTitleFor } from './utils/pageTitles';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -47,7 +48,35 @@ function ScrollToTop() {
 const STAFF_PORTAL_PATH = import.meta.env.VITE_STAFF_PORTAL_PATH || '/staff-portal';
 
 function SmoothScrollMount() {
-  useEffect(() => initSmoothScroll(), []);
+  useEffect(() => {
+    void initSmoothScroll();
+  }, []);
+  return null;
+}
+
+function CanonicalUpdater() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    let link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      document.head.appendChild(link);
+    }
+    link.setAttribute(
+      'href',
+      `${window.location.origin}${pathname === '/' ? '/' : pathname}`
+    );
+  }, [pathname]);
+  return null;
+}
+
+function TitlesUpdater() {
+  const { pathname } = useLocation();
+  const { config } = useConfig();
+  useEffect(() => {
+    document.title = pageTitleFor(pathname, config.seo.title);
+  }, [pathname, config.seo.title]);
   return null;
 }
 
@@ -60,6 +89,7 @@ function AnimatedRoutes() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
     >
+      <CanonicalUpdater />
       <Routes location={location}>
         <Route path="/" element={<HomePage />} />
         <Route path="/menu" element={<MenuPage />} />
@@ -86,6 +116,7 @@ export default function App() {
           <ConfigProvider>
             <CartProvider>
               <ScrollToTop />
+              <TitlesUpdater />
               <a
                 href="#main-content"
                 className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2.5 focus:rounded-xl focus:bg-[#E6C47B] focus:text-[#160408] focus:text-sm focus:font-semibold"
@@ -98,9 +129,8 @@ export default function App() {
               <GsapFx />
               <FlyToCart />
               <AnnouncementBar />
-              <BackgroundFx />
               <IntroSplash />
-              <div className="min-h-screen flex flex-col text-[#FAF5EB] pb-24 md:pb-0">
+              <div className="min-h-screen flex flex-col text-[#2B050B] pb-24 md:pb-0">
                 <Navbar />
                 <CartDrawer />
                 <CartFeedbackToast />

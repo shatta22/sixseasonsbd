@@ -63,38 +63,38 @@ export function ReservationsPage() {
     <div className="pt-28 pb-20 px-4 sm:px-6 max-w-7xl mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-5 space-y-6">
-          <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+          <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
             Dhanmondi Old-27 · Level-5
           </p>
-          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#FAF5EB]">
+          <h1 className="font-serif text-4xl sm:text-5xl font-bold text-[#2B050B]">
             Reserve Your Table or Private Event
           </h1>
-          <p className="text-sm sm:text-base text-[#FAF5EB]/75 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#2B050B]/75 leading-relaxed">
             Whether it&apos;s an intimate dinner, a family birthday near the Kids Play Corner, or a corporate buffet gathering, we prepare your table with care.
           </p>
 
           <div className="glass-panel rounded-3xl p-6 space-y-4">
             <div className="flex items-center gap-3">
-              <Clock className="w-5 h-5 text-[#E6C47B]" />
+              <Clock className="w-5 h-5 text-[#9A6B1F]" />
               <div>
-                <p className="text-sm font-semibold text-[#FAF5EB]">Open Everyday</p>
-                <p className="text-xs text-[#FAF5EB]/65">11:00 AM – 11:00 PM</p>
+                <p className="text-sm font-semibold text-[#2B050B]">Open Everyday</p>
+                <p className="text-xs text-[#2B050B]/65">11:00 AM – 11:00 PM</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Users className="w-5 h-5 text-[#E6C47B]" />
+              <Users className="w-5 h-5 text-[#9A6B1F]" />
               <div>
-                <p className="text-sm font-semibold text-[#FAF5EB]">Group &amp; Corporate Catering</p>
-                <p className="text-xs text-[#FAF5EB]/65">
+                <p className="text-sm font-semibold text-[#2B050B]">Group &amp; Corporate Catering</p>
+                <p className="text-xs text-[#2B050B]/65">
                   Parties up to 120 guests · Outside catering available
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Sparkles className="w-5 h-5 text-[#E6C47B]" />
+              <Sparkles className="w-5 h-5 text-[#9A6B1F]" />
               <div>
-                <p className="text-sm font-semibold text-[#FAF5EB]">100% Family Non-Smoking</p>
-                <p className="text-xs text-[#FAF5EB]/65">
+                <p className="text-sm font-semibold text-[#2B050B]">100% Family Non-Smoking</p>
+                <p className="text-xs text-[#2B050B]/65">
                   Complimentary access to our Coffee Lounge &amp; Kids Zone
                 </p>
               </div>
@@ -104,6 +104,8 @@ export function ReservationsPage() {
           <div className="rounded-3xl overflow-hidden border border-[#E6C47B]/25 aspect-[16/10]">
             <img
               src="/media/gallery/099A9250.jpg"
+                width={1600}
+                height={1200}
               alt="Six Seasons Dining Room"
               className="w-full h-full object-cover"
             />
@@ -120,21 +122,21 @@ export function ReservationsPage() {
               <span className="ss-pop inline-block">
                 <CheckCircle2 className="w-16 h-16 text-emerald-400 mx-auto" />
               </span>
-              <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B]">
+              <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F]">
                 Reservation Confirmed
               </p>
-              <h2 className="font-serif text-3xl font-bold text-[#FAF5EB]">
+              <h2 className="font-serif text-3xl font-bold text-[#2B050B]">
                 We look forward to welcoming you, {confirmed.customerName}!
               </h2>
-              <div className="inline-block px-5 py-2 rounded-2xl bg-[#E6C47B]/15 border border-[#E6C47B]/40 font-mono text-lg font-bold text-[#E6C47B]">
+              <div className="inline-block px-5 py-2 rounded-2xl bg-[#E6C47B]/15 border border-[#E6C47B]/40 font-mono text-lg font-bold text-[#9A6B1F]">
                 {confirmed.bookingCode}
               </div>
-              <p className="text-sm text-[#FAF5EB]/80">
+              <p className="text-sm text-[#2B050B]/80">
                 {confirmed.guests} Guests · {confirmed.reservationDate} at {confirmed.reservationTime} ·{' '}
                 {confirmed.seatingPreference}
               </p>
               {confirmed.occasion && /birthday|anniversary/i.test(confirmed.occasion) && (
-                <p className="inline-flex items-center gap-2 text-sm text-[#E6C47B] bg-[#E6C47B]/10 border border-[#E6C47B]/30 rounded-xl px-4 py-2.5">
+                <p className="inline-flex items-center gap-2 text-sm text-[#9A6B1F] bg-[#E6C47B]/10 border border-[#E6C47B]/30 rounded-xl px-4 py-2.5">
                   <Gift className="w-4 h-4 shrink-0" aria-hidden="true" />
                   A celebration dessert is on the house — just mention your booking code!
                 </p>
@@ -181,7 +183,7 @@ export function ReservationsPage() {
                     a.click();
                     URL.revokeObjectURL(url);
                   }}
-                  className="inline-flex items-center gap-2 px-5 min-h-11 rounded-xl text-sm font-semibold liquid-glass-btn text-[#FAF5EB]"
+                  className="inline-flex items-center gap-2 px-5 min-h-11 rounded-xl text-sm font-semibold liquid-glass-btn text-[#2B050B]"
                 >
                   <Download className="w-4 h-4" aria-hidden="true" />
                   Add to Calendar
@@ -198,57 +200,57 @@ export function ReservationsPage() {
           ) : (
             <form onSubmit={handleSubmit} className="glass-panel rounded-3xl p-6 sm:p-8 space-y-5">
               <div className="flex items-center gap-2 border-b border-[#E6C47B]/20 pb-4">
-                <CalendarCheck className="w-5 h-5 text-[#E6C47B]" />
-                <h2 className="font-serif text-2xl font-bold text-[#FAF5EB]">
+                <CalendarCheck className="w-5 h-5 text-[#9A6B1F]" />
+                <h2 className="font-serif text-2xl font-bold text-[#2B050B]">
                   Booking Details
                 </h2>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">Full Name *</label>
+                  <label className="block text-xs text-[#2B050B]/70 mb-1.5">Full Name *</label>
                   <input
                     required
                     type="text"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Guest full name"
-                    className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                    className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">Phone Number *</label>
+                  <label className="block text-xs text-[#2B050B]/70 mb-1.5">Phone Number *</label>
                   <input
                     required
                     type="tel"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="+880 1XXX XXXXXX"
-                    className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                    className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">Date *</label>
+                  <label className="block text-xs text-[#2B050B]/70 mb-1.5">Date *</label>
                   <input
                     required
                     type="date"
                     min={today}
                     value={reservationDate}
                     onChange={(e) => setReservationDate(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                    className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">
+                  <label className="block text-xs text-[#2B050B]/70 mb-1.5">
                     Time (11 AM – 11 PM) *
                   </label>
                   <select
                     value={reservationTime}
                     onChange={(e) => setReservationTime(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                    className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
                   >
                     {TIME_SLOTS.map((slot) => (
                       <option key={slot} value={slot}>
@@ -258,13 +260,13 @@ export function ReservationsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">Guests *</label>
+                  <label className="block text-xs text-[#2B050B]/70 mb-1.5">Guests *</label>
                   <div className="flex items-stretch gap-2">
                     <button
                       type="button"
                       aria-label="One fewer guest"
                       onClick={() => setGuests((g) => Math.max(1, g - 1))}
-                      className="inline-flex items-center justify-center min-w-11 min-h-11 px-3 rounded-xl liquid-glass-btn text-[#FAF5EB]"
+                      className="inline-flex items-center justify-center min-w-11 min-h-11 px-3 rounded-xl liquid-glass-btn text-[#2B050B]"
                     >
                       <Minus className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -276,13 +278,13 @@ export function ReservationsPage() {
                       value={guests}
                       onChange={(e) => setGuests(Number(e.target.value))}
                       aria-label="Number of guests"
-                      className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-center text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                      className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-center text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
                     />
                     <button
                       type="button"
                       aria-label="One more guest"
                       onClick={() => setGuests((g) => Math.min(120, g + 1))}
-                      className="inline-flex items-center justify-center min-w-11 min-h-11 px-3 rounded-xl liquid-glass-btn text-[#FAF5EB]"
+                      className="inline-flex items-center justify-center min-w-11 min-h-11 px-3 rounded-xl liquid-glass-btn text-[#2B050B]"
                     >
                       <Plus className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -292,13 +294,13 @@ export function ReservationsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">
+                  <label className="block text-xs text-[#2B050B]/70 mb-1.5">
                     Seating Preference
                   </label>
                   <select
                     value={seatingPreference}
                     onChange={(e) => setSeatingPreference(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                    className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
                   >
                     <option>Main Dining Hall</option>
                     <option>Window Side (Road-16 View)</option>
@@ -307,11 +309,11 @@ export function ReservationsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">Occasion</label>
+                  <label className="block text-xs text-[#2B050B]/70 mb-1.5">Occasion</label>
                   <select
                     value={occasion}
                     onChange={(e) => setOccasion(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                    className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
                   >
                     <option>Family Dining</option>
                     <option>Birthday / Anniversary</option>
@@ -322,18 +324,18 @@ export function ReservationsPage() {
               </div>
 
               <div>
-                <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">Email (Optional)</label>
+                <label className="block text-xs text-[#2B050B]/70 mb-1.5">Email (Optional)</label>
                 <input
                   type="email"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-[#FAF5EB]/70 mb-1.5">
+                <label className="block text-xs text-[#2B050B]/70 mb-1.5">
                   Special Requests / Setup Notes
                 </label>
                 <textarea
@@ -341,7 +343,7 @@ export function ReservationsPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="High chair, birthday setup, pre-ordered platters..."
-                  className="w-full px-4 py-3 rounded-xl bg-[#160408]/80 border border-[#E6C47B]/25 text-sm text-[#FAF5EB] focus:outline-none focus:border-[#E6C47B]"
+                  className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
                 />
               </div>
 
