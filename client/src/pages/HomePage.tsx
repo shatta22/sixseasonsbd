@@ -529,10 +529,28 @@ export function HomePage() {
               whatever the occasion, whatever the hunger.
             </p>
             <p className="text-[#2B050B]/80 leading-relaxed">
-              The menu stays short on purpose so every plate can be done
-              properly: slow braises, hand-made wrappers, and sauces made in-house.
-              If something is on the menu, it is because we would eat it ourselves.
+              The menu stays purposeful so every plate can be cooked to order:
+              char-seared sizzlers, hand-folded wonthons, Thai &amp; Korean broths,
+              and sauces simmered in-house. Managed by{' '}
+              <strong className="text-[#9A6B1F]">{config.restaurant.managingDirector}</strong>{' '}
+              under Restaurant &amp; Hospitality Management, we welcome families
+              daily with 100% Halal ingredients, a Kids Play Zone, and zero service charge.
             </p>
+            <div className="pt-1 flex flex-wrap gap-3">
+              <Link
+                to="/journal"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#9A6B1F] hover:underline"
+              >
+                <span>Read our Culinary Journal &amp; Dining Guides</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/about"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2B050B]/80 hover:text-[#9A6B1F]"
+              >
+                <span>Meet Our Team</span>
+              </Link>
+            </div>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:gap-4">
             {[

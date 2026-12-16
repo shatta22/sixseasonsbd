@@ -59,7 +59,16 @@
 
 ---
 
-## ৬. টেবিল QR কোড ও প্রিন্ট মেনু PDF
+## ৬. Google Sheets ও Excel-এ প্রতিদিন অটো-আপডেট (Daily Auto-Sync)
+
+১. **Payments, Foodpanda & Socials** ট্যাবে গিয়ে **Google Sheets & Excel Daily Auto-Sync (11:10 PM BD)** সেকশনটি খুলুন।
+২. **"60-Second Free Setup: Copy Google Apps Script"** অংশে ক্লিক করে কোডটি কপি করুন এবং আপনার Google Sheet-এর **Extensions → Apps Script**-এ পেস্ট করে **Deploy → New deployment → Web app (Anyone can access)** হিসেবে ডিপ্লয় করুন।
+৩. পাওয়া URL-টি অ্যাডমিন প্যানেলে বসিয়ে **Save All Settings** চাপুন।
+৪. এরপর থেকে প্রতিদিন রাত **১১:১০ PM** (দোকান বন্ধের পর) সারাদিনের **মোট অর্ডার, ভ্যাট ৫%, ক্যাশ/SSLCommerz/bKash/Nagad হিসাব ও টপ ডিশ** স্বয়ংক্রিয়ভাবে আপনার শীটে যোগ হয়ে যাবে। চাইলে **Sales & VAT Report** ট্যাব থেকে **Sync to Sheets** বাটনে ক্লিক করে যেকোনো সময় তাৎক্ষণিক সিঙ্ক করতে পারবেন।
+
+---
+
+## ৭. টেবিল QR কোড ও প্রিন্ট মেনু PDF
 
 - **Table QR Codes** ট্যাবে গিয়ে টেবিল সংখ্যা (যেমন `15`) লিখুন এবং **Print Sheet** চাপুন—প্রতিটি টেবিলের জন্য ব্র্যান্ডেড QR কার্ড প্রিন্ট হবে।
 - কাস্টমারদের হাতে দেওয়ার জন্য সম্পূর্ণ মেনু PDF আকারে চাইলে `/menu` পেজে গিয়ে **Print / Save PDF Menu** বাটনে ক্লিক করুন।

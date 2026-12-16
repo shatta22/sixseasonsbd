@@ -23,6 +23,7 @@ import { GalleryPage } from './pages/GalleryPage';
 import { AboutPage } from './pages/AboutPage';
 import { FaqsPage } from './pages/FaqsPage';
 import { ContactPage } from './pages/ContactPage';
+import { JournalPage } from './pages/JournalPage';
 import { AdminPage } from './pages/AdminPage';
 import { KitchenPage } from './pages/KitchenPage';
 import { PerfGate } from './fx/EffectsCanvas';
@@ -99,6 +100,7 @@ function AnimatedRoutes() {
         <Route path="/reservations" element={<ReservationsPage />} />
         <Route path="/gallery" element={<GalleryPage />} />
         <Route path="/about" element={<AboutPage />} />
+        <Route path="/journal" element={<JournalPage />} />
         <Route path="/faqs" element={<FaqsPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path={STAFF_PORTAL_PATH} element={<AdminPage />} />

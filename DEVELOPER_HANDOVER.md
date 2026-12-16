@@ -29,7 +29,8 @@ sixseasonsbd-main/
 │       ├── adapters/
 │       │   ├── deliveryAdapters.js   # Foodpanda ও Pathao Food API অ্যাডাপ্টার
 │       │   ├── paymentAdapters.js    # SSLCommerz পেমেন্ট গেটওয়ে ইনিশিয়েশন ও ভ্যালিডেশন
-│       │   └── notificationAdapters.js # কাস্টমার SMS/WhatsApp ও শেফ কিচেন অটো-ওয়েবহুক
+│       │   ├── notificationAdapters.js # কাস্টমার SMS/WhatsApp ও শেফ কিচেন অটো-ওয়েবহুক
+│       │   └── sheetsSync.js         # Google Sheets / Excel দৈনিক (11:10 PM BD) অটো-সিঙ্ক স্ক্রিপ্ট
 │       └── routes/
 │           ├── public.js             # পাবলিক API: মেনু, অর্ডার, কুপন, রিজার্ভেশন, রিভিউ, কনফিগ
 │           └── admin.js              # প্রোটেক্টেড স্টাফ API (owner/cashier/kitchen RBAC)
@@ -83,6 +84,7 @@ sixseasonsbd-main/
   2. `printCustomerReceipt80mm()` — থার্মাল ৮০মিমি প্রিন্টারের জন্য ক্রেস্ট লোগোযুক্ত কাস্টমার বিল।
   3. `printMenuPdf()` — A4 সাইজে সম্পূর্ণ ডিজিটাল মেনু PDF সেভ/প্রিন্ট করার টেমপ্লেট।
 - **অটোমেটেড ওয়েবহুক (শেফ ও কাস্টমার):** অর্ডার তৈরি বা স্ট্যাটাস আপডেট হলে `notificationAdapters.js` ব্যাকগ্রাউন্ডে `chef_webhook_url` (শেফের টেলিগ্রাম/WhatsApp/n8n/Slack) ও `order_webhook_url` (কাস্টমার SMS/WhatsApp)-এ JSON পেলোড পাঠায়।
+- **Google Sheets ও Excel দৈনিক অটো-সিঙ্ক:** `server/src/adapters/sheetsSync.js` সার্ভার চালু হলে প্রতি ১৫ মিনিটে ঢাকা সময় চেক করে এবং প্রতিদিন রাত ১১:১০ PM-এর পর `sheets_webhook_url`-এ সারাদিনের সেলস, ভ্যাট, পেমেন্ট ও টপ ডিশের সামারি পাঠায়।
 
 ---
 
@@ -127,7 +129,7 @@ sixseasonsbd-main/
 - **Admin (`/api/admin/*` — Auth Cookie/Bearer Token প্রয়োজন):**
   - `POST /api/admin/login`, `POST /api/admin/logout`, `GET /api/admin/me`, `POST /api/admin/change-password`
   - `GET /api/admin/dashboard`, `PATCH /api/admin/orders/:id`, `GET /api/admin/reports`, `GET /api/admin/audit`, `GET /api/admin/backup`
-  - `PUT /api/admin/settings`, `POST /api/admin/test-webhook`, `POST /api/admin/upload-asset`
+  - `PUT /api/admin/settings`, `POST /api/admin/test-webhook`, `POST /api/admin/sheets-sync`, `POST /api/admin/upload-asset`
   - `POST/PATCH/DELETE` ফর `/menu-items`, `/menu-pages`, `/gallery`, `/coupons`, `/staff`, `/reviews/:id`, `/reservations/:id`
 
 ---
