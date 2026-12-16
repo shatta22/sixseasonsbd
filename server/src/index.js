@@ -379,9 +379,21 @@ export function createApp() {
   return app;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+const isDirectEntry = (() => {
+  try {
+    return Boolean(
+      process.argv[1] &&
+        fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))
+    );
+  } catch {
+    return process.argv[1] === fileURLToPath(import.meta.url);
+  }
+})();
+
+if (isDirectEntry) {
   const port = Number(process.env.PORT || 5050);
-  const host = process.env.HOST || '0.0.0.0';
+  const host = process.env.HOST && process.env.HOST !== 'localhost' ? process.env.HOST : '0.0.0.0';
+  console.log(`Starting Six Seasons Restaurant API on ${host}:${port}...`);
   const app = createApp();
   const server = app.listen(port, host, () => {
     console.log(`Six Seasons Restaurant API listening on http://${host}:${port}`);
