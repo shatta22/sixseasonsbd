@@ -52,11 +52,11 @@ const FALLBACK_CONFIG: PublicConfig = {
     ogImageUrl: '/media/gallery/099A9280.jpg',
   },
   theme: {
-    bgPrimary: '#F7F0E3',
-    bgDeep: '#FBF6EC',
-    goldPrimary: '#B08233',
-    goldSecondary: '#9A6B1F',
-    textIvory: '#2B050B',
+    bgPrimary: '#440b17',
+    bgDeep: '#130206',
+    goldPrimary: '#e6c47b',
+    goldSecondary: '#c99a49',
+    textIvory: '#faf5eb',
   },
   socials: {
     facebookUrl: '',

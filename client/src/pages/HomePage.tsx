@@ -407,7 +407,7 @@ export function HomePage() {
           className="absolute inset-0 transition-[background] duration-1000 ease-out"
           style={{
             background:
-              'linear-gradient(100deg, rgba(251,246,236,0.97) 0%, rgba(251,246,236,0.9) 42%, rgba(247,240,227,0.62) 100%)',
+              'linear-gradient(100deg, rgba(19,2,6,0.95) 0%, rgba(19,2,6,0.84) 44%, rgba(68,11,23,0.48) 100%)',
           }}
         />
 
@@ -417,7 +417,7 @@ export function HomePage() {
               {config.restaurant.heroBadge}
             </p>
 
-            <h1 data-hero-stagger className="font-serif text-[2.35rem] sm:text-6xl lg:text-7xl font-bold leading-[1.06] tracking-tight text-[#2B050B]">
+            <h1 data-hero-stagger className="font-serif text-[2.35rem] sm:text-6xl lg:text-7xl font-bold leading-[1.06] tracking-tight text-[#FAF5EB]">
               {config.restaurant.heroTitle}{' '}
               {perfCapable ? (
                 <ShinyText
@@ -425,7 +425,7 @@ export function HomePage() {
                   className="font-semibold"
                 />
               ) : (
-                <span className="font-semibold text-[#9A6B1F]">
+                <span className="font-semibold text-[#E6C47B]">
                   {config.restaurant.heroHighlight}
                 </span>
               )}{' '}
@@ -589,10 +589,10 @@ export function HomePage() {
           <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">
             Why Dine With Us
           </p>
-          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#2B050B] mt-2">
+          <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#FAF5EB] mt-2">
             {perfCapable ? (
               <GradientText
-                colors={['#2B050B', '#9A6B1F', '#5A1220']}
+                colors={['#E6C47B', '#F5E2AE', '#C99A49']}
                 className="font-semibold"
               >
                 Crafted for Families, Food Lovers &amp; Celebrations

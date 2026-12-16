@@ -92,11 +92,11 @@ function buildMediaAndTheme(settings) {
       ogImageUrl: settings.og_image_url || '/media/gallery/099A9280.jpg',
     },
     theme: {
-      bgPrimary: settings.theme_bg_primary || '#F7F0E3',
-      bgDeep: settings.theme_bg_deep || '#FBF6EC',
-      goldPrimary: settings.theme_gold_primary || '#B08233',
-      goldSecondary: settings.theme_gold_secondary || '#9A6B1F',
-      textIvory: settings.theme_text_ivory || '#2B050B',
+      bgPrimary: settings.theme_bg_primary || '#440b17',
+      bgDeep: settings.theme_bg_deep || '#130206',
+      goldPrimary: settings.theme_gold_primary || '#e6c47b',
+      goldSecondary: settings.theme_gold_secondary || '#c99a49',
+      textIvory: settings.theme_text_ivory || '#faf5eb',
     },
   };
 }

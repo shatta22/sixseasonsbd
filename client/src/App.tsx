@@ -27,8 +27,7 @@ import { JournalPage } from './pages/JournalPage';
 import { AdminPage } from './pages/AdminPage';
 import { KitchenPage } from './pages/KitchenPage';
 import { PerfGate } from './fx/EffectsCanvas';
-import { GsapFx } from './fx/GsapFx';
-import { initSmoothScroll, scrollToElement, scrollToTopNow } from './utils/scroll';
+import { scrollToElement, scrollToTopNow } from './utils/scroll';
 import { pageTitleFor } from './utils/pageTitles';
 
 function ScrollToTop() {
@@ -47,13 +46,6 @@ function ScrollToTop() {
 }
 
 const STAFF_PORTAL_PATH = import.meta.env.VITE_STAFF_PORTAL_PATH || '/staff-portal';
-
-function SmoothScrollMount() {
-  useEffect(() => {
-    void initSmoothScroll();
-  }, []);
-  return null;
-}
 
 function CanonicalUpdater() {
   const { pathname } = useLocation();
@@ -127,12 +119,10 @@ export default function App() {
               </a>
               <AmbientBackdrop />
               <PerfGate />
-              <SmoothScrollMount />
-              <GsapFx />
               <FlyToCart />
               <AnnouncementBar />
               <IntroSplash />
-              <div className="min-h-screen flex flex-col text-[#2B050B] pb-24 md:pb-0">
+              <div className="min-h-screen flex flex-col text-[#FAF5EB] pb-24 md:pb-0">
                 <Navbar />
                 <CartDrawer />
                 <CartFeedbackToast />

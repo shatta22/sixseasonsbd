@@ -236,15 +236,15 @@ export function CylinderCarousel({ items, selectedIndex, onIndexChange }: Cylind
                 <div className="absolute inset-0 opacity-75">
                   <DishIllustrationSvg id={dish.id} />
                 </div>
-                <div className="absolute inset-0 bg-gradient-to-t from-[#EFE4D0] via-[#EFE4D0]/5 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#1c0409] via-[#1c0409]/35 to-transparent" />
                 <span className="absolute top-2.5 left-2.5 text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#E6C47B]/90 text-[#160408] font-bold">
                   {dish.cuisine}
                 </span>
                 <span className="absolute bottom-2.5 left-2.5 right-2.5">
-                  <span className="block text-[12px] font-bold text-[#2B050B] leading-tight line-clamp-1">
+                  <span className="block text-[12px] font-bold text-[#FAF5EB] leading-tight line-clamp-1">
                     {t(dish.title, dish.bnTitle)}
                   </span>
-                  <span className="block text-[12px] font-semibold text-[#9A6B1F]">
+                  <span className="block text-[12px] font-semibold text-[#E6C47B]">
                     Tk. {dish.price.toLocaleString()}
                   </span>
                 </span>
