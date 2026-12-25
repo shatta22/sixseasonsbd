@@ -22,6 +22,7 @@ import { ReservationsPage } from './pages/ReservationsPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { AboutPage } from './pages/AboutPage';
 import { CateringPage } from './pages/CateringPage';
+import { MembershipPage } from './pages/MembershipPage';
 import { FaqsPage } from './pages/FaqsPage';
 import { ContactPage } from './pages/ContactPage';
 import { JournalPage } from './pages/JournalPage';
@@ -94,6 +95,7 @@ function AnimatedRoutes() {
         <Route path="/gallery" element={<GalleryPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/catering" element={<CateringPage />} />
+        <Route path="/membership" element={<MembershipPage />} />
         <Route path="/journal" element={<JournalPage />} />
         <Route path="/faqs" element={<FaqsPage />} />
         <Route path="/contact" element={<ContactPage />} />

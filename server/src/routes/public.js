@@ -928,4 +928,59 @@ router.post('/contact', (req, res) => {
   });
 });
 
+router.post('/memberships/join', (req, res) => {
+  const db = getDb();
+  const { customerName, customerPhone, customerEmail = '', birthday = '' } = req.body || {};
+  const safeName = cleanText(customerName, 100);
+  const safePhone = cleanPhone(customerPhone, 28);
+  const safeEmail = cleanText(customerEmail, 160).toLowerCase();
+  const safeBirthday = cleanText(birthday, 20);
+
+  if (!safeName || safePhone.length < 6) {
+    return res.status(400).json({ error: 'Valid name and mobile number are required.' });
+  }
+  if (safeEmail && !isValidEmail(safeEmail)) {
+    return res.status(400).json({ error: 'Please provide a valid email address.' });
+  }
+
+  const normalizedDigits = safePhone.replace(/[^0-9]/g, '');
+  const existing = db
+    .prepare('SELECT * FROM memberships WHERE customer_phone = ? OR REPLACE(REPLACE(customer_phone, "+", ""), " ", "") = ?')
+    .get(safePhone, normalizedDigits);
+  if (existing) {
+    return res.json({ member: existing, existing: true });
+  }
+
+  const memberCode = generateCode('SS-VIP');
+  const createdAt = new Date().toISOString();
+  const info = db
+    .prepare(
+      'INSERT INTO memberships (member_code, customer_name, customer_phone, customer_email, birthday, tier, points, visits, created_at) VALUES (?, ?, ?, ?, ?, ?, 100, 1, ?)'
+    )
+    .run(memberCode, safeName, safePhone, safeEmail, safeBirthday, 'Silver', createdAt);
+
+  const member = db
+    .prepare('SELECT * FROM memberships WHERE id = ?')
+    .get(Number(info.lastInsertRowid));
+  return res.status(201).json({ member, existing: false });
+});
+
+router.get('/memberships/lookup', (req, res) => {
+  const db = getDb();
+  const q = cleanText(String(req.query.q || ''), 60);
+  if (!q) {
+    return res.status(400).json({ error: 'Please enter a VIP Member ID or phone number.' });
+  }
+  const digits = q.replace(/[^0-9]/g, '');
+  const member = db
+    .prepare(
+      'SELECT member_code, customer_name, tier, points, visits, created_at FROM memberships WHERE UPPER(member_code) = ? OR customer_phone = ? OR (? != "" AND REPLACE(REPLACE(customer_phone, "+", ""), " ", "") = ?)'
+    )
+    .get(q.toUpperCase(), q, digits, digits);
+  if (!member) {
+    return res.status(404).json({ error: 'No Six Seasons VIP membership found for that ID or phone.' });
+  }
+  return res.json({ member });
+});
+
 export default router;

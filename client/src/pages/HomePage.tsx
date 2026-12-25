@@ -170,158 +170,22 @@ export function HomePage() {
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // GSAP hero entrance — expanding media reveal synced with the splash
-  // hand-off, then staggered copy/CTAs/chips and the 3D stage settle in.
-  // Pending states live in CSS (.hero-pending) so there's no flash before
-  // the GSAP chunk arrives; a watchdog strips them if GSAP never loads.
-  // transform/clip-path/opacity only — compositor-fast on mobile too.
-  useEffect(() => {
-    const section = document.querySelector<HTMLElement>('[data-hero-section]');
-    if (!section) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      section.classList.remove('hero-pending');
-      return;
-    }
-
-    let cancelled = false;
-    let revealed = false;
-    let killTimeline: (() => void) | undefined;
-    let fallbackTimer = 0;
-    let watchdogTimer = 0;
-    let onSplashDone: (() => void) | undefined;
-
-    const stripPending = () => {
-      revealed = true;
-      section.classList.remove('hero-pending');
-    };
-
-    const start = () => {
-      if (cancelled) return;
-      window.clearTimeout(fallbackTimer);
-      import('gsap')
-        .then(({ gsap }) => {
-          if (cancelled || revealed) return;
-          const media = section.querySelector('[data-hero-media]');
-          const tint = section.querySelector('[data-hero-tint]');
-          const items = section.querySelectorAll('[data-hero-stagger]');
-          const stage = section.querySelector('[data-hero-stage]');
-          const cue = section.querySelector('[data-hero-cue]');
-          // Drop pending in the same task as the timeline's first writes —
-          // no paint happens in between, so no flash of final-state hero.
-          stripPending();
-          const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-          killTimeline = () => tl.kill();
-          if (media) {
-            tl.fromTo(
-              media,
-              { clipPath: 'inset(11% 6% 11% 6% round 36px)' },
-              {
-                clipPath: 'inset(0% 0% 0% 0% round 0px)',
-                duration: 1.6,
-                ease: 'power4.inOut',
-                clearProps: 'clipPath',
-              },
-              0
-            );
-          }
-          if (tint) {
-            tl.fromTo(
-              tint,
-              { opacity: 0 },
-              { opacity: 1, duration: 1.2, clearProps: 'opacity' },
-              0.15
-            );
-          }
-          if (items.length > 0) {
-            tl.fromTo(
-              items,
-              { y: 30, opacity: 0 },
-              {
-                y: 0,
-                opacity: 1,
-                duration: 0.9,
-                stagger: 0.09,
-                clearProps: 'transform,opacity',
-              },
-              0.45
-            );
-          }
-          if (stage) {
-            tl.fromTo(
-              stage,
-              { y: 36, scale: 0.94, opacity: 0 },
-              {
-                y: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 1.15,
-                clearProps: 'transform,opacity',
-              },
-              0.6
-            );
-          }
-          if (cue) {
-            tl.fromTo(
-              cue,
-              { y: 10, opacity: 0, xPercent: -50 },
-              {
-                y: 0,
-                opacity: 1,
-                xPercent: -50,
-                duration: 0.7,
-                clearProps: 'transform,opacity',
-              },
-              1.25
-            );
-          }
-        })
-        .catch(() => stripPending());
-    };
-
-    // Splash visible right now? Wait for its hand-off event; otherwise
-    // (repeat visit in this session) reveal immediately.
-    const splashPresent = document.querySelector('.splash-overlay') !== null;
-    if (!splashPresent) {
-      start();
-    } else {
-      onSplashDone = () => start();
-      window.addEventListener('ss:splash-done', onSplashDone, { once: true });
-      fallbackTimer = window.setTimeout(() => {
-        if (onSplashDone) window.removeEventListener('ss:splash-done', onSplashDone);
-        start();
-      }, 1900);
-    }
-    // Last resort: hero content must appear even if the GSAP chunk stalls.
-    watchdogTimer = window.setTimeout(() => {
-      if (!revealed) stripPending();
-    }, 3000);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(fallbackTimer);
-      window.clearTimeout(watchdogTimer);
-      if (onSplashDone) window.removeEventListener('ss:splash-done', onSplashDone);
-      killTimeline?.();
-    };
-  }, []);
   const { addItem } = useCart();
 
   useEffect(() => {
     setFeaturedLoading(true);
     api
-      .getMenu({ featured: true })
-      .then((d) => setFeatured(d.items.slice(0, 6)))
-      .catch(() => {})
-      .finally(() => setFeaturedLoading(false));
-    api
       .getMenu()
       .then((d) => {
-        const combos = d.items.filter((m) =>
-          /couple combo|set menu/i.test(`${m.name} ${m.category}`)
+        setFeatured(d.items.filter((m) => m.is_featured === 1).slice(0, 6));
+        setComboSpotlight(
+          d.items
+            .filter((m) => /couple combo|set menu/i.test(`${m.name} ${m.category}`))
+            .slice(0, 3)
         );
-        setComboSpotlight(combos.slice(0, 3));
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setFeaturedLoading(false));
     api.getReviews().then((d) => setReviews(d.reviews.slice(0, 3))).catch(() => {});
     api
       .getGallery()
@@ -397,14 +261,14 @@ export function HomePage() {
 
   return (
     <div className="relative overflow-hidden">
-      {/* Hero Section */}
+      {/* Full-Viewport Cinematic Hero Section (zero-delay instant paint) */}
       <section
         data-hero-section
-        className="hero-pending relative min-h-[86vh] sm:min-h-[92vh] flex items-center pt-24 sm:pt-28 pb-12 sm:pb-16 px-4 sm:px-6"
+        className="relative min-h-[100svh] flex items-center pt-24 sm:pt-28 pb-16 px-4 sm:px-6"
       >
         <div
           data-hero-media
-          className="absolute inset-0 scale-[1.07]"
+          className="absolute inset-0 scale-[1.04]"
           aria-hidden="true"
         >
           <div
@@ -415,10 +279,10 @@ export function HomePage() {
         </div>
         <div
           data-hero-tint
-          className="absolute inset-0 transition-[background] duration-1000 ease-out"
+          className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(100deg, rgba(19,2,6,0.95) 0%, rgba(19,2,6,0.84) 44%, rgba(68,11,23,0.48) 100%)',
+              'linear-gradient(105deg, rgba(42,6,14,0.94) 0%, rgba(64,10,22,0.82) 48%, rgba(92,17,33,0.44) 100%)',
           }}
         />
 
@@ -513,17 +377,18 @@ export function HomePage() {
         </div>
 
         <a
-          href="#signature-dishes"
+          href="#enter-dining"
           data-hero-cue
-          aria-label="Scroll to signature dishes"
-          className="scroll-cue absolute bottom-5 left-1/2 -translate-x-1/2 z-10 hidden sm:flex w-11 h-11 items-center justify-center rounded-full liquid-glass-btn text-[#9A6B1F]"
+          aria-label="Scroll down to enter dining room"
+          className="scroll-cue absolute bottom-5 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-2 px-4 py-2 rounded-full liquid-glass-btn text-xs font-semibold text-[#E6C47B]"
         >
-          <ChevronDown className="w-5 h-5" aria-hidden="true" />
+          <span>{t('Scroll to Enter', 'নিচে স্ক্রল করুন')}</span>
+          <ChevronDown className="w-4 h-4" aria-hidden="true" />
         </a>
       </section>
 
       {/* Our Story */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <section id="enter-dining" className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center">
           <div className="space-y-4">
             <p className="text-xs uppercase tracking-[0.25em] text-[#9A6B1F] font-semibold">

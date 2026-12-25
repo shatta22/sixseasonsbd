@@ -138,6 +138,39 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  joinMembership: (payload: {
+    customerName: string;
+    customerPhone: string;
+    customerEmail?: string;
+    birthday?: string;
+  }) =>
+    request<{
+      member: {
+        id: number;
+        member_code: string;
+        customer_name: string;
+        customer_phone: string;
+        tier: string;
+        points: number;
+        visits: number;
+        created_at: string;
+      };
+      existing: boolean;
+    }>('/memberships/join', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  lookupMembership: (q: string) =>
+    request<{
+      member: {
+        member_code: string;
+        customer_name: string;
+        tier: string;
+        points: number;
+        visits: number;
+        created_at: string;
+      };
+    }>(`/memberships/lookup?q=${encodeURIComponent(q)}`),
   adminLogin: (password: string, username = 'owner') =>
     request<{
       ok: boolean;

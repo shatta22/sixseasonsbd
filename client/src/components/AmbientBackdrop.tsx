@@ -4,49 +4,35 @@ export function AmbientBackdrop() {
       className="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none"
       aria-hidden="true"
     >
-      {/* Crisp architectural deep-maroon canvas */}
+      {/* Rich, luminous royal maroon canvas (vibrant & warm, never dull black) */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 85% 55% at 50% 0%, var(--ss-bg-primary) 0%, var(--ss-bg-deep) 78%)',
+            'radial-gradient(ellipse 90% 60% at 50% 0%, #6d1629 0%, #3d0914 55%, #24040b 100%)',
         }}
       />
 
-      {/* Soft static aurora — gives the glass blur something to refract.
-          Pure radial gradients: no canvas, no animation loop, no jank. */}
+      {/* Soft static golden & crimson aurora — zero animation loop, zero SVG filter lag */}
       <div
-        className="absolute -top-40 right-[-8%] h-[34rem] w-[34rem] rounded-full"
+        className="absolute -top-36 right-[-6%] h-[34rem] w-[34rem] rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(230,196,123,0.20) 0%, rgba(201,154,73,0.08) 45%, transparent 70%)',
+            'radial-gradient(circle, rgba(230,196,123,0.24) 0%, rgba(201,154,73,0.10) 45%, transparent 70%)',
         }}
       />
       <div
-        className="absolute top-[38%] left-[-12%] h-[30rem] w-[30rem] rounded-full"
+        className="absolute top-[36%] left-[-10%] h-[30rem] w-[30rem] rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(150,44,62,0.26) 0%, rgba(90,18,32,0.10) 48%, transparent 72%)',
+            'radial-gradient(circle, rgba(168,44,68,0.34) 0%, rgba(105,20,38,0.14) 48%, transparent 72%)',
         }}
       />
       <div
-        className="absolute bottom-[-18%] right-[16%] h-[26rem] w-[26rem] rounded-full"
+        className="absolute bottom-[-14%] right-[16%] h-[28rem] w-[28rem] rounded-full"
         style={{
           background:
-            'radial-gradient(circle, rgba(201,154,73,0.13) 0%, transparent 68%)',
-        }}
-      />
-
-      {/* Film grain texture (static tile) */}
-      <div className="film-grain" aria-hidden="true" />
-
-      {/* Subtle hairline architectural grid */}
-      <div
-        className="absolute inset-0 opacity-[0.025]"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, var(--ss-gold-primary) 1px, transparent 1px), linear-gradient(to bottom, var(--ss-gold-primary) 1px, transparent 1px)',
-          backgroundSize: '72px 72px',
+            'radial-gradient(circle, rgba(230,196,123,0.18) 0%, transparent 68%)',
         }}
       />
     </div>

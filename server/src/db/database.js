@@ -179,6 +179,19 @@ export function getDb() {
       details TEXT DEFAULT '',
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS memberships (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      member_code TEXT UNIQUE NOT NULL,
+      customer_name TEXT NOT NULL,
+      customer_phone TEXT UNIQUE NOT NULL,
+      customer_email TEXT DEFAULT '',
+      birthday TEXT DEFAULT '',
+      tier TEXT NOT NULL DEFAULT 'Silver',
+      points INTEGER NOT NULL DEFAULT 100,
+      visits INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
   `);
 
   ensureColumn(db, 'orders', 'coupon_code', "TEXT DEFAULT ''");

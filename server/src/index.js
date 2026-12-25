@@ -221,9 +221,10 @@ function renderHtmlWithSeo(rawHtml, req) {
 
   const ssrFallbackHtml = `
     <div id="root">
+      <div style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">
       <header>
         <nav aria-label="Primary Navigation">
-          <a href="/">Home</a> · <a href="/menu">Complete Menu (190+ Dishes)</a> · <a href="/order">Order Online</a> · <a href="/reservations">Book a Table</a> · <a href="/catering">Catering &amp; Events</a> · <a href="/journal">Culinary Journal</a> · <a href="/about">About Us</a> · <a href="/faqs">FAQs</a> · <a href="/contact">Contact &amp; Reviews</a>
+          <a href="/">Home</a> · <a href="/menu">Complete Menu (190+ Dishes)</a> · <a href="/order">Order Online</a> · <a href="/reservations">Book a Table</a> · <a href="/catering">Catering &amp; Events</a> · <a href="/membership">VIP Membership</a> · <a href="/journal">Culinary Journal</a> · <a href="/about">About Us</a> · <a href="/faqs">FAQs</a> · <a href="/contact">Contact &amp; Reviews</a>
         </nav>
       </header>
       <main>
@@ -256,6 +257,7 @@ function renderHtmlWithSeo(rawHtml, req) {
       <footer>
         <p>${escapeHtmlText(name)} · ${escapeHtmlText(address)} · Open Daily: ${escapeHtmlText(hours)} · Hotline: +88 01348 285961 · Email: ${escapeHtmlText(email)}</p>
       </footer>
+      </div>
     </div>
   `;
 

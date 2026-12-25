@@ -4,6 +4,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/track': 'Track Your Order — Six Seasons Restaurant',
   '/reservations': 'Reserve a Table — Six Seasons Restaurant, Dhanmondi',
   '/catering': 'Catering & Private Events — Six Seasons Restaurant, Dhanmondi',
+  '/membership': 'VIP Membership & Rewards — Six Seasons Restaurant, Dhanmondi',
   '/journal': 'Culinary Journal & Guides — Six Seasons Restaurant, Dhanmondi',
   '/gallery': 'Photo Gallery — Six Seasons Restaurant, Dhanmondi',
   '/about': 'About Us — Six Seasons Restaurant, Dhanmondi',

@@ -17,8 +17,8 @@
 
 @layer base {
   :root {
-    --ss-bg-primary: #440b17;
-    --ss-bg-deep: #130206;
+    --ss-bg-primary: #6d1629;
+    --ss-bg-deep: #24040b;
     --ss-gold-primary: #e6c47b;
     --ss-gold-secondary: #c99a49;
     --ss-text-ivory: #faf5eb;
@@ -497,6 +497,16 @@ html.perf-low .skeleton-shimmer::after {
 .arch-frame {
   border-radius: 9999px 9999px 1.25rem 1.25rem;
   border: 1px solid rgba(230, 196, 123, 0.35);
+}
+
+/* Cute Golden Dumpling / Food Arrow Cursor on desktop */
+@media (hover: hover) and (pointer: fine) {
+  body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 3l9 20 3.2-7.5L23 12.5 3 3z' fill='%23E6C47B' stroke='%232B050B' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='18.5' cy='18.5' r='4.2' fill='%235a1220' stroke='%23E6C47B' stroke-width='1.4'/%3E%3Ccircle cx='18.5' cy='18.5' r='1.3' fill='%23FAF5EB'/%3E%3C/svg%3E") 3 3, auto;
+  }
+  a, button, [role='button'], select {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M3 3l9 20 3.2-7.5L23 12.5 3 3z' fill='%23FAF5EB' stroke='%235a1220' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='19' cy='19' r='4.5' fill='%23E6C47B' stroke='%232B050B' stroke-width='1.3'/%3E%3Cpath d='M17 19.5c1-1.5 3-1.5 4 0' stroke='%232B050B' stroke-width='1.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") 3 3, pointer;
+  }
 }
 
 html.perf-low .hero-orbit-ring {
