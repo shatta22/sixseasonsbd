@@ -20,7 +20,8 @@ export function ReservationsPage() {
   const [reservationDate, setReservationDate] = useState(today);
   const [reservationTime, setReservationTime] = useState('19:30');
   const [guests, setGuests] = useState(4);
-  const [seatingPreference, setSeatingPreference] = useState('Main Dining Hall');
+  const [seatingPreference, setSeatingPreference] = useState('Main Dining Hall (Crystal Chandeliers)');
+  const [roseTableSetup, setRoseTableSetup] = useState(false);
   const [occasion, setOccasion] = useState('Family Dining');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -49,7 +50,9 @@ export function ReservationsPage() {
         guests,
         seatingPreference,
         occasion,
-        notes,
+        notes: roseTableSetup
+          ? `[Request: Signature Rose Table Setup] ${notes}`.trim()
+          : notes,
       });
       setConfirmed(data.reservation);
     } catch (err) {
@@ -292,35 +295,70 @@ export function ReservationsPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs text-[#2B050B]/70 mb-1.5">
-                    Seating Preference
-                  </label>
-                  <select
-                    value={seatingPreference}
-                    onChange={(e) => setSeatingPreference(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
-                  >
-                    <option>Main Dining Hall</option>
-                    <option>Window Side (Road-16 View)</option>
-                    <option>Near Coffee &amp; Kids Play Corner</option>
-                    <option>Private Event / Banquet Zone</option>
-                  </select>
+              <div className="space-y-2.5">
+                <label className="block text-xs text-[#FAF5EB]/75">
+                  Interactive Venue Seating Zone (Level-5 Concord Lily Heights)
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {[
+                    {
+                      id: 'Main Dining Hall (Crystal Chandeliers)',
+                      sub: 'Arched alcoves & warm central ambiance',
+                    },
+                    {
+                      id: 'Window Side (Road-16 View)',
+                      sub: 'Romantic overlooking Dhanmondi Old-27',
+                    },
+                    {
+                      id: 'Near Coffee & Kids Play Corner',
+                      sub: 'Ideal for families with children',
+                    },
+                    {
+                      id: 'Dedicated Event Floor',
+                      sub: 'Private parties, birthdays & corporate groups',
+                    },
+                  ].map((zone) => {
+                    const active = seatingPreference === zone.id;
+                    return (
+                      <button
+                        key={zone.id}
+                        type="button"
+                        onClick={() => setSeatingPreference(zone.id)}
+                        className={`text-left rounded-2xl p-3 border transition ${
+                          active
+                            ? 'bg-[#5a1220] border-[#E6C47B]'
+                            : 'glass-panel-light border-[#E6C47B]/20'
+                        }`}
+                      >
+                        <p className="text-xs font-bold text-[#FAF5EB]">{zone.id}</p>
+                        <p className="text-[11px] text-[#FAF5EB]/65 mt-0.5">{zone.sub}</p>
+                      </button>
+                    );
+                  })}
                 </div>
-                <div>
-                  <label className="block text-xs text-[#2B050B]/70 mb-1.5">Occasion</label>
-                  <select
-                    value={occasion}
-                    onChange={(e) => setOccasion(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
-                  >
-                    <option>Family Dining</option>
-                    <option>Birthday / Anniversary</option>
-                    <option>Corporate Lunch / Dinner</option>
-                    <option>Outside Catering Consultation</option>
-                  </select>
-                </div>
+                <label className="inline-flex items-center gap-2 text-xs text-[#E6C47B] cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={roseTableSetup}
+                    onChange={(e) => setRoseTableSetup(e.target.checked)}
+                    className="accent-[#E6C47B] w-4 h-4"
+                  />
+                  <span>Request Signature Rose Table Setup (Anniversaries / Couples)</span>
+                </label>
+              </div>
+
+              <div>
+                <label className="block text-xs text-[#2B050B]/70 mb-1.5">Occasion</label>
+                <select
+                  value={occasion}
+                  onChange={(e) => setOccasion(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-[#F7F0E3]/80 border border-[#E6C47B]/25 text-sm text-[#2B050B] focus:outline-none focus:border-[#E6C47B]"
+                >
+                  <option>Family Dining</option>
+                  <option>Birthday / Anniversary</option>
+                  <option>Corporate Lunch / Dinner</option>
+                  <option>Outside Catering Consultation</option>
+                </select>
               </div>
 
               <div>

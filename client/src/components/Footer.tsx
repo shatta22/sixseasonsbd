@@ -86,6 +86,7 @@ export function Footer() {
               <li><Link to="/menu" className="hover:text-[#9A6B1F] transition">Full Menu</Link></li>
               <li><Link to="/order" className="hover:text-[#9A6B1F] transition">Order Online</Link></li>
               <li><Link to="/reservations" className="hover:text-[#9A6B1F] transition">Book a Table</Link></li>
+              <li><Link to="/catering" className="hover:text-[#9A6B1F] transition">Catering &amp; Events</Link></li>
               <li><Link to="/gallery" className="hover:text-[#9A6B1F] transition">Opening Gallery</Link></li>
               <li><Link to="/about" className="hover:text-[#9A6B1F] transition">About &amp; Map</Link></li>
               <li><Link to="/faqs" className="hover:text-[#9A6B1F] transition">FAQs</Link></li>

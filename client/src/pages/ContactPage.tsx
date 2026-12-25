@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Mail, MessageSquareHeart, Phone, Send, Star } from 'lucide-react';
+import { CheckCircle2, Clock, ExternalLink, Mail, MapPin, MessageSquareHeart, Phone, Send, Star } from 'lucide-react';
 import { api } from '../api';
 import type { ReviewItem } from '../types';
 import { useConfig } from '../context/ConfigContext';
@@ -345,6 +345,54 @@ export function ContactPage() {
           </div>
         </form>
       </div>
+
+      {/* Official Location Map & Hotlines */}
+      <section className="glass-panel rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-5 space-y-3">
+          <p className="text-xs uppercase tracking-[0.22em] text-[#E6C47B] font-semibold">
+            Visit Six Seasons Restaurant
+          </p>
+          <h2 className="font-serif text-3xl font-bold text-[#FAF5EB]">
+            Level-5, Concord Lily Heights
+          </h2>
+          <div className="space-y-2 text-sm text-[#FAF5EB]/80">
+            <p className="flex items-start gap-2">
+              <MapPin className="w-4 h-4 text-[#E6C47B] shrink-0 mt-1" />
+              <span>{config.restaurant.address}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#E6C47B] shrink-0" />
+              <span>Open Daily: {config.restaurant.hours}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <Phone className="w-4 h-4 text-[#E6C47B] shrink-0" />
+              <span>{config.restaurant.hotlines.join(' / ')}</span>
+            </p>
+            <p className="flex items-center gap-2">
+              <Mail className="w-4 h-4 text-[#E6C47B] shrink-0" />
+              <span>{config.restaurant.email}</span>
+            </p>
+          </div>
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=Concord+Lily+Heights%2C+Plot-8%2C+Road-16+%28Old-27%29%2C+Dhanmondi%2C+Dhaka+1209"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold gold-btn"
+          >
+            <span>Get Directions on Google Maps</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+        <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-[#E6C47B]/25 h-72 bg-[#190408]">
+          <iframe
+            title="Six Seasons Restaurant Dhanmondi Map"
+            src="https://maps.google.com/maps?q=Concord%20Lily%20Heights%2C%20Plot-8%2C%20Road-16%20%28Old-27%29%2C%20Dhanmondi%2C%20Dhaka%201209&t=&z=16&ie=UTF8&iwloc=&output=embed"
+            className="w-full h-full border-0"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      </section>
 
       {/* Live Reviews List */}
       <div className="space-y-5">

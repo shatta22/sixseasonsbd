@@ -494,6 +494,11 @@ html.perf-low .skeleton-shimmer::after {
   animation: plateRotateCW 48s linear infinite;
 }
 
+.arch-frame {
+  border-radius: 9999px 9999px 1.25rem 1.25rem;
+  border: 1px solid rgba(230, 196, 123, 0.35);
+}
+
 html.perf-low .hero-orbit-ring {
   animation: none;
 }

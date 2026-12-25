@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Play, X, Camera } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, X, Camera, Printer } from 'lucide-react';
 import { api } from '../api';
-import type { GalleryItem } from '../types';
+import type { GalleryItem, MenuPage } from '../types';
 import { useConfig } from '../context/ConfigContext';
 import { useModalA11y } from '../utils/modalA11y';
+import { printAllPhotosPdf, type PhotoPdfEntry } from '../utils/printReceipt';
 
 export function GalleryPage() {
   const { config } = useConfig();
   const [items, setItems] = useState<GalleryItem[]>([]);
+  const [menuPages, setMenuPages] = useState<MenuPage[]>([]);
   const [activeCat, setActiveCat] = useState('All');
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const lightboxRef = useRef<HTMLDivElement | null>(null);
@@ -18,6 +20,7 @@ export function GalleryPage() {
 
   useEffect(() => {
     api.getGallery().then((d) => setItems(d.items)).catch(() => {});
+    api.getMenuPages().then((d) => setMenuPages(d.pages)).catch(() => {});
   }, []);
 
   const categories = useMemo(() => {
@@ -63,9 +66,40 @@ export function GalleryPage() {
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 text-xs text-[#9A6B1F] glass-panel-light px-4 py-2 rounded-full self-start">
-          <Camera className="w-4 h-4" />
-          <span>{items.length} Curated High-Res Highlights</span>
+        <div className="flex flex-wrap items-center gap-2.5 self-start">
+          <div className="inline-flex items-center gap-2 text-xs text-[#9A6B1F] glass-panel-light px-4 py-2.5 rounded-full">
+            <Camera className="w-4 h-4" />
+            <span>{items.length} Curated High-Res Highlights</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const allPhotos: PhotoPdfEntry[] = [
+                { page: 'Home Page · Hero', title: 'Main Dining Hall Panorama', url: config.media.heroBgImage },
+                { page: 'Home & Catering', title: 'Crystal Chandelier Dining Hall', url: config.media.heroCardImg1 },
+                { page: 'Home & Catering', title: 'Dedicated Event Floor & Lounge', url: config.media.heroCardImg2 },
+                { page: 'About Page · Leadership', title: `${config.restaurant.managingDirector} & Team`, url: config.media.aboutTeamUrl },
+                { page: 'VIP Pass · Front', title: 'Six Seasons VIP Dining Pass (Front)', url: config.media.cardFrontUrl },
+                { page: 'VIP Pass · Back', title: 'Six Seasons VIP Dining Pass (Back)', url: config.media.cardBackUrl },
+                ...items.map((g) => ({
+                  page: `Gallery · ${g.category}`,
+                  title: g.title,
+                  caption: g.caption,
+                  url: g.image_url,
+                })),
+                ...menuPages.map((m) => ({
+                  page: 'Menu Card Scan',
+                  title: m.title,
+                  url: m.image_url,
+                })),
+              ];
+              printAllPhotosPdf(allPhotos, config.restaurant);
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold gold-btn"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span>Download All Pages Photos PDF</span>
+          </button>
         </div>
       </div>
 
@@ -122,7 +156,7 @@ export function GalleryPage() {
             style={{ contentVisibility: 'auto', containIntrinsicSize: '280px' }}
             className="group text-left glass-card-fast rounded-3xl overflow-hidden"
           >
-            <div className="aspect-[4/3] overflow-hidden relative bg-[#160408]">
+            <div className="arch-frame aspect-[4/3] overflow-hidden relative bg-[#160408] m-3 mb-0">
               <img
                 src={item.image_url}
                 alt={item.title}

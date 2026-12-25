@@ -19,6 +19,7 @@ const NAV_LINKS = [
   { to: '/menu', en: 'Menu', bn: 'মেনু' },
   { to: '/order', en: 'Order Online', bn: 'অর্ডার' },
   { to: '/reservations', en: 'Reservations', bn: 'রিজার্ভেশন' },
+  { to: '/catering', en: 'Catering', bn: 'ক্যাটারিং' },
   { to: '/gallery', en: 'Gallery', bn: 'গ্যালারি' },
   { to: '/about', en: 'About', bn: 'আমাদের সম্পর্কে' },
   { to: '/faqs', en: 'FAQs', bn: 'প্রশ্নোত্তর' },

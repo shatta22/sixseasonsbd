@@ -297,3 +297,57 @@ export function printMenuPdf(items: MenuItem[], restaurant: PrintableRestaurantM
 
   printHtmlViaIframe(html);
 }
+
+export interface PhotoPdfEntry {
+  page: string;
+  title: string;
+  caption?: string;
+  url: string;
+}
+
+export function printAllPhotosPdf(
+  photos: PhotoPdfEntry[],
+  restaurant: PrintableRestaurantMeta
+) {
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const resolveUrl = (u: string) =>
+    /^https?:\/\//i.test(u) || u.startsWith('data:')
+      ? u
+      : `${origin}${u.startsWith('/') ? u : `/${u}`}`;
+
+  const cardsHtml = photos
+    .filter((p) => Boolean(p.url))
+    .map(
+      (p) => `
+      <div style="break-inside:avoid;border:1px solid #d7c7aa;border-radius:12px;padding:10px;background:#fff;margin-bottom:14px;">
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.12em;color:#9A6B1F;font-weight:700;margin-bottom:4px;">${escapeHtml(p.page)}</div>
+        <img src="${escapeHtml(resolveUrl(p.url))}" alt="${escapeHtml(p.title)}" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;background:#190408;" />
+        <div style="font-family:Georgia,serif;font-size:14px;font-weight:700;color:#2B050B;margin-top:6px;">${escapeHtml(p.title)}</div>
+        ${p.caption ? `<div style="font-size:11px;color:#4a3538;margin-top:2px;">${escapeHtml(p.caption)}</div>` : ''}
+      </div>`
+    )
+    .join('');
+
+  const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(restaurant.name)} — All Pages Photo Lookbook</title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #2B050B; background: #fff; line-height: 1.4; }
+    .grid { column-count: 2; column-gap: 14px; }
+  </style>
+</head>
+<body>
+  <header style="text-align:center;border-bottom:2px solid #9A6B1F;padding-bottom:10px;margin-bottom:16px;">
+    <div style="color:#9A6B1F;">${SIX_SEASONS_CREST_SVG}</div>
+    <h1 style="font-family:Georgia,serif;font-size:22px;margin:4px 0 2px;color:#2B050B;">${escapeHtml(restaurant.name)} — Complete Venue &amp; Pages Photo Lookbook</h1>
+    <div style="font-size:11px;color:#4a3538;">${escapeHtml(restaurant.address)} · ${escapeHtml(restaurant.hours)} · Hotline: ${escapeHtml(restaurant.hotlines[0] || '+88 01348 285961')}</div>
+  </header>
+  <div class="grid">${cardsHtml}</div>
+</body>
+</html>`;
+
+  printHtmlViaIframe(html);
+}

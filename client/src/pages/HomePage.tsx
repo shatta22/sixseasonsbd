@@ -29,6 +29,7 @@ import { DishPhotoSlot } from '../components/DishPhotoSlot';
 import { MenuTagBadges } from '../components/MenuTagBadges';
 import { DISH_SHOWCASE_DATA, type ShowcaseDishSpec } from '../components/CulinaryIllustrations';
 import { DiningHighlightBadges } from '../components/CustomDiningBadges';
+import { BengalSeasonsSection } from '../components/BengalSeasonsSection';
 import { ProductFlip3D } from '../components/ProductFlip3D';
 import { CylinderCarousel } from '../components/CylinderCarousel';
 import { HeroCulinaryStage3D } from '../components/HeroCulinaryStage3D';
@@ -151,6 +152,7 @@ export function HomePage() {
   const { config } = useConfig();
   const { t } = useLang();
   const [featured, setFeatured] = useState<MenuItem[]>([]);
+  const [comboSpotlight, setComboSpotlight] = useState<MenuItem[]>([]);
   const [featuredLoading, setFeaturedLoading] = useState(true);
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [igItems, setIgItems] = useState<GalleryItem[]>([]);
@@ -311,6 +313,15 @@ export function HomePage() {
       .then((d) => setFeatured(d.items.slice(0, 6)))
       .catch(() => {})
       .finally(() => setFeaturedLoading(false));
+    api
+      .getMenu()
+      .then((d) => {
+        const combos = d.items.filter((m) =>
+          /couple combo|set menu/i.test(`${m.name} ${m.category}`)
+        );
+        setComboSpotlight(combos.slice(0, 3));
+      })
+      .catch(() => {});
     api.getReviews().then((d) => setReviews(d.reviews.slice(0, 3))).catch(() => {});
     api
       .getGallery()
@@ -582,6 +593,71 @@ export function HomePage() {
 
       {/* Cylinder Carousel: freely draggable 3D dish ring */}
       <CylinderCarouselSection featured={featured} />
+
+      {/* Six Seasons of Bengal Interactive Storyteller */}
+      <BengalSeasonsSection />
+
+      {/* Couple Combos & Set Menus Spotlight */}
+      {comboSpotlight.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-8">
+            <div>
+              <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+                Couple Combos &amp; Set Menus
+              </p>
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF5EB] mt-1">
+                Curated Sets for Two &amp; Family Tables
+              </h2>
+            </div>
+            <Link
+              to="/catering"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[#E6C47B] hover:underline self-start sm:self-auto"
+            >
+              <span>Event &amp; Catering Packages</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {comboSpotlight.map((combo) => (
+              <div
+                key={combo.id}
+                className="glass-card-fast rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full bg-[#E6C47B]/15 text-[#E6C47B] border border-[#E6C47B]/30">
+                      #{String(combo.item_number).padStart(2, '0')} · {combo.serving_size}
+                    </span>
+                    <span className="font-serif text-lg font-bold text-[#E6C47B]">
+                      Tk. {Number(combo.price_primary).toLocaleString()}
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-2xl font-bold text-[#FAF5EB]">{combo.name}</h3>
+                  <p className="text-xs sm:text-sm text-[#FAF5EB]/75 leading-relaxed">
+                    {combo.description}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 pt-3 border-t border-[#E6C47B]/15">
+                  <button
+                    type="button"
+                    onClick={() => addItem(combo, 'primary')}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-semibold gold-btn"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Add Combo
+                  </button>
+                  <Link
+                    to="/reservations"
+                    className="inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl text-xs font-semibold liquid-glass-btn text-[#FAF5EB]"
+                  >
+                    Rose Table
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Experience Pillars */}
       <section className="pattern-tile max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-20">

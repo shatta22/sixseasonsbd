@@ -223,7 +223,7 @@ function renderHtmlWithSeo(rawHtml, req) {
     <div id="root">
       <header>
         <nav aria-label="Primary Navigation">
-          <a href="/">Home</a> · <a href="/menu">Complete Menu (190+ Dishes)</a> · <a href="/order">Order Online</a> · <a href="/reservations">Book a Table</a> · <a href="/journal">Culinary Journal</a> · <a href="/about">About Us</a> · <a href="/faqs">FAQs</a> · <a href="/contact">Contact &amp; Reviews</a>
+          <a href="/">Home</a> · <a href="/menu">Complete Menu (190+ Dishes)</a> · <a href="/order">Order Online</a> · <a href="/reservations">Book a Table</a> · <a href="/catering">Catering &amp; Events</a> · <a href="/journal">Culinary Journal</a> · <a href="/about">About Us</a> · <a href="/faqs">FAQs</a> · <a href="/contact">Contact &amp; Reviews</a>
         </nav>
       </header>
       <main>

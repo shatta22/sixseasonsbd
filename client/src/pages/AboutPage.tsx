@@ -115,7 +115,7 @@ export function AboutPage() {
           </a>
         </div>
 
-        <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-[#E6C47B]/25 h-80 sm:h-96 bg-[#EFE4D0]">
+        <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-[#E6C47B]/25 h-80 sm:h-96 bg-[#190408]">
           <iframe
             title="Six Seasons Restaurant Dhanmondi Map"
             src={mapsEmbedUrl}
@@ -125,6 +125,78 @@ export function AboutPage() {
           />
         </div>
       </div>
+
+      {/* Leadership & Culinary Team (Official Roles from sixseasonsrestaurant.com) */}
+      <section className="space-y-6">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <p className="text-xs uppercase tracking-[0.25em] text-[#E6C47B] font-semibold">
+            Leadership &amp; Culinary Craft
+          </p>
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#FAF5EB]">
+            Meet the Team Behind Six Seasons
+          </h2>
+          <p className="text-xs sm:text-sm text-[#FAF5EB]/70">
+            Affiliated concern of Restaurant &amp; Hospitality Management, Concord Lily Heights, Dhanmondi.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {[
+            {
+              name: restaurant.managingDirector || 'PM Selim Ahmed',
+              role: 'Managing Director',
+              dept: 'Hospitality & Operations',
+              img: config.media.aboutTeamUrl || '/media/gallery/099A9631.jpg',
+              bio: 'Leads guest hospitality, corporate catering standards, and our 100% family-friendly dining vision.',
+            },
+            {
+              name: 'Nurul Islam',
+              role: 'Director',
+              dept: 'Management & Guest Relations',
+              img: '/media/gallery/099A9250.jpg',
+              bio: 'Oversees private event floor hosting, quality assurance, and daily dining hall operations.',
+            },
+            {
+              name: 'Md. Rois Uddin',
+              role: 'Executive Chef',
+              dept: 'Multi-Cuisine Kitchen Lead',
+              img: '/media/gallery/099A9251.jpg',
+              bio: 'Curates our 190+ Halal dishes across Chinese sizzlers, Thai broths, Korean wok, and Continental grills.',
+            },
+            {
+              name: 'Md. Hasan Sheikh',
+              role: 'Chef',
+              dept: 'Sizzlers, Kabab & Hot Line',
+              img: '/media/gallery/099A9476.jpg',
+              bio: 'Specializes in piping-hot cast-iron platters, charcoal kababs, and custom spice preparation.',
+            },
+          ].map((member) => (
+            <div
+              key={member.name}
+              className="glass-card-fast rounded-3xl p-4 space-y-3 flex flex-col"
+            >
+              <div className="arch-frame aspect-[4/3] overflow-hidden bg-[#160408]">
+                <img
+                  src={member.img}
+                  alt={`${member.name} — ${member.role}`}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+              <div className="space-y-1 flex-1">
+                <span className="inline-block text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full bg-[#E6C47B]/15 text-[#E6C47B] border border-[#E6C47B]/30">
+                  {member.role}
+                </span>
+                <h3 className="font-serif text-xl font-bold text-[#FAF5EB] pt-0.5">
+                  {member.name}
+                </h3>
+                <p className="text-[11px] font-medium text-[#E6C47B]/85">{member.dept}</p>
+                <p className="text-xs text-[#FAF5EB]/70 leading-relaxed pt-1">{member.bio}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
     </div>
   );
