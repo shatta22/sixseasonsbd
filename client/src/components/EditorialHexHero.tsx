@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   ChevronDown,
@@ -78,6 +79,7 @@ export function EditorialHexHero({ onOpenVideo }: EditorialHexHeroProps) {
   const { config } = useConfig();
   const { t } = useLang();
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
 
   const [seasonIdx, setSeasonIdx] = useState(0);
   const [dishQuery, setDishQuery] = useState('');
@@ -144,16 +146,24 @@ export function EditorialHexHero({ onOpenVideo }: EditorialHexHeroProps) {
             </button>
           </div>
 
-          {/* Editorial SIX / Framed Hexagon Photo / SEASONS */}
+          {/* Editorial SIX / Framed Hexagon Photo / SEASONS (compositor-only smooth entrance) */}
           <div className="space-y-3 sm:space-y-4 w-full flex flex-col items-center">
-            <h1
+            <motion.h1
+              initial={shouldReduceMotion ? false : { opacity: 0, y: -14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
               className="font-serif text-5xl sm:text-7xl lg:text-[5.5rem] font-bold tracking-[0.26em] leading-none"
               style={{ color: '#2B050B' }}
             >
               SIX
-            </h1>
+            </motion.h1>
 
-            <div className="relative w-[220px] h-[252px] sm:w-[270px] sm:h-[310px] flex items-center justify-center group">
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.85, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="relative w-[220px] h-[252px] sm:w-[270px] sm:h-[310px] flex items-center justify-center group"
+            >
               {/* Outer hairline brass hexagon */}
               <svg
                 viewBox="0 0 260 300"
@@ -183,27 +193,41 @@ export function EditorialHexHero({ onOpenVideo }: EditorialHexHeroProps) {
                   className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 />
               </div>
-            </div>
+            </motion.div>
 
-            <p
+            <motion.p
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className="font-serif text-4xl sm:text-6xl lg:text-[4.6rem] font-bold tracking-[0.22em] leading-none"
               style={{ color: '#2B050B' }}
             >
               SEASONS
-            </p>
+            </motion.p>
           </div>
 
-          {/* Caption & Micro-line */}
-          <div className="space-y-1.5 max-w-lg">
+          {/* Caption & Micro-line (smooth crossfade on NEXT SEASON) */}
+          <div className="space-y-1.5 max-w-lg min-h-[76px] flex flex-col justify-center">
             <p className="font-bn text-sm sm:text-base font-semibold" style={{ color: '#9A6B1F' }}>
               {config.restaurant.bengaliName || 'সিক্স সিজনস'}
             </p>
-            <p className="font-serif italic text-base sm:text-xl" style={{ color: 'rgba(43,5,11,0.82)' }}>
-              {season.caption}
-            </p>
-            <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.16em]" style={{ color: 'rgba(43,5,11,0.65)' }}>
-              {season.micro}
-            </p>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={season.id}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.28, ease: 'easeOut' }}
+                className="space-y-1"
+              >
+                <p className="font-serif italic text-base sm:text-xl" style={{ color: 'rgba(43,5,11,0.82)' }}>
+                  {season.caption}
+                </p>
+                <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.16em]" style={{ color: 'rgba(43,5,11,0.65)' }}>
+                  {season.micro}
+                </p>
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           {/* Primary CTAs & Dish Lookup */}
