@@ -144,46 +144,45 @@ export function AboutPage() {
           {[
             {
               name: restaurant.managingDirector || 'PM Selim Ahmed',
+              initials: 'SA',
               role: 'Managing Director',
               dept: 'Hospitality & Operations',
-              img: config.media.aboutTeamUrl || '/media/gallery/099A9631.jpg',
               bio: 'Leads guest hospitality, corporate catering standards, and our 100% family-friendly dining vision.',
             },
             {
               name: 'Nurul Islam',
+              initials: 'NI',
               role: 'Director',
               dept: 'Management & Guest Relations',
-              img: '/media/gallery/099A9250.jpg',
               bio: 'Oversees private event floor hosting, quality assurance, and daily dining hall operations.',
             },
             {
               name: 'Md. Rois Uddin',
+              initials: 'RU',
               role: 'Executive Chef',
               dept: 'Multi-Cuisine Kitchen Lead',
-              img: '/media/gallery/099A9251.jpg',
               bio: 'Curates our 190+ Halal dishes across Chinese sizzlers, Thai broths, Korean wok, and Continental grills.',
             },
             {
               name: 'Md. Hasan Sheikh',
+              initials: 'HS',
               role: 'Chef',
               dept: 'Sizzlers, Kabab & Hot Line',
-              img: '/media/gallery/099A9476.jpg',
               bio: 'Specializes in piping-hot cast-iron platters, charcoal kababs, and custom spice preparation.',
             },
           ].map((member) => (
             <div
               key={member.name}
-              className="glass-card-fast rounded-3xl p-4 space-y-3 flex flex-col"
+              className="glass-card-fast rounded-3xl p-5 space-y-4 flex flex-col items-center text-center"
             >
-              <div className="arch-frame aspect-[4/3] overflow-hidden bg-[#160408]">
-                <img
-                  src={member.img}
-                  alt={`${member.name} — ${member.role}`}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
+              <div className="arch-frame w-full h-36 bg-gradient-to-br from-[#5a1220] via-[#320810] to-[#1e0309] flex items-center justify-center relative overflow-hidden">
+                <div className="w-20 h-20 rounded-full border border-[#E6C47B]/55 bg-[#2B050B]/80 flex items-center justify-center shadow-[0_8px_24px_rgba(0,0,0,0.4)]">
+                  <span className="font-serif text-2xl font-bold tracking-widest text-[#E6C47B]">
+                    {member.initials}
+                  </span>
+                </div>
               </div>
-              <div className="space-y-1 flex-1">
+              <div className="space-y-1.5 flex-1">
                 <span className="inline-block text-[10px] uppercase tracking-wider font-semibold px-2.5 py-0.5 rounded-full bg-[#E6C47B]/15 text-[#E6C47B] border border-[#E6C47B]/30">
                   {member.role}
                 </span>
