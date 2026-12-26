@@ -989,24 +989,12 @@ html.has-announcement header {
   }
 }
 
-/* ============ Editorial Luxury Hexagon Portal Hero ============ */
+/* ============ Editorial Luxury Hero (Static, Clean, Zero-Lag) ============ */
 :root {
   --hex-cream: #fbf6ec;
   --hex-cream-deep: #f0e4ce;
-  --hex-burgundy: #3d0814;
-  --hex-burgundy-deep: #1e0309;
-  --hex-brass: #e6c47b;
-  --hex-brass-deep: #b88735;
   --hex-ink: #2b050b;
   --hex-ink-muted: rgba(43, 5, 11, 0.72);
-  --hex-clip-intro: polygon(50% 24%, 71% 36%, 71% 64%, 50% 76%, 29% 64%, 29% 36%);
-  --hex-clip-expanded: polygon(50% -65%, 165% -15%, 165% 115%, 50% 165%, -65% 115%, -65% -15%);
-}
-
-@media (max-width: 767px) {
-  :root {
-    --hex-clip-intro: polygon(50% 28%, 84% 39%, 84% 61%, 50% 72%, 16% 61%, 16% 39%);
-  }
 }
 
 .editorial-hex-hero {
@@ -1014,109 +1002,11 @@ html.has-announcement header {
   min-height: 100svh;
   width: 100%;
   overflow-x: clip;
-  overflow-y: hidden;
   background: radial-gradient(circle at 50% 42%, var(--hex-cream) 0%, var(--hex-cream-deep) 100%);
   color: var(--hex-ink);
-}
-
-.editorial-hex-portal {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  clip-path: var(--hex-clip-intro);
-  -webkit-clip-path: var(--hex-clip-intro);
-  transition: clip-path 1.55s cubic-bezier(0.22, 1, 0.36, 1), -webkit-clip-path 1.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: clip-path;
-}
-
-.editorial-hex-hero[data-hero-state="expanding"] .editorial-hex-portal,
-.editorial-hex-hero[data-hero-state="menu-stage"] .editorial-hex-portal {
-  clip-path: var(--hex-clip-expanded);
-  -webkit-clip-path: var(--hex-clip-expanded);
-}
-
-.editorial-hex-dish-layer {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  opacity: 1;
-  transform: scale(1.02);
-  transition: opacity 0.95s ease 0.25s, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.editorial-hex-hero[data-hero-state="expanding"] .editorial-hex-dish-layer,
-.editorial-hex-hero[data-hero-state="menu-stage"] .editorial-hex-dish-layer {
-  opacity: 0;
-  transform: scale(1.12);
-}
-
-.editorial-hex-bokeh-layer {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background:
-    radial-gradient(circle at 22% 24%, rgba(230, 196, 123, 0.24) 0%, transparent 42%),
-    radial-gradient(circle at 78% 72%, rgba(201, 154, 73, 0.2) 0%, transparent 46%),
-    radial-gradient(circle at 50% 45%, #5b1121 0%, var(--hex-burgundy) 52%, var(--hex-burgundy-deep) 100%);
-  transition: opacity 1.15s ease 0.22s;
-}
-
-.editorial-hex-hero[data-hero-state="expanding"] .editorial-hex-bokeh-layer,
-.editorial-hex-hero[data-hero-state="menu-stage"] .editorial-hex-bokeh-layer {
-  opacity: 1;
-}
-
-.editorial-hex-intro-frame {
-  transition: opacity 0.65s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.editorial-hex-hero[data-hero-state="expanding"] .editorial-hex-intro-frame,
-.editorial-hex-hero[data-hero-state="menu-stage"] .editorial-hex-intro-frame {
-  opacity: 0;
-  transform: translateY(-22px) scale(0.97);
-  pointer-events: none;
-}
-
-.editorial-hex-stage-content {
-  opacity: 0;
-  transform: translateY(28px);
-  pointer-events: none;
-  transition: opacity 0.8s ease 0.72s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.68s;
-}
-
-.editorial-hex-hero[data-hero-state="menu-stage"] .editorial-hex-stage-content {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-.editorial-hex-bar {
-  background-color: rgba(251, 246, 236, 0.88);
-  color: var(--hex-ink);
-  border-color: rgba(154, 107, 31, 0.22);
-  transition: background-color 0.85s ease 0.2s, color 0.85s ease 0.2s, border-color 0.85s ease 0.2s;
-}
-
-.editorial-hex-hero[data-hero-state="expanding"] .editorial-hex-bar,
-.editorial-hex-hero[data-hero-state="menu-stage"] .editorial-hex-bar {
-  background-color: rgba(30, 3, 9, 0.72);
-  color: #faf5eb;
-  border-color: rgba(230, 196, 123, 0.28);
 }
 
 .editorial-welcome-section {
   background: linear-gradient(180deg, var(--hex-cream) 0%, var(--hex-cream-deep) 100%);
   color: var(--hex-ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .editorial-hex-portal,
-  .editorial-hex-dish-layer,
-  .editorial-hex-bokeh-layer,
-  .editorial-hex-intro-frame,
-  .editorial-hex-stage-content,
-  .editorial-hex-bar {
-    transition: none !important;
-  }
 }
