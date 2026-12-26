@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Minus, Plus, ShoppingBag, Tag, Trash2, X, ArrowRight, Check, MessageCircle, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
@@ -29,6 +29,7 @@ export function CartDrawer() {
     totalAmount,
   } = useCart();
   const { config } = useConfig();
+  const shouldReduceMotion = useReducedMotion();
   const [couponInput, setCouponInput] = useState('');
   const [upsellPool, setUpsellPool] = useState<MenuItem[]>([]);
   const drawerRef = useRef<HTMLElement | null>(null);
@@ -93,21 +94,21 @@ export function CartDrawer() {
             role="dialog"
             aria-modal="true"
             aria-label="Shopping cart"
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { x: '100%' }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { x: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { x: '100%' }}
+            transition={{ type: 'spring', damping: 32, stiffness: 360 }}
             className="fixed top-0 right-0 bottom-0 z-50 w-full max-w-md glass-panel border-l border-[#E6C47B]/25 flex flex-col"
           >
             <div className="p-5 border-b border-[#E6C47B]/20 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <ShoppingBag className="w-5 h-5 text-[#9A6B1F]" />
-                <h2 className="font-serif text-2xl font-semibold text-[#2B050B]">Your Order</h2>
+                <ShoppingBag className="w-5 h-5 text-[#E6C47B]" />
+                <h2 className="font-serif text-2xl font-semibold text-[#FAF5EB]">Your Order</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                className="p-2 rounded-xl liquid-glass-btn text-[#2B050B]"
+                className="p-2 rounded-xl liquid-glass-btn text-[#FAF5EB]"
                 aria-label="Close cart drawer"
               >
                 <X className="w-4 h-4" />

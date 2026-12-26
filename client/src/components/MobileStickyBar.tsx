@@ -9,32 +9,38 @@ export function MobileStickyBar() {
   const { t } = useLang();
   const { pathname } = useLocation();
 
-  if (pathname.startsWith('/admin')) return null;
+  if (
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/staff-portal') ||
+    pathname.startsWith('/kitchen')
+  ) {
+    return null;
+  }
 
   return (
     <div className="md:hidden fixed bottom-2.5 left-2.5 right-2.5 z-40 pb-[env(safe-area-inset-bottom)]">
-      <div className="glass-panel rounded-2xl p-1.5 grid grid-cols-12 gap-1.5">
+      <div className="glass-panel fixed-glass-blur rounded-2xl p-1.5 grid grid-cols-12 gap-1.5">
         <Link
           to="/menu"
-          className={`col-span-4 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold transition ${
+          className={`col-span-4 flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold transition-transform active:scale-[0.97] ${
             pathname === '/menu'
-              ? 'bg-[#E6C47B]/25 text-[#9A6B1F] border border-[#E6C47B]/60'
-              : 'liquid-glass-btn text-[#2B050B]'
+              ? 'bg-[#E6C47B]/25 text-[#E6C47B] border border-[#E6C47B]/60'
+              : 'liquid-glass-btn text-[#FAF5EB]'
           }`}
         >
-          <UtensilsCrossed className="w-3.5 h-3.5 text-[#9A6B1F] shrink-0" />
+          <UtensilsCrossed className="w-3.5 h-3.5 text-[#E6C47B] shrink-0" />
           <span>{t('Menu', 'মেনু')}</span>
         </Link>
 
         <Link
           to="/reservations"
-          className={`col-span-3 flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-xs font-semibold transition ${
+          className={`col-span-3 flex items-center justify-center gap-1 py-2.5 px-2 rounded-xl text-xs font-semibold transition-transform active:scale-[0.97] ${
             pathname === '/reservations'
-              ? 'bg-[#E6C47B]/25 text-[#9A6B1F] border border-[#E6C47B]/60'
-              : 'liquid-glass-btn text-[#2B050B]'
+              ? 'bg-[#E6C47B]/25 text-[#E6C47B] border border-[#E6C47B]/60'
+              : 'liquid-glass-btn text-[#FAF5EB]'
           }`}
         >
-          <CalendarCheck className="w-3.5 h-3.5 text-[#9A6B1F] shrink-0" />
+          <CalendarCheck className="w-3.5 h-3.5 text-[#E6C47B] shrink-0" />
           <span>{t('Book', 'টেবিল')}</span>
         </Link>
 
