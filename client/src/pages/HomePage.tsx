@@ -6,7 +6,6 @@ import {
   CalendarCheck,
   ChefHat,
   Coffee,
-  Play,
   ShieldCheck,
   Star,
   UtensilsCrossed,
@@ -14,7 +13,6 @@ import {
   Plus,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   Instagram,
 } from 'lucide-react';
 import { api } from '../api';
@@ -33,6 +31,7 @@ import { BengalSeasonsSection } from '../components/BengalSeasonsSection';
 import { ProductFlip3D } from '../components/ProductFlip3D';
 import { CylinderCarousel } from '../components/CylinderCarousel';
 import { HeroCulinaryStage3D } from '../components/HeroCulinaryStage3D';
+import { EditorialHexHero } from '../components/EditorialHexHero';
 import { Reveal } from '../components/Reveal';
 import ShinyText from '../components/reactbits/ShinyText/ShinyText';
 import GradientText from '../components/reactbits/GradientText/GradientText';
@@ -261,38 +260,17 @@ export function HomePage() {
 
   return (
     <div className="relative overflow-hidden">
-      {/* Full-Viewport Cinematic Hero Section (zero-delay instant paint) */}
-      <section
-        data-hero-section
-        className="relative min-h-[100svh] flex items-center pt-24 sm:pt-28 pb-16 px-4 sm:px-6"
-      >
-        <div
-          data-hero-media
-          className="absolute inset-0 scale-[1.04]"
-          aria-hidden="true"
-        >
-          <div
-            className="hero-pushin absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url('${config.media.heroBgImage}')` }}
-          />
-          <div className="hero-sheen" />
-        </div>
-        <div
-          data-hero-tint
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(105deg, rgba(42,6,14,0.94) 0%, rgba(64,10,22,0.82) 48%, rgba(92,17,33,0.44) 100%)',
-          }}
-        />
+      {/* Editorial Luxury Hexagon Portal Hero + Welcome Section */}
+      <EditorialHexHero onOpenVideo={() => setVideoOpen(true)} />
 
-        <div className="relative z-10 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6">
-            <p data-hero-stagger className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#9A6B1F] font-semibold">
+      {/* Circular 3D Dish Stage Showcase */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-6 space-y-5 text-center lg:text-left">
+            <p className="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#E6C47B] font-semibold">
               {config.restaurant.heroBadge}
             </p>
-
-            <h1 data-hero-stagger className="font-serif text-[2.35rem] sm:text-6xl lg:text-7xl font-bold leading-[1.06] tracking-tight text-[#FAF5EB]">
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold leading-[1.08] tracking-tight text-[#FAF5EB]">
               {config.restaurant.heroTitle}{' '}
               {perfCapable ? (
                 <ShinyText
@@ -305,86 +283,64 @@ export function HomePage() {
                 </span>
               )}{' '}
               {config.restaurant.heroSuffix}
-            </h1>
-
-            <p data-hero-stagger className="text-sm sm:text-lg text-[#2B050B]/82 max-w-2xl leading-relaxed">
+            </h2>
+            <p className="text-sm sm:text-base text-[#FAF5EB]/80 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
               {config.restaurant.heroDescription}
             </p>
-
-            <div data-hero-stagger className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5 pt-1">
+            <div className="flex flex-wrap justify-center lg:justify-start items-center gap-3 pt-1">
               <Link
                 to="/order"
-                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold gold-btn"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold gold-btn"
               >
                 <span>{t('Order Online', 'অনলাইনে অর্ডার')}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/menu"
-                className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-3.5 rounded-2xl text-sm sm:text-base font-semibold liquid-glass-btn text-[#2B050B]"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl text-sm font-semibold liquid-glass-btn text-[#FAF5EB]"
               >
                 <span>{t('Explore Menu', 'সম্পূর্ণ মেনু')}</span>
               </Link>
-              <button
-                type="button"
-                onClick={() => setVideoOpen(true)}
-                className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 rounded-2xl text-sm font-medium text-[#9A6B1F] liquid-glass-btn"
-              >
-                <Play className="w-4 h-4 fill-[#E6C47B]" />
-                <span>{t('Watch Venue Tour', 'রেস্টুরেন্ট ট্যুর দেখুন')}</span>
-              </button>
             </div>
-
-            <div data-hero-stagger className="pt-1">
+            <div className="pt-1">
               <DiningHighlightBadges />
             </div>
           </div>
 
-        {/* Illustrated 3D hero stage with cinematic spotlight ring */}
-        <div className="lg:col-span-5 relative perspective-stage hero-float">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -m-4 flex items-center justify-center"
-          >
-            <div className="w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] rounded-full bg-[radial-gradient(circle,rgba(230,196,123,0.28)_0%,rgba(154,107,31,0.08)_48%,transparent_72%)]" />
-            <svg
-              viewBox="0 0 200 200"
-              className="hero-orbit-ring absolute w-[320px] h-[320px] sm:w-[410px] sm:h-[410px] text-[#9A6B1F]/25"
+          <div className="lg:col-span-6 relative perspective-stage hero-float">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -m-4 flex items-center justify-center"
             >
-              <circle
-                cx="100"
-                cy="100"
-                r="94"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="0.7"
-                strokeDasharray="4 6"
-              />
-              <circle
-                cx="100"
-                cy="100"
-                r="82"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="0.4"
-              />
-            </svg>
-          </div>
-          <div data-hero-stage className="relative z-10">
-            <HeroCulinaryStage3D />
+              <div className="w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] rounded-full bg-[radial-gradient(circle,rgba(230,196,123,0.28)_0%,rgba(154,107,31,0.08)_48%,transparent_72%)]" />
+              <svg
+                viewBox="0 0 200 200"
+                className="hero-orbit-ring absolute w-[320px] h-[320px] sm:w-[410px] sm:h-[410px] text-[#E6C47B]/25"
+              >
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="94"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="0.7"
+                  strokeDasharray="4 6"
+                />
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="82"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="0.4"
+                />
+              </svg>
+            </div>
+            <div data-hero-stage className="relative z-10">
+              <HeroCulinaryStage3D />
+            </div>
           </div>
         </div>
-        </div>
-
-        <a
-          href="#enter-dining"
-          data-hero-cue
-          aria-label="Scroll down to enter dining room"
-          className="scroll-cue absolute bottom-5 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-2 px-4 py-2 rounded-full liquid-glass-btn text-xs font-semibold text-[#E6C47B]"
-        >
-          <span>{t('Scroll to Enter', 'নিচে স্ক্রল করুন')}</span>
-          <ChevronDown className="w-4 h-4" aria-hidden="true" />
-        </a>
       </section>
 
       {/* Our Story */}
