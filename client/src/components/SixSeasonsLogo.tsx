@@ -110,13 +110,13 @@ export function SixSeasonsLogo({
             {config.restaurant.shortName}
           </span>
           {showBangla && !compact && config.restaurant.bengaliName && (
-            <span className="hidden sm:inline-block font-bn text-xs text-[#9A6B1F]/85 border-l border-[#E6C47B]/30 pl-2">
+            <span className="hidden sm:inline-block font-bn text-xs text-[#E6C47B]/85 border-l border-[#E6C47B]/30 pl-2 whitespace-nowrap">
               {config.restaurant.bengaliName}
             </span>
           )}
         </div>
         {!compact && (
-          <p className="hidden sm:block text-[10px] tracking-[0.22em] uppercase text-[#2B050B]/70 mt-0.5">
+          <p className="hidden sm:block text-[10px] tracking-[0.22em] uppercase text-[#FAF5EB]/70 mt-0.5 whitespace-nowrap">
             {config.restaurant.tagline}
           </p>
         )}

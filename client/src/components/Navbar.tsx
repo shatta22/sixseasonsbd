@@ -17,7 +17,7 @@ import { useLang } from '../context/LanguageContext';
 const NAV_LINKS = [
   { to: '/', en: 'Home', bn: 'হোম' },
   { to: '/menu', en: 'Menu', bn: 'মেনু' },
-  { to: '/order', en: 'Order Online', bn: 'অর্ডার' },
+  { to: '/order', en: 'Order', bn: 'অর্ডার' },
   { to: '/reservations', en: 'Reservations', bn: 'রিজার্ভেশন' },
   { to: '/catering', en: 'Catering', bn: 'ক্যাটারিং' },
   { to: '/membership', en: 'VIP Club', bn: 'ভিআইপি' },
@@ -72,23 +72,23 @@ export function Navbar() {
             });
           }
         }}
-        className="relative overflow-hidden max-w-7xl w-full mx-auto glass-panel rounded-2xl px-3.5 sm:px-5 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3 min-w-0"
+        className="relative overflow-hidden max-w-[1380px] w-full mx-auto glass-panel rounded-2xl px-3.5 sm:px-5 py-2 flex items-center justify-between gap-3"
       >
         <span className="nav-sheen" aria-hidden="true" />
-        <Link to="/" className="min-w-0 shrink" onClick={() => setMobileOpen(false)}>
-          <SixSeasonsLogo />
+        <Link to="/" className="shrink-0 whitespace-nowrap" onClick={() => setMobileOpen(false)}>
+          <SixSeasonsLogo compact />
         </Link>
 
-        <nav className="hidden xl:flex items-center gap-0.5">
+        <nav className="hidden xl:flex items-center justify-center gap-0.5 shrink min-w-0">
           {NAV_LINKS.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `relative isolate inline-flex items-center min-h-11 px-2.5 py-1.5 text-[13px] font-medium rounded-xl whitespace-nowrap transition-colors ${
+                `relative isolate inline-flex items-center min-h-10 px-2.5 py-1.5 text-[12.5px] font-medium rounded-xl whitespace-nowrap shrink-0 transition-colors ${
                   isActive
                     ? 'text-[#160408] font-semibold'
-                    : 'text-[#2B050B]/90 hover:text-[#9A6B1F]'
+                    : 'text-[#FAF5EB]/90 hover:text-[#E6C47B]'
                 }`
               }
             >
